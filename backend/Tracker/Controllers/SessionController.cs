@@ -31,4 +31,15 @@ public sealed class SessionController(SessionService service) : ControllerBase
         await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
         return Ok(session.Profile);
     }
+
+    [HttpGet]
+    public async Task<ActionResult<AccountProfile>> GetCurrentProfileAsync(CancellationToken ct)
+    {
+        var profile = await service.GetCurrentAdminAsync(User, ct);
+
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+        
+        return Ok(profile);
+    }
 }

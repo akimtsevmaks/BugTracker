@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
@@ -26,8 +27,33 @@ public sealed class SessionService(
 
 
         var profile = new AccountProfile(admin.Id, admin.Login, admin.DisplayName, true);
-        var credentialVersion = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(admin.PasswordHash)));
         
-        return new AuthenticatedSession(profile, credentialVersion);
+        return new AuthenticatedSession(profile, GetCredentialVersion(admin.PasswordHash));
     }
+
+    public async Task<AccountProfile?> GetCurrentAdminAsync(
+        ClaimsPrincipal principal,
+        CancellationToken ct = default)
+    {
+        if (principal.Identity?.IsAuthenticated != true) return null;
+
+        var profileKind = principal.FindFirstValue("profile_kind");
+        var credentialVersion = principal.FindFirstValue("credential_version");
+        var accountId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (profileKind != "admin" || !Guid.TryParse(accountId, out var adminId) || credentialVersion is null)
+            return null;
+
+        var admin = await db.AdminAccounts.AsNoTracking().SingleOrDefaultAsync(ac => ac.Id == adminId, ct);
+        if (admin is null) return null;
+        
+        // ReSharper disable once ConvertIfStatementToReturnStatement
+        if (!string.Equals(credentialVersion, GetCredentialVersion(admin.PasswordHash))) return null;
+
+        return new AccountProfile(admin.Id, admin.Login, admin.DisplayName, true);
+    }
+    
+    
+    private static string GetCredentialVersion(string passwordHash) => 
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(passwordHash)));
 }
