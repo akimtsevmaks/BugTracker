@@ -6,10 +6,11 @@ using Tracker.Infrastructure;
 
 namespace Tracker.Services.Accounts;
 
-public sealed class AdminInitialization
+public sealed class AdminInitialization()
 {
     public static async Task<bool> CreateIfMissingAsync(
         TrackerDbContext db,
+        PasswordHasher<object> hasher,
         string? initialPassword,
         CancellationToken ct = default)
     {
@@ -35,8 +36,7 @@ public sealed class AdminInitialization
             Login = "admin",
             DisplayName = "Администратор"
         };
-
-        var hasher = new PasswordHasher<object>();
+        
         admin.PasswordHash = hasher.HashPassword(admin, initialPassword);
 
         db.AdminAccounts.Add(admin);

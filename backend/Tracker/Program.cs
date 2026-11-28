@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Enums;
@@ -24,6 +25,8 @@ builder.Services.AddDbContext<TrackerDbContext>(options =>
         postgres.MapEnum<ReportState>("report_state", "bugtracker");
     }));
 
+builder.Services.AddScoped<PasswordHasher<object>>();
+
 builder.Services.AddHealthChecks().AddCheck<Tracker.Health.DatabaseHealthCheck>("database_check");
 
 
@@ -35,8 +38,9 @@ if (initialAdmin)
 {
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<TrackerDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasher<object>>();
     
-    var created = await AdminInitialization.CreateIfMissingAsync(db, app.Configuration["ADMIN_PASSWORD"]);
+    var created = await AdminInitialization.CreateIfMissingAsync(db, hasher, app.Configuration["ADMIN_PASSWORD"]);
 
     Console.WriteLine(created ? "Админ создан" : "Админ уже существует");
     return;
