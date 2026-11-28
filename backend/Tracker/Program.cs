@@ -46,6 +46,18 @@ if (initialAdmin)
     return;
 }
 
+app.Use(async (context, next) =>
+{
+    var isReadRequest = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
+
+    if (!isReadRequest && context.Request.Headers["X-Requested-With"] != "BugTracker")
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        await context.Response.WriteAsJsonAsync(new { status = 403, detail = "Нет прав для операции" });
+        return;
+    }
+    await next();
+});
 
 app.MapControllers();
 
