@@ -1,15 +1,26 @@
+using FluentValidation;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Enums;
 using Tracker.Services.Accounts;
+using Tracker.Validation;
 
 
 var initialAdmin = args is ["initial-admin"];
 
 
 var builder = WebApplication.CreateBuilder(initialAdmin ? [] : args);
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<RequestValidationFilter>();
+}).ConfigureApiBehaviorOptions(options =>
+{
+    options.SuppressMapClientErrors = true;
+    options.InvalidModelStateResponseFactory = _ => new BadRequestResult();
+});
 
 var connectionString = builder.Configuration.GetConnectionString(initialAdmin ? "InitialConnection" : "DefaultConnection");
 

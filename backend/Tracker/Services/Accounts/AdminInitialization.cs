@@ -26,9 +26,9 @@ public sealed class AdminInitialization()
             return false;
         }
 
-        if (initialPassword is not { Length: >= 8 and <= 128 })
+        if (initialPassword is not { Length: >= 8 and <= 128 } || string.IsNullOrWhiteSpace(initialPassword))
         {
-            throw new InvalidOperationException("пароль админа 8-128 символов");
+            throw new InvalidOperationException("пароль админа 8-128 символов, не может состоять только из пробельных символов");
         }
 
         var admin = new AdminAccount
