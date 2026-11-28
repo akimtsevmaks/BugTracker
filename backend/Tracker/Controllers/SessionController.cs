@@ -42,4 +42,11 @@ public sealed class SessionController(SessionService service) : ControllerBase
         
         return Ok(profile);
     }
+
+    [HttpPost("logout")]
+    public async Task<ActionResult> LogoutAsync()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return NoContent();
+    }
 }
