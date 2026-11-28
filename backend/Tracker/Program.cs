@@ -54,7 +54,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddHealthChecks().AddCheck<Tracker.Health.DatabaseHealthCheck>("database_check");
 
-
+builder.Services.AddCors(options => 
+    options.AddDefaultPolicy(policy => 
+        policy.WithOrigins("http://127.0.0.1:5500").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 
 var app = builder.Build();
@@ -70,6 +72,8 @@ if (initialAdmin)
     Console.WriteLine(created ? "Админ создан" : "Админ уже существует");
     return;
 }
+
+app.UseCors();
 
 app.Use(async (context, next) =>
 {
