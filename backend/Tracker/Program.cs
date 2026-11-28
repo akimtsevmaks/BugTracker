@@ -38,6 +38,17 @@ builder.Services.AddDbContext<TrackerDbContext>(options =>
 
 builder.Services.AddScoped<PasswordHasher<object>>();
 
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+{
+    options.Cookie.Name = "tracker.session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.ExpireTimeSpan = TimeSpan.FromHours(1);
+    options.SlidingExpiration = true;
+});
+
 builder.Services.AddHealthChecks().AddCheck<Tracker.Health.DatabaseHealthCheck>("database_check");
 
 
@@ -70,6 +81,7 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.UseAuthentication();
 app.MapControllers();
 
 app.Run();
