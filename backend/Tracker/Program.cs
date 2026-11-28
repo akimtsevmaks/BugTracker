@@ -38,6 +38,9 @@ builder.Services.AddDbContext<TrackerDbContext>(options =>
 
 builder.Services.AddScoped<PasswordHasher<object>>();
 
+builder.Services.AddScoped<SessionService>();
+
+builder.Services.AddValidatorsFromAssemblyContaining<SignInRequestValidator>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
 {
