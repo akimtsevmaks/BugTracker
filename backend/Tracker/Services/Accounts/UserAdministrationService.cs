@@ -4,6 +4,7 @@ using Npgsql;
 using Tracker.Data;
 using Tracker.Data.Models;
 using Tracker.DTOs;
+using Tracker.Infrastructure;
 
 namespace Tracker.Services.Accounts;
 
@@ -40,5 +41,25 @@ public sealed class UserAdministrationService(TrackerDbContext db, PasswordHashe
         }
         
         return new CreateUserResponse(user.Id);
+    }
+
+    public async Task<bool> ResetPasswordAsync(
+        Guid userId,
+        ResetPasswordRequest request,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        await TransactionAdvisoryLocks.Exclusive(db, $"account:user:{userId}", ct);
+        
+        var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId, ct);
+        if (user is null) return false;
+
+        user.PasswordHash = hasher.HashPassword(null!, request.Password!);
+
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return true;
     }
 }

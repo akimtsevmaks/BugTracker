@@ -30,4 +30,18 @@ public sealed class UsersController(UserAdministrationService userService) : Con
         
         return Ok(createdUser);
     }
+
+    [HttpPost("{id:guid}/reset")]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult> ResetPasswordAsync(
+        Guid id,
+        [FromBody] ResetPasswordRequest request,
+        CancellationToken ct = default)
+    {
+        var userExists = await userService.ResetPasswordAsync(id, request, ct);
+
+        if (!userExists) return NotFound();
+        
+        return NoContent();
+    }
 }
