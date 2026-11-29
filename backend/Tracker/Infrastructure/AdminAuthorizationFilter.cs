@@ -8,10 +8,16 @@ public sealed class AdminAuthorizationFilter(SessionService sessionService) : IA
 {
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
-        var profile = await sessionService.GetCurrentAdminAsync(context.HttpContext.User, context.HttpContext.RequestAborted);
+        var profile = await sessionService.GetCurrentProfileAsync(context.HttpContext.User, context.HttpContext.RequestAborted);
 
         if (profile is null)
-            context.Result =
-                new UnauthorizedObjectResult(new { status = 401, detail = "Требуется действующий сеанс админа" });
+        {
+            context.Result = new UnauthorizedObjectResult(new { status = 401, detail = "Требуется действующий сеанс" });
+            return;
+        }
+        
+        if (!profile!.IsAdmin)
+            context.Result = new ObjectResult(new { status = 403, detail = "Требуется действующий сеанс админа" })
+                { StatusCode = StatusCodes.Status403Forbidden };
     }
 }
