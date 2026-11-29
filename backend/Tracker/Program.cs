@@ -36,11 +36,12 @@ builder.Services.AddDbContext<TrackerDbContext>(options =>
         postgres.MapEnum<ReportState>("report_state", "bugtracker");
     }));
 
-builder.Services.AddScoped<PasswordHasher<object>>();
+builder.Services.AddSingleton<PasswordHasher<object>>();
 
 builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<UserAdministrationService>();
 
-builder.Services.AddValidatorsFromAssemblyContaining<SignInRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
 {

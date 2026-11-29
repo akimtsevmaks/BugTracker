@@ -6,6 +6,7 @@ using Tracker.Infrastructure;
 
 namespace Tracker.Services.Accounts;
 
+// ReSharper disable once ClassNeverInstantiated.Global
 public sealed class AdminInitialization()
 {
     public static async Task<bool> CreateIfMissingAsync(
@@ -34,10 +35,9 @@ public sealed class AdminInitialization()
         var admin = new AdminAccount
         {
             Login = "admin",
-            DisplayName = "Администратор"
+            DisplayName = "Администратор",
+            PasswordHash = hasher.HashPassword(null!, initialPassword)
         };
-        
-        admin.PasswordHash = hasher.HashPassword(admin, initialPassword);
 
         db.AdminAccounts.Add(admin);
         await db.SaveChangesAsync(ct);

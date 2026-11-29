@@ -8,9 +8,7 @@ using Tracker.DTOs;
 
 namespace Tracker.Services.Accounts;
 
-public sealed class SessionService(
-    TrackerDbContext db,
-    PasswordHasher<object> hasher)
+public sealed class SessionService(TrackerDbContext db, PasswordHasher<object> hasher)
 {
     public async Task<AuthenticatedSession?> AuthenticateAdminAsync(
         SignInRequest signInRequest,
