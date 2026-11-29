@@ -46,6 +46,27 @@ public sealed class SessionController(SessionService service) : ControllerBase
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return NoContent();
     }
+
+    [HttpPost("password")]
+    public async Task<ActionResult<AccountProfile>> ChangePasswordAsync(
+        [FromBody] ChangePasswordRequest request,
+        CancellationToken ct)
+    {
+        var profile = await service.GetCurrentProfileAsync(User, ct);
+        
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+        
+        if (profile.IsAdmin)
+            return StatusCode(403, new { status = 403, detail = "Данный способ смены пароля вам не доступен" });
+        
+        var session = await service.ChangePasswordAsync(User, request, ct);
+        
+        if (session is null)
+            return Unauthorized(new { status = 401, detail = "Текущий пароль неверный" });
+        
+        return await CompleteLoginAsync(session);
+    }
     
     
     private async Task<ActionResult<AccountProfile>> CompleteLoginAsync(AuthenticatedSession? session)
