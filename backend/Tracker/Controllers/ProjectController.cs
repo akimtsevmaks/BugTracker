@@ -1,0 +1,35 @@
+using Microsoft.AspNetCore.Mvc;
+using Tracker.DTOs;
+using Tracker.Infrastructure;
+using Tracker.Services;
+using Tracker.Services.Accounts;
+
+namespace Tracker.Controllers;
+
+
+[ApiController]
+[Route("api/projects")]
+public sealed class ProjectController(ProjectService projectService, SessionService sessionService) : ControllerBase
+{
+    [HttpPost]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult<CreateProjectResponse>> CreateProjectAsync(
+        [FromBody] CreateProjectRequest request,
+        CancellationToken ct = default)
+    {
+        var project = await projectService.CreateProjectAsync(request, ct);
+        return Ok(project);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<ProjectSummaryResponse>>> GetProjectsAsync(CancellationToken ct = default)
+    {
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+
+        var project = await projectService.GetProjectAsync(profile, ct);
+        return Ok(project);
+    }
+}

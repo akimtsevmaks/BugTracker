@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Enums;
+using Tracker.Services;
 using Tracker.Services.Accounts;
 using Tracker.Validation;
 
@@ -40,6 +41,7 @@ builder.Services.AddSingleton<PasswordHasher<object>>();
 
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<UserAdministrationService>();
+builder.Services.AddScoped<ProjectService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
