@@ -10,6 +10,11 @@ namespace Tracker.Services.Accounts;
 // ReSharper disable once ClassNeverInstantiated.Global
 public sealed class UserAdministrationService(TrackerDbContext db, PasswordHasher<object> hasher)
 {
+    public async Task<List<AccountProfile>> GetAllUsersAsync(CancellationToken ct = default) =>
+        await db.Users.AsNoTracking().OrderBy(u => u.NormalizedLogin)
+            .Select(u => new AccountProfile(u.Id, u.Login, u.DisplayName, false)).ToListAsync(ct);
+    
+    
     public async Task<CreateUserResponse?> CreateAsync(CreateUserRequest request, CancellationToken ct = default)
     {
         var user = new User

@@ -9,6 +9,14 @@ namespace Tracker.Controllers;
 [Route("api/users")]
 public sealed class UsersController(UserAdministrationService userService) : ControllerBase
 {
+    [HttpGet]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult<List<AccountProfile>>> GetAllUsersAsync(CancellationToken ct = default)
+    {
+        var users = await userService.GetAllUsersAsync(ct);
+        return Ok(users);
+    }
+    
     [HttpPost]
     [TypeFilter(typeof(AdminAuthorizationFilter))]
     public async Task<ActionResult<CreateUserResponse>> CreateUserAsync(
