@@ -1,6 +1,6 @@
 const loginForm = document.querySelector('.login-form');
 
-loginForm.addEventListener('submit', async event => 
+loginForm?.addEventListener('submit', async event => 
 {
     event.preventDefault();
 
@@ -70,4 +70,41 @@ loginForm.addEventListener('submit', async event =>
         showPopup('Не удалось связаться с сервером');
     }
 
+});
+
+
+const logoutButton = document.getElementById('logout-button');
+
+logoutButton?.addEventListener('click', async () =>
+{
+    logoutButton.disabled = true;
+
+    try
+    {
+        const response = await fetch('http://127.0.0.1:5134/api/session/logout',
+        {
+            method: 'POST',
+            headers:
+            {
+                'X-Requested-With': 'BugTracker'
+            },
+            credentials: 'include'
+        });
+
+        if (!response.ok)
+        {
+            showPopup('Не удалось выйти');
+            return;
+        }
+
+        window.location.replace('index.html');
+    }
+    catch
+    {
+        showPopup('Не удалось связаться с сервером');
+    }
+    finally
+    {
+        logoutButton.disabled = false;
+    }
 });

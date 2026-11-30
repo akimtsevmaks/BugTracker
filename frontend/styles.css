@@ -2635,3 +2635,12 @@ body.offline-page {
     padding: 28px 20px;
   }
 }
+
+
+#logout-button
+{
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 10px 24px;
+}
