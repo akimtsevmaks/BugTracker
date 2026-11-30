@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Enums;
@@ -88,18 +89,26 @@ if (initialAdmin)
     return;
 }
 
+app.UseRouting();
 app.UseCors();
 
 app.Use(async (context, next) =>
 {
-    var isReadRequest = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method);
+    var isWriteRequest = 
+        HttpMethods.IsPost(context.Request.Method) ||
+        HttpMethods.IsPut(context.Request.Method) ||
+        HttpMethods.IsPatch(context.Request.Method) ||
+        HttpMethods.IsDelete(context.Request.Method);
 
-    if (!isReadRequest && context.Request.Headers["X-Requested-With"] != "BugTracker")
+    var isControllerAction = context.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is not null;
+    
+    if (isWriteRequest && isControllerAction && context.Request.Headers["X-Requested-With"] != "BugTracker")
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         await context.Response.WriteAsJsonAsync(new { status = 403, detail = "Нет прав для операции" });
         return;
     }
+    
     await next();
 });
 
