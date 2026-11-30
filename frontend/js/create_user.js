@@ -1,0 +1,138 @@
+const createUserForm = document.getElementById('create-user-form');
+const createUserStatus = document.getElementById('create-user-status');
+
+function getLoginError(value)
+{
+    const login = value.trim();
+
+    if (login.length < 6)
+    {
+        return 'Логин должен содержать минимум 6 символов';
+    }
+
+    if (!login)
+    {
+        return 'Введите логин';
+    }
+
+    if (login.length > 64)
+    {
+        return 'Логин должен быть не длиннее 64 символов';
+    }
+
+    if (!/^[\p{L}\p{Nd}._-]+$/u.test(login))
+    {
+        return 'В логине разрешены буквы, цифры, точка, дефис и подчёркивание';
+    }
+
+    return '';
+}
+
+function getPasswordError(password)
+{
+    if (!password.trim())
+    {
+        return 'Введите пароль';
+    }
+
+    if (password.length < 8 || password.length > 128)
+    {
+        return 'Пароль должен содержать от 8 до 128 символов';
+    }
+
+    return '';
+}
+
+createUserForm.addEventListener('input', event =>
+{
+    const field = event.target;
+
+    if (field.name === 'login')
+    {
+        createUserStatus.textContent = getLoginError(field.value);
+    }
+
+    if (field.name === 'password')
+    {
+        createUserStatus.textContent = getPasswordError(field.value);
+    }
+});
+
+
+
+
+createUserForm.addEventListener('submit', async event =>
+{
+    event.preventDefault();
+
+    const firstName = createUserForm.elements.firstName.value.trim();
+    const lastName = createUserForm.elements.lastName.value.trim();
+    const middleName = createUserForm.elements.middleName.value.trim();
+    const login = createUserForm.elements.login.value.trim();
+    const password = createUserForm.elements.password.value;
+
+    if (!firstName || !lastName)
+    {
+        createUserStatus.textContent = 'Введите имя и фамилию';
+        return;
+    }
+
+    const displayName = [lastName, firstName, middleName].filter(Boolean).join(' ');
+
+    if (displayName.length > 128)
+    {
+        createUserStatus.textContent = 'ФИО должно быть не длиннее 128 символов';
+        return;
+    }
+
+    const fieldError = getLoginError(login) || getPasswordError(password);
+
+    if (fieldError)
+    {
+        createUserStatus.textContent = fieldError;
+        return;
+    }
+
+    const saveButton = createUserForm.querySelector('button[type="submit"]');
+    createUserStatus.textContent = '';
+    saveButton.disabled = true;
+
+    try
+    {
+        const response = await fetch('http://127.0.0.1:5134/api/users',
+        {
+            method: 'POST',
+            headers:
+            {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'BugTracker'
+            },
+            credentials: 'include',
+            body: JSON.stringify({ login, displayName, password })
+        });
+
+        if (response.status === 401)
+        {
+            window.location.replace('index.html');
+            return;
+        }
+
+        if (!response.ok)
+        {
+            const error = await response.json().catch(() => null);
+            const messages = Object.values(error?.errors || {}).flat();
+            createUserStatus.textContent = messages[0] || error?.detail || 'Не удалось создать пользователя';
+            return;
+        }
+
+        window.location.assign(createUserForm.action);
+    }
+    catch
+    {
+        createUserStatus.textContent = 'Не удалось связаться с сервером';
+    }
+    finally
+    {
+        saveButton.disabled = false;
+    }
+});

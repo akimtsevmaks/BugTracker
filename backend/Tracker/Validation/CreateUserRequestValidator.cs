@@ -9,6 +9,7 @@ public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserReq
     {
         RuleFor(request => request.Login).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("Логин обязателен")
+            .Must(x => x!.Trim().Length >= 6).WithMessage("Логин должен содержать минимум 6 символов")
             .Must(x => x!.Trim().Length <= 64).WithMessage("Логин не более 64 символов")
             .Must(x => x!.Trim().All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.'))
             .WithMessage("В логине разрешены только буквы, цифры, точка, дефис и подчеркивание");

@@ -155,7 +155,7 @@ if (notificationSettings) {
     });
 }
 
-document.querySelectorAll('form:not(.login-form):not(#change-password-form)').forEach(form => {
+document.querySelectorAll('form:not(.login-form):not(#change-password-form):not(#create-user-form)').forEach(form => {
   form.addEventListener('submit', event => {
     event.preventDefault();
 

@@ -7,6 +7,7 @@
     <link rel="icon" href="../assets/logo.png">
     <link rel="stylesheet" href="../styles.css">
     <script src="../js/main.js" defer></script>
+    <script src="../js/create_user.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -22,7 +23,7 @@
       </nav>
     </header>
     <main id="content" class="page form-page user-form-page">
-      <form class="panel editor-form" action="users.html" novalidate>
+      <form class="panel editor-form" id="create-user-form" action="users.html" method="post" novalidate>
         <h1>
           Добавить участника на платформу
         </h1>
@@ -30,13 +31,14 @@
           <span>
             *Имя:
           </span>
-          <input name="firstName" type="text" placeholder="Напишите имя здесь…">
+
+          <input name="firstName" type="text" placeholder="Напишите имя здесь…" required>
         </label>
         <label class="form-row">
           <span>
             *Фамилия:
           </span>
-          <input name="lastName" type="text" placeholder="Напишите фамилию здесь…">
+          <input name="lastName" type="text" placeholder="Напишите фамилию здесь…" required>
         </label>
         <label class="form-row">
           <span>
@@ -53,24 +55,27 @@
             <input type="file" name="files" multiple accept="image/*">
           </label>
         </div>
-        <p class="selected-files" aria-live="polite"></p>
         <label class="form-row">
           <span>
             *Логин:
           </span>
-          <input name="login" type="text" placeholder="Напишите логин здесь…">
+          
+          <input name="login" type="text" placeholder="Напишите логин здесь…" required maxlength="64">
         </label>
         <div class="form-row">
           <label class="inline-label" for="new-password">
             *Пароль:
           </label>
           <div class="password-row">
-            <input id="new-password" name="password" type="text" placeholder="Введите пароль здесь…" minlength="6">
+            <input id="new-password" name="password" type="password" placeholder="Введите пароль здесь…" required minlength="8" maxlength="128">
             <button class="button" type="button">
               Сгенерировать
             </button>
           </div>
         </div>
+        <p id="create-user-status"></p>
+
+
         <div class="form-actions">
           <a class="button" href="users.html">
             Отмена
