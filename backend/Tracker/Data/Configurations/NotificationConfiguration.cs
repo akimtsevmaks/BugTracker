@@ -25,7 +25,7 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
             .HasDefaultValueSql("now()")
             .HasColumnName("created_at");
         entity.Property(e => e.IsRead).HasColumnName("is_read");
-        entity.Property(e => e.Text).HasColumnName("text");
+        entity.Property(e => e.Text).HasColumnName("text").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.UserId).HasColumnName("user_id");
 
         entity.HasOne(d => d.Bug).WithMany(p => p.Notifications)

@@ -32,8 +32,8 @@ public sealed class AttachmentConfiguration : IEntityTypeConfiguration<Attachmen
         entity.Property(e => e.BugId).HasColumnName("bug_id");
         entity.Property(e => e.Bytes).HasColumnName("bytes");
         entity.Property(e => e.CommentId).HasColumnName("comment_id");
-        entity.Property(e => e.ContentType).HasColumnName("content_type");
-        entity.Property(e => e.FileName).HasColumnName("file_name");
+        entity.Property(e => e.ContentType).HasColumnName("content_type").HasColumnType("bugtracker.nonempty");
+        entity.Property(e => e.FileName).HasColumnName("file_name").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.ReportId).HasColumnName("report_id");
 
         entity.HasOne(d => d.Bug).WithMany(p => p.Attachments)

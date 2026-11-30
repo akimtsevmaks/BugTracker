@@ -17,7 +17,7 @@ public sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
             table.HasCheckConstraint("members_roles_check", "roles BETWEEN 0 AND 7");
         });
 
-        entity.HasIndex(e => new { e.ProjectId, e.Id }, "members_project_id_id_key").IsUnique();
+        entity.HasAlternateKey(e => new { e.ProjectId, e.Id }).HasName("members_project_id_id_key");
 
         entity.HasIndex(e => new { e.ProjectId, e.UserId }, "members_project_id_user_id_key").IsUnique();
 

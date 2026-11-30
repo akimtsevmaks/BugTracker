@@ -25,9 +25,11 @@ builder.Services.AddControllers(options =>
 
 var connectionString = builder.Configuration.GetConnectionString(initialAdmin ? "InitialConnection" : "DefaultConnection");
 
-builder.Services.AddDbContext<TrackerDbContext>(options =>
+builder.Services.AddDbContext<TrackerDbContext>(options => 
     options.UseNpgsql(connectionString, postgres =>
     {
+        postgres.MigrationsHistoryTable("__EFMigrationsHistory", "bugtracker");
+        
         postgres.MapEnum<AttemptResult>("attempt_result", "bugtracker");
         postgres.MapEnum<BugPriority>("bug_priority", "bugtracker");
         postgres.MapEnum<BugState>("bug_state", "bugtracker");

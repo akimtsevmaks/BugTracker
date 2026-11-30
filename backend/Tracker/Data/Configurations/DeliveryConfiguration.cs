@@ -22,7 +22,7 @@ public sealed class DeliveryConfiguration : IEntityTypeConfiguration<Delivery>
             .HasDefaultValueSql("uuidv7()")
             .HasColumnName("id").Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Ignore);
         entity.Property(e => e.Attempts).HasColumnName("attempts");
-        entity.Property(e => e.Destination).HasColumnName("destination");
+        entity.Property(e => e.Destination).HasColumnName("destination").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.LastError).HasColumnName("last_error");
         entity.Property(e => e.NextTryAt).HasColumnName("next_try_at");
         entity.Property(e => e.NotificationId).HasColumnName("notification_id");

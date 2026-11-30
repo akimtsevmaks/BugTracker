@@ -29,7 +29,7 @@ public sealed class CommentConfiguration : IEntityTypeConfiguration<Comment>
             .HasColumnName("created_at");
         entity.Property(e => e.IsPinned).HasColumnName("is_pinned");
         entity.Property(e => e.ProjectId).HasColumnName("project_id");
-        entity.Property(e => e.Text).HasColumnName("text");
+        entity.Property(e => e.Text).HasColumnName("text").HasColumnType("bugtracker.nonempty");
 
         entity.HasOne(d => d.Member).WithMany(p => p.Comments)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })

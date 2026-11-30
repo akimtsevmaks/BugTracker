@@ -35,7 +35,7 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
 
         entity.HasIndex(e => new { e.ProjectId, e.HandlerId }, "reports_project_id_handler_id_idx");
 
-        entity.HasIndex(e => new { e.ProjectId, e.Id }, "reports_project_id_id_key").IsUnique();
+        entity.HasAlternateKey(e => new { e.ProjectId, e.Id }).HasName("reports_project_id_id_key");
 
         entity.HasIndex(e => new { e.ProjectId, e.SenderId }, "reports_project_id_sender_id_idx");
 
@@ -46,8 +46,8 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
         entity.Property(e => e.CreatedAt)
             .HasDefaultValueSql("now()")
             .HasColumnName("created_at");
-        entity.Property(e => e.Explanation).HasColumnName("explanation");
-        entity.Property(e => e.ExternalId).HasColumnName("external_id");
+        entity.Property(e => e.Explanation).HasColumnName("explanation").HasColumnType("bugtracker.nonempty");
+        entity.Property(e => e.ExternalId).HasColumnName("external_id").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.ExternalSourceId).HasColumnName("external_source_id");
         entity.Property(e => e.HandlerId).HasColumnName("handler_id");
         entity.Property(e => e.ProjectId).HasColumnName("project_id");

@@ -18,11 +18,11 @@ public sealed class AdminAccountConfiguration : IEntityTypeConfiguration<AdminAc
         entity.Property(e => e.Id)
             .HasDefaultValueSql("uuidv7()")
             .HasColumnName("id").Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Ignore);
-        entity.Property(e => e.DisplayName).HasColumnName("display_name");
-        entity.Property(e => e.Login).HasColumnName("login");
+        entity.Property(e => e.DisplayName).HasColumnName("display_name").HasColumnType("bugtracker.nonempty");
+        entity.Property(e => e.Login).HasColumnName("login").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.NormalizedLogin)
             .HasComputedColumnSql("lower(btrim((login)::text))", true)
             .HasColumnName("normalized_login");
-        entity.Property(e => e.PasswordHash).HasColumnName("password_hash");
+        entity.Property(e => e.PasswordHash).HasColumnName("password_hash").HasColumnType("bugtracker.nonempty");
     }
 }

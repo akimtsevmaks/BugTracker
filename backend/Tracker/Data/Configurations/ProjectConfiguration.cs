@@ -18,7 +18,7 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
             .HasColumnName("id").Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Ignore);
         entity.Property(e => e.Description).HasColumnName("description");
         entity.Property(e => e.IsArchived).HasColumnName("is_archived");
-        entity.Property(e => e.Name).HasColumnName("name");
+        entity.Property(e => e.Name).HasColumnName("name").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.RepositoryUrl).HasColumnName("repository_url");
     }
 }

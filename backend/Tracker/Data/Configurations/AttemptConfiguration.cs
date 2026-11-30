@@ -51,7 +51,7 @@ public sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
             .HasDefaultValueSql("now()")
             .HasColumnName("created_at");
         entity.Property(e => e.ProjectId).HasColumnName("project_id");
-        entity.Property(e => e.Reason).HasColumnName("reason");
+        entity.Property(e => e.Reason).HasColumnName("reason").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.ReviewedAt).HasColumnName("reviewed_at");
         entity.Property(e => e.ReviewerId).HasColumnName("reviewer_id");
         entity.Property(e => e.SubmittedById).HasColumnName("submitted_by_id");

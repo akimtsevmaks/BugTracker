@@ -24,7 +24,7 @@ public sealed class BugConfiguration : IEntityTypeConfiguration<Bug>
 
         entity.HasIndex(e => new { e.ProjectId, e.AuthorId }, "bugs_project_id_author_id_idx");
 
-        entity.HasIndex(e => new { e.ProjectId, e.Id }, "bugs_project_id_id_key").IsUnique();
+        entity.HasAlternateKey(e => new { e.ProjectId, e.Id }).HasName("bugs_project_id_id_key");
 
         entity.HasIndex(e => new { e.ProjectId, e.SourceReportId }, "bugs_project_id_source_report_id_idx");
 
@@ -39,12 +39,12 @@ public sealed class BugConfiguration : IEntityTypeConfiguration<Bug>
             .HasDefaultValueSql("now()")
             .HasColumnName("created_at");
         entity.Property(e => e.Deadline).HasColumnName("deadline");
-        entity.Property(e => e.Description).HasColumnName("description");
+        entity.Property(e => e.Description).HasColumnName("description").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.ProjectId).HasColumnName("project_id");
-        entity.Property(e => e.ReleaseUrl).HasColumnName("release_url");
-        entity.Property(e => e.ReproductionSteps).HasColumnName("reproduction_steps");
+        entity.Property(e => e.ReleaseUrl).HasColumnName("release_url").HasColumnType("bugtracker.nonempty");
+        entity.Property(e => e.ReproductionSteps).HasColumnName("reproduction_steps").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.SourceReportId).HasColumnName("source_report_id");
-        entity.Property(e => e.Title).HasColumnName("title");
+        entity.Property(e => e.Title).HasColumnName("title").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.Version)
             .HasDefaultValue(1)
             .HasColumnName("version")

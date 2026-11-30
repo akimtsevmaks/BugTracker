@@ -15,7 +15,7 @@ public sealed class ReportSourceConfiguration : IEntityTypeConfiguration<ReportS
 
         entity.HasIndex(e => e.KeyHash, "report_sources_key_hash_key").IsUnique();
 
-        entity.HasIndex(e => new { e.ProjectId, e.Id }, "report_sources_project_id_id_key").IsUnique();
+        entity.HasAlternateKey(e => new { e.ProjectId, e.Id }).HasName("report_sources_project_id_id_key");
 
         entity.HasIndex(e => new { e.ProjectId, e.NormalizedName }, "report_sources_project_id_normalized_name_key").IsUnique();
 
@@ -23,7 +23,7 @@ public sealed class ReportSourceConfiguration : IEntityTypeConfiguration<ReportS
             .HasDefaultValueSql("uuidv7()")
             .HasColumnName("id").Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Ignore);
         entity.Property(e => e.KeyHash).HasColumnName("key_hash");
-        entity.Property(e => e.Name).HasColumnName("name");
+        entity.Property(e => e.Name).HasColumnName("name").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.NormalizedName)
             .HasComputedColumnSql("lower(btrim((name)::text))", true)
             .HasColumnName("normalized_name");
