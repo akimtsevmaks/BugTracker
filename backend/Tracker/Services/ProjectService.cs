@@ -196,4 +196,74 @@ public sealed class ProjectService(TrackerDbContext db)
 
         return new AddProjectMemberResult(AddProjectMemberStatus.Added, member.Id);
     }
+
+    public async Task<ChangeProjectMemberRolesResult> ChangeProjectMemberRolesAsync(
+        Guid projectId,
+        Guid memberId,
+        ChangeProjectMemberRolesRequest request,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
+
+        var member = await db.Members.SingleOrDefaultAsync(m =>
+            m.ProjectId == projectId && m.Id == memberId && m.IsActive && !m.Project.IsArchived, ct);
+        if (member is null)
+            return new ChangeProjectMemberRolesResult(ChangeProjectMemberRolesStatus.MemberNotFound);
+
+        var newRoles = request.Roles!.Aggregate(0, (current, roleName) => current | (int)Enum.Parse<ProjectRole>(roleName));
+        
+        var removedRoles = member.Roles & ~newRoles;
+        List<ProjectMemberTaskBlocker> blockers = [];
+
+        if ((removedRoles & (int)ProjectRole.Developer) != 0)
+        {
+            var bugs = await db.Bugs.AsNoTracking()
+                .Where(b => b.ProjectId == projectId && b.AssigneeId == memberId &&
+                            (b.State == BugState.InWork || b.State == BugState.OnReview))
+                .OrderBy(b => b.Id).TakeIf(!request.ShowAllBlockers, 5)
+                .Select(b => new
+                {
+                    b.Id,
+                    b.Title,
+                    b.State
+                }).ToListAsync(ct);
+            
+            blockers.AddRange(bugs.Select(b => new ProjectMemberTaskBlocker(
+                "bug",
+                b.Id,
+                b.Title,
+                b.State.ToString())));
+        }
+        
+        if ((removedRoles & (int)ProjectRole.Tester) != 0)
+        {
+            var reports = await db.Reports.AsNoTracking()
+                .Where(r => r.ProjectId == projectId && r.HandlerId == memberId && 
+                            r.State == ReportState.InProcessing)
+                .OrderBy(r => r.Id).TakeIf(!request.ShowAllBlockers, 10)
+                .Select(r => new
+                {
+                    r.Id,
+                    r.Content,
+                    r.State
+                }).ToListAsync(ct);
+
+            blockers.AddRange(reports.Select(r => new ProjectMemberTaskBlocker(
+                "report",
+                r.Id,
+                r.Content,
+                r.State.ToString())));
+        }
+
+        if (blockers.Count > 0)
+            return new ChangeProjectMemberRolesResult(ChangeProjectMemberRolesStatus.OutstandingTasks, blockers);
+
+        member.Roles = newRoles;
+
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return new ChangeProjectMemberRolesResult(ChangeProjectMemberRolesStatus.Changed);
+    }
 }

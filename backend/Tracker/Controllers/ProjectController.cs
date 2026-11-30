@@ -111,4 +111,25 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
             _ => Ok(new AddProjectMemberResponse(result.MemberId!.Value))
         };
     }
+
+    [HttpPatch("{projectId:guid}/members/{memberId:guid}")]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult> ChangeProjectMemberRolesAsync(
+        Guid projectId,
+        Guid memberId,
+        [FromBody] ChangeProjectMemberRolesRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await projectService.ChangeProjectMemberRolesAsync(projectId, memberId, request, ct);
+
+        return result.Status switch
+        {
+            ChangeProjectMemberRolesStatus.MemberNotFound => NotFound(),
+            ChangeProjectMemberRolesStatus.OutstandingTasks => Conflict(new
+            {
+                status = 409, detail = "У участника есть незавершенные задачи", blockers = result.Blockers
+            }),
+            _ => NoContent()
+        };
+    }
 }
