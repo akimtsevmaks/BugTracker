@@ -13,8 +13,9 @@ using Tracker.Validation;
 
 var initialAdmin = args is ["initial-admin"];
 var migrate = args is ["migrate"];
+var resetAdminPassword = args is ["reset-admin-password"];
 
-var builder = WebApplication.CreateBuilder(initialAdmin || migrate ? [] : args);
+var builder = WebApplication.CreateBuilder(initialAdmin || migrate || resetAdminPassword ? [] : args);
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<RequestValidationFilter>();
@@ -25,7 +26,7 @@ builder.Services.AddControllers(options =>
 });
 
 var connectionString =
-    builder.Configuration.GetConnectionString(initialAdmin || migrate ? "MigratorConnection" : "ApiConnection");
+    builder.Configuration.GetConnectionString(initialAdmin || migrate || resetAdminPassword ? "MigratorConnection" : "ApiConnection");
 
 builder.Services.AddDbContext<TrackerDbContext>(options => 
     options.UseNpgsql(connectionString, postgres =>
@@ -86,6 +87,18 @@ if (initialAdmin)
     var created = await AdminInitialization.CreateIfMissingAsync(db, hasher, app.Configuration["ADMIN_PASSWORD"]);
 
     Console.WriteLine(created ? "Админ создан" : "Админ уже существует");
+    return;
+}
+
+if (resetAdminPassword)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<TrackerDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasher<object>>();
+    
+   await AdminPasswordReset.ResetPasswordAsync(db, hasher, app.Configuration["ADMIN_PASSWORD"]);
+
+    Console.WriteLine("Пароль адина изменен");
     return;
 }
 
