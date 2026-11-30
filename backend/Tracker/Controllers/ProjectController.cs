@@ -132,4 +132,25 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
             _ => NoContent()
         };
     }
+
+    [HttpDelete("{projectId:guid}/members/{memberId:guid}")]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult> DeleteProjectMemberAsync(
+        Guid projectId,
+        Guid memberId,
+        [FromQuery] bool showAllBlockers = false,
+        CancellationToken ct = default)
+    {
+        var result = await projectService.RemoveProjectMemberAsync(projectId, memberId, showAllBlockers, ct);
+
+        return result.Status switch
+        {
+            ChangeProjectMemberRolesStatus.MemberNotFound => NotFound(),
+            ChangeProjectMemberRolesStatus.OutstandingTasks => Conflict(new
+            {
+                status = 409, detail = "У участника есть незавершенные задачи", blockers = result.Blockers
+            }),
+            _ => NoContent()
+        };
+    }
 }
