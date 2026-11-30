@@ -1,10 +1,8 @@
 using FluentValidation;
-using JetBrains.Annotations;
 using Tracker.DTOs;
 
 namespace Tracker.Validation;
 
-[UsedImplicitly]
 public sealed class SignInRequestValidator : AbstractValidator<SignInRequest>
 {
     public SignInRequestValidator()
