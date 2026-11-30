@@ -1,8 +1,8 @@
 namespace Tracker.Data.Enums;
 
-public enum TakeReportStatus
+public enum ReportActionStatus
 {
-    Taken,
+    Succeeded,
     Unauthorized,
     NotFound,
     Forbidden,

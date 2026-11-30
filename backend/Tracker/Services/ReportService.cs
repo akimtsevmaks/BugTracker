@@ -154,18 +154,51 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         return new CreateReportResult(CreateReportStatus.Created, report.Id);
     }
 
-    public async Task<TakeReportStatus> TakeReportAsync(
+    public async Task<ReportActionStatus> TakeReportAsync(
         Guid projectId,
         Guid reportId,
         ClaimsPrincipal principal,
         TakeReportRequest request,
-        CancellationToken ct = default)
+        CancellationToken ct = default) =>
+        await ChangeReportStateAsync(
+            projectId,
+            reportId,
+            principal,
+            request.Version,
+            false,
+            null,
+            ct);
+
+    public async Task<ReportActionStatus> CompleteReportAsync(
+        Guid projectId,
+        Guid reportId,
+        ClaimsPrincipal principal,
+        CompleteReportRequest request,
+        CancellationToken ct = default) =>
+        await ChangeReportStateAsync(
+            projectId,
+            reportId,
+            principal,
+            request.Version,
+            true,
+            request.Explanation,
+            ct);
+
+
+    private async Task<ReportActionStatus> ChangeReportStateAsync(
+        Guid projectId,
+        Guid reportId,
+        ClaimsPrincipal principal,
+        int? version,
+        bool complete,
+        string? explanation,
+        CancellationToken ct)
     {
         var profileKind = principal.FindFirstValue("profile_kind");
 
         if (principal.Identity?.IsAuthenticated != true || profileKind is not ("user" or "admin") ||
             !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
-            return TakeReportStatus.Unauthorized;
+            return ReportActionStatus.Unauthorized;
         
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await TransactionAdvisoryLocks.Shared(db, $"account:{profileKind}:{userId}", ct);
@@ -174,10 +207,10 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         var profile = await sessionService.GetCurrentProfileAsync(principal, ct);
 
         if (profile is null)
-            return TakeReportStatus.Unauthorized;
+            return ReportActionStatus.Unauthorized;
 
         if (profile.IsAdmin)
-            return TakeReportStatus.Forbidden;
+            return ReportActionStatus.Forbidden;
 
         await TransactionAdvisoryLocks.Shared(db, $"project:{projectId}", ct);
         await TransactionAdvisoryLocks.Exclusive(db, $"report:{reportId}", ct);
@@ -186,24 +219,38 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
             m => m.ProjectId == projectId && m.UserId == profile.Id && m.IsActive && !m.Project.IsArchived, ct);
         
         if (member is null)
-            return TakeReportStatus.NotFound;
+            return ReportActionStatus.NotFound;
 
         if ((member.Roles & (int)ProjectRole.Tester) == 0)
-            return TakeReportStatus.Forbidden;
+            return ReportActionStatus.Forbidden;
 
 
         var report = await db.Reports.SingleOrDefaultAsync(r => r.ProjectId == projectId && r.Id == reportId, ct);
         
         if (report is null)
-            return TakeReportStatus.NotFound;
+            return ReportActionStatus.NotFound;
+        
+        if (version.HasValue && version.Value != report.Version)
+            return ReportActionStatus.Conflict;
 
-        if (report.State != ReportState.NotProcessed ||
-            (request.Version.HasValue && request.Version.Value != report.Version))
-            return TakeReportStatus.Conflict;
 
+        if (complete)
+        {
+            if (report.State != ReportState.InProcessing || report.HandlerId != member.Id)
+                return ReportActionStatus.Conflict;
 
-        report.HandlerId = member.Id;
-        report.State = ReportState.InProcessing;
+            report.State = ReportState.Processed;
+            report.Explanation = string.IsNullOrWhiteSpace(explanation) ? null : explanation.Trim();
+        }
+        else
+        {
+            if (report.State != ReportState.NotProcessed)
+                return ReportActionStatus.Conflict;
+            
+            report.HandlerId = member.Id;
+            report.State = ReportState.InProcessing;
+        }
+
         report.Version++;
 
         try
@@ -212,11 +259,11 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         }
         catch (DbUpdateConcurrencyException)
         {
-            return TakeReportStatus.Conflict;
+            return ReportActionStatus.Conflict;
         }
 
         await transaction.CommitAsync(ct);
-        
-        return TakeReportStatus.Taken;
+
+        return ReportActionStatus.Succeeded;
     }
 }

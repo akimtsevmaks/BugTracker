@@ -87,16 +87,43 @@ public sealed class ReportsController(ReportService reportService, SessionServic
         
         return result switch
         {
-            TakeReportStatus.Unauthorized =>
+            ReportActionStatus.Unauthorized =>
                 Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
 
-            TakeReportStatus.NotFound =>
+            ReportActionStatus.NotFound =>
                 NotFound(),
 
-            TakeReportStatus.Forbidden =>
+            ReportActionStatus.Forbidden =>
                 StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
 
-            TakeReportStatus.Conflict =>
+            ReportActionStatus.Conflict =>
+                Conflict(new { status = 409, detail = "Конфликт состояний репорта" }),
+
+            _ => NoContent()
+        };
+    }
+
+    [HttpPost("{reportId:guid}/actions/complete")]
+    public async Task<ActionResult> CompleteReportAsync(
+        Guid projectId,
+        Guid reportId,
+        [FromBody] CompleteReportRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await reportService.CompleteReportAsync(projectId, reportId, User, request, ct);
+        
+        return result switch
+        {
+            ReportActionStatus.Unauthorized =>
+                Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
+
+            ReportActionStatus.NotFound =>
+                NotFound(),
+
+            ReportActionStatus.Forbidden =>
+                StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
+
+            ReportActionStatus.Conflict =>
                 Conflict(new { status = 409, detail = "Конфликт состояний репорта" }),
 
             _ => NoContent()
