@@ -1,0 +1,36 @@
+using Microsoft.AspNetCore.Mvc;
+using Tracker.Data.Enums;
+using Tracker.DTOs;
+using Tracker.Services;
+using Tracker.Services.Accounts;
+
+namespace Tracker.Controllers;
+
+[ApiController]
+[Route("api/projects/{projectId:guid}/reports")]
+public sealed class ReportsController(ReportService reportService, SessionService sessionService) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<List<ReportSummaryResponse>>> GetReportAsync(
+        Guid projectId,
+        [FromQuery] ListReportsRequest request,
+        CancellationToken ct = default)
+    {
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+        
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+        
+        var offset = request.Offset ?? 0;
+        var limit = request.Limit ?? 100;
+        var states = request.States ?? [ReportState.NotProcessed];
+
+        var reports =
+            await reportService.GetReportAsync(projectId, profile, offset, limit, states, ct);
+
+        if (reports is null)
+            return NotFound();
+
+        return Ok(reports);
+    }
+}

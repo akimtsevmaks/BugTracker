@@ -59,6 +59,7 @@ builder.Services.AddSingleton<PasswordHasher<object>>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<UserAdministrationService>();
 builder.Services.AddScoped<ProjectService>();
+builder.Services.AddScoped<ReportService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
