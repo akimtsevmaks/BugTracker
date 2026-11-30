@@ -33,4 +33,23 @@ public sealed class ReportsController(ReportService reportService, SessionServic
 
         return Ok(reports);
     }
+
+    [HttpGet("{reportId:guid}")]
+    public async Task<ActionResult<ReportDetailsResponse>> GetReportDetailsAsync(
+        Guid projectId,
+        Guid reportId,
+        CancellationToken ct = default)
+    {
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+        
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+
+        var report = await reportService.GetReportDetailsAsync(projectId, reportId, profile, ct);
+
+        if (report is null)
+            return NotFound();
+
+        return Ok(report);
+    }
 }
