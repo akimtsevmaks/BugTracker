@@ -25,7 +25,16 @@ public sealed class RequestValidationFilter : IAsyncActionFilter
 
         if (!context.ModelState.IsValid)
         {
-            context.Result = new BadRequestObjectResult(new ValidationProblemDetails(context.ModelState));
+            var problem = new ValidationProblemDetails(context.ModelState)
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Extensions =
+                {
+                    ["code"] = "invalid_request"
+                }
+            };
+            
+            context.Result = new BadRequestObjectResult(problem);
             return;
         }
         

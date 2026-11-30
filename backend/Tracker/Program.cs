@@ -22,7 +22,19 @@ builder.Services.AddControllers(options =>
 }).ConfigureApiBehaviorOptions(options =>
 {
     options.SuppressMapClientErrors = true;
-    options.InvalidModelStateResponseFactory = _ => new BadRequestResult();
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var problem = new ValidationProblemDetails(context.ModelState)
+        {
+            Status = StatusCodes.Status400BadRequest,
+            Extensions =
+            {
+                ["code"] = "invalid_request"
+            }
+        };
+
+        return new BadRequestObjectResult(problem);
+    };
 });
 
 var connectionString =
