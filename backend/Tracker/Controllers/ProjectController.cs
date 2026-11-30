@@ -50,4 +50,29 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
         
         return Ok(project); 
     }
+
+    [HttpPatch("{id:guid}")]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult> UpdateProjectAsync(
+        Guid id,
+        [FromBody] UpdateProjectRequest request,
+        CancellationToken ct = default)
+    {
+        var projectExists = await projectService.UpdateProjectAsync(id, request, ct);
+        if (!projectExists) return NotFound();
+        
+        return NoContent();
+    }
+    
+    [HttpDelete("{id:guid}")]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult> ArchiveProjectAsync(
+        Guid id,
+        CancellationToken ct = default)
+    {
+        var projectExists = await projectService.ArchiveProjectAsync(id, ct);
+        if (!projectExists) return NotFound();
+        
+        return NoContent();
+    }
 }

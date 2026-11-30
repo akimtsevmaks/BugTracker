@@ -3,6 +3,7 @@ using Tracker.Data;
 using Tracker.Data.Enums;
 using Tracker.Data.Models;
 using Tracker.DTOs;
+using Tracker.Infrastructure;
 
 namespace Tracker.Services;
 
@@ -76,5 +77,44 @@ public sealed class ProjectService(TrackerDbContext db)
                 project.InWork,
                 project.OnReview,
                 project.Closed));
+    }
+
+    public async Task<bool> UpdateProjectAsync(
+        Guid projectId,
+        UpdateProjectRequest request,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
+        
+        var project = await db.Projects.SingleOrDefaultAsync(p => p.Id == projectId && !p.IsArchived, ct);
+        if (project is null) return false;
+
+        if (request.Name is not null) project.Name = request.Name.Trim();
+        if (request.Description is not null) project.Description = request.Description.Trim();
+        if (request.RepositoryUrl is not null) project.RepositoryUrl = request.RepositoryUrl.Trim();
+
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return true;
+    }
+
+    public async Task<bool> ArchiveProjectAsync(
+        Guid projectId,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
+        
+        var project = await db.Projects.SingleOrDefaultAsync(p => p.Id == projectId && !p.IsArchived, ct);
+        if (project is null) return false;
+
+        project.IsArchived = true;
+        
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return true;
     }
 }
