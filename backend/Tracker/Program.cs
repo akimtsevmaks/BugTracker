@@ -11,9 +11,9 @@ using Tracker.Validation;
 
 
 var initialAdmin = args is ["initial-admin"];
+var migrate = args is ["migrate"];
 
-
-var builder = WebApplication.CreateBuilder(initialAdmin ? [] : args);
+var builder = WebApplication.CreateBuilder(initialAdmin || migrate ? [] : args);
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<RequestValidationFilter>();
@@ -23,7 +23,8 @@ builder.Services.AddControllers(options =>
     options.InvalidModelStateResponseFactory = _ => new BadRequestResult();
 });
 
-var connectionString = builder.Configuration.GetConnectionString(initialAdmin ? "InitialConnection" : "DefaultConnection");
+var connectionString =
+    builder.Configuration.GetConnectionString(initialAdmin || migrate ? "MigratorConnection" : "ApiConnection");
 
 builder.Services.AddDbContext<TrackerDbContext>(options => 
     options.UseNpgsql(connectionString, postgres =>
@@ -65,6 +66,15 @@ builder.Services.AddCors(options =>
 
 
 var app = builder.Build();
+
+if (migrate)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<TrackerDbContext>();
+    await db.Database.MigrateAsync();
+    return;
+}
+
 
 if (initialAdmin)
 {
