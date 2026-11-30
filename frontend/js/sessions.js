@@ -116,7 +116,9 @@ async function loadProfile()
     const profileName = document.getElementById('profile-name');
     const profileLogin = document.getElementById('profile-login');
 
-    if (!profileName || !profileLogin)
+    const usersLink = document.getElementById('users-link');
+
+    if (!profileName && !usersLink)
     {
         return;
     }
@@ -142,8 +144,16 @@ async function loadProfile()
 
         const profile = await response.json();
 
-        profileName.textContent = profile.displayName;
-        profileLogin.textContent = profile.login;
+        if (profileName && profileLogin)
+        {
+            profileName.textContent = profile.displayName;
+            profileLogin.textContent = profile.login;
+        }
+
+        if (usersLink)
+        {
+            usersLink.hidden = !profile.isAdmin;
+        }
     }
     catch
     {

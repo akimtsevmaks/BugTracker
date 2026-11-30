@@ -437,6 +437,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     margin-top: 0;
 }
 
+.projects-page .bottom-actions > a[href="create-project.html"]
+{
+    margin-left: auto;
+}
+
 .project-list
 {
     display: flex;
