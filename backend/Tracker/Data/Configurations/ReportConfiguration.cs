@@ -43,6 +43,9 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
             .HasDefaultValueSql("uuidv7()")
             .HasColumnName("id").Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Ignore);
         entity.Property(e => e.Content).HasColumnName("content");
+        entity.Property(e => e.ReproductionSteps)
+            .HasColumnName("reproduction_steps")
+            .HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.CreatedAt)
             .HasDefaultValueSql("now()")
             .HasColumnName("created_at");

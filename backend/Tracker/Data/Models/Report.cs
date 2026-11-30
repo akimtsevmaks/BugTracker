@@ -10,6 +10,7 @@ public sealed class Report
     public Guid? ExternalSourceId { get; set; }
     public string? ExternalId { get; set; }
     public string Content { get; set; } = null!;
+    public string? ReproductionSteps { get; set; }
     public required ReportState State { get; set; }
     public Guid? HandlerId { get; set; }
     public string? Explanation { get; set; }
