@@ -75,4 +75,40 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
         
         return NoContent();
     }
+
+    [HttpGet("{id:guid}/members")]
+    public async Task<ActionResult<List<ProjectMemberResponse>>> GetProjectMemberAsync(
+        Guid id,
+        CancellationToken ct = default)
+    {
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+        
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+        
+        var members = await projectService.GetProjectMembersAsync(id, profile, ct);
+        
+        if (members is null)
+            return NotFound();
+        
+        return Ok(members);
+    }
+
+    [HttpPost("{id:guid}/members")]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult<AddProjectMemberResponse>> AddProjectMemberAsync(
+        Guid id,
+        [FromBody] AddProjectMemberRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await projectService.AddProjectMemberAsync(id, request, ct);
+
+        return result.Status switch
+        {
+            AddProjectMemberStatus.ProjectNotFound => NotFound(),
+            AddProjectMemberStatus.UserNotFound => BadRequest(new { status = 400, detail = "Участник не найден" }),
+            AddProjectMemberStatus.AlreadyActive => Conflict(new { status = 409, detail = "Участник уже состоит в проекте" }),
+            _ => Ok(new AddProjectMemberResponse(result.MemberId!.Value))
+        };
+    }
 }

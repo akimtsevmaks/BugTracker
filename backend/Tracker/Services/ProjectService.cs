@@ -117,4 +117,83 @@ public sealed class ProjectService(TrackerDbContext db)
 
         return true;
     }
+
+    public async Task<List<ProjectMemberResponse>?> GetProjectMembersAsync(
+        Guid projectId,
+        AccountProfile profile,
+        CancellationToken ct = default)
+    {
+        var members = await db.Projects.AsNoTracking()
+            .Where(p => p.Id == projectId && !p.IsArchived &&
+                        (profile.IsAdmin || p.Members.Any(m => m.UserId == profile.Id && m.IsActive)))
+            .Select(p => p.Members.OrderBy(m => m.User.DisplayName).ThenBy(m => m.Id)
+                .Select(m => new
+                {
+                    m.Id,
+                    m.UserId,
+                    m.User.Login,
+                    m.User.DisplayName,
+                    m.IsActive,
+                    m.Roles
+                }).ToList()).SingleOrDefaultAsync(ct);
+
+        return members?.Select(m =>
+        {
+            var roles = Enum.GetValues<ProjectRole>()
+                .Where(r => (m.Roles & (int)r) != 0)
+                .Select(r => r.ToString()).ToArray();
+
+            return new ProjectMemberResponse(
+                m.Id,
+                m.UserId,
+                m.Login,
+                m.DisplayName,
+                m.IsActive,
+                roles);
+        }).ToList();
+    }
+
+    public async Task<AddProjectMemberResult> AddProjectMemberAsync(
+        Guid projectId,
+        AddProjectMemberRequest request,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
+
+        var projectExists = await db.Projects.AnyAsync(p => p.Id == projectId && !p.IsArchived, ct);
+        if (!projectExists)
+            return new AddProjectMemberResult(AddProjectMemberStatus.ProjectNotFound);
+        
+        var userId = request.UserId!.Value;
+        var userExists = await db.Users.AnyAsync(u => u.Id == userId, ct);
+        if (!userExists)
+            return new AddProjectMemberResult(AddProjectMemberStatus.UserNotFound);
+        
+        var member = await db.Members.SingleOrDefaultAsync(m => m.ProjectId == projectId && m.UserId == userId, ct);
+        if (member?.IsActive == true)
+            return new AddProjectMemberResult(AddProjectMemberStatus.AlreadyActive);
+
+
+        var roleMask =
+            request.Roles!.Aggregate(0, (current, roleName) => current | (int)Enum.Parse<ProjectRole>(roleName));
+
+        if (member is null)
+        {
+            member = new Member
+            {
+                ProjectId = projectId,
+                UserId = userId
+            };
+            db.Members.Add(member);
+        }
+
+        member.Roles = roleMask;
+        member.IsActive = true;
+        
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return new AddProjectMemberResult(AddProjectMemberStatus.Added, member.Id);
+    }
 }
