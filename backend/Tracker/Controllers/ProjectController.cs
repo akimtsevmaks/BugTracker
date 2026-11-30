@@ -29,7 +29,25 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
 
-        var project = await projectService.GetProjectAsync(profile, ct);
+        var project = await projectService.GetProjectsAsync(profile, ct);
         return Ok(project);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ProjectDetailsResponse>> GetProjectDetailsAsync(
+        Guid id,
+        CancellationToken ct = default)
+    {
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+        
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+
+        var project = await projectService.GetProjectDetailsAsync(id, profile, ct);
+
+        if (project is null)
+            return NotFound();
+        
+        return Ok(project); 
     }
 }
