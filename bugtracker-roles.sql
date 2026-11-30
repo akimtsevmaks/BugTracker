@@ -6,4 +6,11 @@ CREATE ROLE bugtracker_api LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOR
 
 GRANT bugtracker_owner TO bugtracker_migrator WITH INHERIT FALSE, SET TRUE;
 GRANT bugtracker_service TO bugtracker_api WITH INHERIT TRUE, SET FALSE;
+
+\getenv api_password BUGTRACKER_API_PASSWORD
+\getenv migrator_password BUGTRACKER_MIGRATOR_PASSWORD
+
+ALTER ROLE bugtracker_api PASSWORD :'api_password';
+ALTER ROLE bugtracker_migrator PASSWORD :'migrator_password';
+
 COMMIT;
