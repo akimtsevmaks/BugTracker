@@ -153,4 +153,70 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         
         return new CreateReportResult(CreateReportStatus.Created, report.Id);
     }
+
+    public async Task<TakeReportStatus> TakeReportAsync(
+        Guid projectId,
+        Guid reportId,
+        ClaimsPrincipal principal,
+        TakeReportRequest request,
+        CancellationToken ct = default)
+    {
+        var profileKind = principal.FindFirstValue("profile_kind");
+
+        if (principal.Identity?.IsAuthenticated != true || profileKind is not ("user" or "admin") ||
+            !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return TakeReportStatus.Unauthorized;
+        
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await TransactionAdvisoryLocks.Shared(db, $"account:{profileKind}:{userId}", ct);
+        
+        
+        var profile = await sessionService.GetCurrentProfileAsync(principal, ct);
+
+        if (profile is null)
+            return TakeReportStatus.Unauthorized;
+
+        if (profile.IsAdmin)
+            return TakeReportStatus.Forbidden;
+
+        await TransactionAdvisoryLocks.Shared(db, $"project:{projectId}", ct);
+        await TransactionAdvisoryLocks.Exclusive(db, $"report:{reportId}", ct);
+        
+        var member = await db.Members.SingleOrDefaultAsync(
+            m => m.ProjectId == projectId && m.UserId == profile.Id && m.IsActive && !m.Project.IsArchived, ct);
+        
+        if (member is null)
+            return TakeReportStatus.NotFound;
+
+        if ((member.Roles & (int)ProjectRole.Tester) == 0)
+            return TakeReportStatus.Forbidden;
+
+
+        var report = await db.Reports.SingleOrDefaultAsync(r => r.ProjectId == projectId && r.Id == reportId, ct);
+        
+        if (report is null)
+            return TakeReportStatus.NotFound;
+
+        if (report.State != ReportState.NotProcessed ||
+            (request.Version.HasValue && request.Version.Value != report.Version))
+            return TakeReportStatus.Conflict;
+
+
+        report.HandlerId = member.Id;
+        report.State = ReportState.InProcessing;
+        report.Version++;
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TakeReportStatus.Conflict;
+        }
+
+        await transaction.CommitAsync(ct);
+        
+        return TakeReportStatus.Taken;
+    }
 }

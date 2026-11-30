@@ -75,4 +75,31 @@ public sealed class ReportsController(ReportService reportService, SessionServic
             _ => Ok(new CreateReportResponse(result.ReportId!.Value))
         };
     }
+
+    [HttpPost("{reportId:guid}/actions/take")]
+    public async Task<ActionResult> TakeReportAsync(
+        Guid projectId,
+        Guid reportId,
+        [FromBody] TakeReportRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await reportService.TakeReportAsync(projectId, reportId, User, request, ct);
+        
+        return result switch
+        {
+            TakeReportStatus.Unauthorized =>
+                Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
+
+            TakeReportStatus.NotFound =>
+                NotFound(),
+
+            TakeReportStatus.Forbidden =>
+                StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
+
+            TakeReportStatus.Conflict =>
+                Conflict(new { status = 409, detail = "Конфликт состояний репорта" }),
+
+            _ => NoContent()
+        };
+    }
 }
