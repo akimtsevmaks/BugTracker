@@ -7,6 +7,7 @@
     <link rel="icon" href="../assets/logo.png">
     <link rel="stylesheet" href="../styles.css">
     <script src="../js/main.js" defer></script>
+    <script src="../js/sessions.js" defer></script>
   </head>
 
   <body>
@@ -22,13 +23,13 @@
           <span>
             *Логин:
           </span>
-          <input type="text" name="login" placeholder="Введите логин…">
+          <input type="text" name="login" placeholder="Введите логин…" required>
         </label>
         <label class="form-row">
           <span>
             *Пароль:
           </span>
-          <input type="password" name="password" placeholder="Введите пароль…">
+          <input type="password" name="password" placeholder="Введите пароль…" required maxlength="256">
         </label>
         <button class="button login-submit" type="submit">
           Войти

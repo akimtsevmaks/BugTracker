@@ -111,7 +111,7 @@ function showPopup(message) {
   popupStack.append(popup);
   popupStack.scrollTop = popupStack.scrollHeight;
 
-  setTimeout(() => popup.remove(), 3500);
+  setTimeout(() => popup.remove(), 2000);
 }
 
 document.querySelectorAll('[data-open-dialog]').forEach(button => {
@@ -155,22 +155,9 @@ if (notificationSettings) {
     });
 }
 
-document.querySelectorAll('form').forEach(form => {
+document.querySelectorAll('form:not(.login-form)').forEach(form => {
   form.addEventListener('submit', event => {
     event.preventDefault();
-
-    if (form.matches('.login-form')) {
-      const login = form.elements.login.value.trim();
-      const password = form.elements.password.value;
-
-      if (
-        login !== 'kozelGOAT' ||
-        password !== 'strongpassword321'
-      ) {
-        showPopup('Не тот логин или пароль');
-        return;
-      }
-    }
 
     if (form.matches('.notification-settings')) {
       const channels = Array.from(
