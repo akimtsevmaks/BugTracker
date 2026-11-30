@@ -108,3 +108,47 @@ logoutButton?.addEventListener('click', async () =>
         logoutButton.disabled = false;
     }
 });
+
+
+
+async function loadProfile()
+{
+    const profileName = document.getElementById('profile-name');
+    const profileLogin = document.getElementById('profile-login');
+
+    if (!profileName || !profileLogin)
+    {
+        return;
+    }
+
+    try
+    {
+        const response = await fetch('http://127.0.0.1:5134/api/session',
+        {
+            credentials: 'include'
+        });
+
+        if (response.status === 401)
+        {
+            window.location.replace('index.html');
+            return;
+        }
+
+        if (!response.ok)
+        {
+            showPopup('Не удалось загрузить профиль');
+            return;
+        }
+
+        const profile = await response.json();
+
+        profileName.textContent = profile.displayName;
+        profileLogin.textContent = profile.login;
+    }
+    catch
+    {
+        showPopup('Не удалось связаться с сервером');
+    }
+}
+
+loadProfile();

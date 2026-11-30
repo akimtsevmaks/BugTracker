@@ -2644,3 +2644,62 @@ body.offline-page {
     bottom: 24px;
     padding: 10px 24px;
 }
+
+
+#password-dialog
+{
+    width: 440px;
+    padding: 24px;
+}
+
+#password-dialog h2
+{
+    margin: 0 40px 24px 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #3b3a3a;
+}
+
+#password-dialog .dialog-close
+{
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+#password-dialog .dialog-close:hover
+{
+    background: var(--card);
+}
+
+#password-dialog .form-row
+{
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+#password-dialog .form-row > span
+{
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    text-transform: none;
+}
+
+#password-dialog input[type="password"]
+{
+    min-height: 44px;
+    border-radius: 8px;
+    text-align: left;
+}
+
+#password-dialog .button:disabled
+{
+    opacity: .65;
+    cursor: default;
+}
