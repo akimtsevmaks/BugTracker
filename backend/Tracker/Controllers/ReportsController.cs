@@ -52,4 +52,27 @@ public sealed class ReportsController(ReportService reportService, SessionServic
 
         return Ok(report);
     }
+
+    [HttpPost]
+    public async Task<ActionResult<CreateReportResponse>> CreateReportAsync(
+        Guid projectId,
+        [FromBody] CreateReportRequest request,
+        CancellationToken ct = default)
+    {
+        var result = await reportService.CreateReportAsync(projectId, User, request, ct);
+
+        return result.Status switch
+        {
+            CreateReportStatus.Unauthorized =>
+                Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
+
+            CreateReportStatus.ProjectNotFound =>
+                NotFound(),
+
+            CreateReportStatus.Forbidden =>
+                StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
+
+            _ => Ok(new CreateReportResponse(result.ReportId!.Value))
+        };
+    }
 }

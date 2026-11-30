@@ -1,12 +1,16 @@
 using System.Net.Mail;
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Enums;
+using Tracker.Data.Models;
 using Tracker.DTOs;
+using Tracker.Infrastructure;
+using Tracker.Services.Accounts;
 
 namespace Tracker.Services;
 
-public sealed class ReportService(TrackerDbContext db)
+public sealed class ReportService(TrackerDbContext db, SessionService sessionService)
 {
     public async Task<List<ReportSummaryResponse>?> GetReportAsync(
         Guid projectId,
@@ -97,5 +101,56 @@ public sealed class ReportService(TrackerDbContext db)
             report.HandlerName,
             report.Attachments,
             actions);
+    }
+
+    public async Task<CreateReportResult> CreateReportAsync(
+        Guid projectId,
+        ClaimsPrincipal principal,
+        CreateReportRequest request,
+        CancellationToken ct = default)
+    {
+        var profileKind = principal.FindFirstValue("profile_kind");
+
+        if (principal.Identity?.IsAuthenticated != true || profileKind is not ("user" or "admin") ||
+            !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return new CreateReportResult(CreateReportStatus.Unauthorized);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await TransactionAdvisoryLocks.Shared(db, $"account:{profileKind}:{userId}", ct);
+
+        var profile = await sessionService.GetCurrentProfileAsync(principal, ct);
+
+        if (profile is null)
+            return new CreateReportResult(CreateReportStatus.Unauthorized);
+
+        if (profile.IsAdmin)
+            return new CreateReportResult(CreateReportStatus.Forbidden);
+
+        await TransactionAdvisoryLocks.Shared(db, $"project:{projectId}", ct);
+
+        var member = await db.Members.SingleOrDefaultAsync(
+            m => m.ProjectId == projectId && m.UserId == profile.Id && m.IsActive && !m.Project.IsArchived, ct);
+
+        if (member is null)
+            return new CreateReportResult(CreateReportStatus.ProjectNotFound);
+
+        if ((member.Roles & (int)ProjectRole.Developer) == 0)
+            return new CreateReportResult(CreateReportStatus.Forbidden);
+
+        var report = new Report
+        {
+            ProjectId = projectId,
+            SenderId = member.Id,
+            Content = request.Content!.Trim(),
+            ReproductionSteps = request.ReproductionSteps!.Trim(),
+            State = ReportState.NotProcessed
+        };
+
+        db.Reports.Add(report);
+
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        
+        return new CreateReportResult(CreateReportStatus.Created, report.Id);
     }
 }
