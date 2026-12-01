@@ -14,6 +14,10 @@ public sealed class UserAdministrationService(TrackerDbContext db, PasswordHashe
     public async Task<List<AccountProfile>> GetAllUsersAsync(CancellationToken ct = default) =>
         await db.Users.AsNoTracking().OrderBy(u => u.NormalizedLogin)
             .Select(u => new AccountProfile(u.Id, u.Login, u.DisplayName, false)).ToListAsync(ct);
+
+    public async Task<AccountProfile?> GetUserAsync(Guid userId, CancellationToken ct = default) =>
+        await db.Users.AsNoTracking().Where(u => u.Id == userId)
+            .Select(u => new AccountProfile(u.Id, u.Login, u.DisplayName, false)).SingleOrDefaultAsync(ct);
     
     
     public async Task<CreateUserResponse?> CreateAsync(CreateUserRequest request, CancellationToken ct = default)

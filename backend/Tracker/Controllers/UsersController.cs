@@ -16,6 +16,20 @@ public sealed class UsersController(UserAdministrationService userService) : Con
         var users = await userService.GetAllUsersAsync(ct);
         return Ok(users);
     }
+
+    [HttpGet("{id:guid}")]
+    [TypeFilter(typeof(AdminAuthorizationFilter))]
+    public async Task<ActionResult<AccountProfile>> GetUserAsync(
+        Guid id,
+        CancellationToken ct = default)
+    {
+        var user = await userService.GetUserAsync(id, ct);
+        
+        if (user is null)
+            return NotFound();
+        
+        return Ok(user);
+    }
     
     [HttpPost]
     [TypeFilter(typeof(AdminAuthorizationFilter))]
