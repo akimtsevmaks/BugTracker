@@ -111,6 +111,10 @@ logoutButton?.addEventListener('click', async () =>
 
 
 
+
+
+
+
 async function loadProfile()
 {
     const profileName = document.getElementById('profile-name');
@@ -119,6 +123,13 @@ async function loadProfile()
     const usersLink = document.getElementById('users-link');
 
     if (!profileName && !usersLink)
+    {
+        return;
+    }
+
+    const selectedUserId = new URLSearchParams(window.location.search).get('id');
+
+    if (profileName && selectedUserId)
     {
         return;
     }
@@ -146,6 +157,13 @@ async function loadProfile()
 
         if (profileName && profileLogin)
         {
+            const passwordButton = document.getElementById('profile-password-button');
+
+            if (passwordButton)
+            {
+                passwordButton.hidden = profile.isAdmin;
+            }
+
             profileName.textContent = profile.displayName;
             profileLogin.textContent = profile.login;
         }
@@ -202,6 +220,78 @@ changePasswordForm?.addEventListener('submit', async event =>
 
         changePasswordForm.reset();
         changePasswordForm.closest('dialog').close();
+    }
+    catch
+    {
+        status.textContent = 'Не удалось связаться с сервером';
+    }
+    finally
+    {
+        saveButton.disabled = false;
+    }
+});
+
+
+
+
+
+
+const resetPasswordForm = document.getElementById('reset-password-form');
+
+resetPasswordForm?.addEventListener('submit', async event =>
+{
+    event.preventDefault();
+
+    const userId = resetPasswordForm.dataset.userId;
+
+    if (!userId)
+    {
+        return;
+    }
+
+    const password = resetPasswordForm.elements.password.value;
+    const status = document.getElementById('reset-password-status');
+    const saveButton = resetPasswordForm.querySelector('button[type="submit"]');
+
+    status.textContent = '';
+    saveButton.disabled = true;
+
+    try
+    {
+        const response = await fetch(`http://127.0.0.1:5134/api/users/${userId}/reset`,
+        {
+            method: 'POST',
+            headers:
+            {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'BugTracker'
+            },
+            credentials: 'include',
+            body: JSON.stringify({ password })
+        });
+
+        if (response.status === 401)
+        {
+            window.location.replace('index.html');
+            return;
+        }
+
+        if (response.status === 404)
+        {
+            status.textContent = 'Пользователь не найден';
+            return;
+        }
+
+        if (!response.ok)
+        {
+            const error = await response.json().catch(() => null);
+            const messages = Object.values(error?.errors || {}).flat();
+            status.textContent = messages[0] || error?.detail || 'Не удалось сбросить пароль';
+            return;
+        }
+
+        resetPasswordForm.reset();
+        resetPasswordForm.closest('dialog').close();
     }
     catch
     {

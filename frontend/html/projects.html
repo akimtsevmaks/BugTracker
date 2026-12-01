@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="../styles.css">
     <script src="../js/main.js" defer></script>
     <script src="../js/sessions.js" defer></script>
+    <script src="../js/projects.js" defer></script>
+
   </head>
   <body class="projects-screen">
     <header class="site-header">
@@ -26,164 +28,20 @@
       <h1 class="visually-hidden">
         Списки проектов
       </h1>
-      <section class="project-list scroll-area">
+     
+      <section class="project-list scroll-area"></section>
+
+      <template id="project-card-template">
         <article class="project-card">
           <div>
-            <h2>
-              MoE ML Project №1
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
+            <h2></h2>
+            <p></p>
           </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
         </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №2
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №3
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №4
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №5
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №5
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №5
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №5
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №1
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №2
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №3
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="project-card">
-          <div>
-            <h2>
-              MoE ML Project №4
-            </h2>
-            <p>
-              ОПТИМИЗАЦИЯ ИНФЕРЕНСА ЧЕРЕЗ РАЗРЯЖЕННУЮ АРХИТЕКТУРУ
-            </p>
-          </div>
-          <a class="button" href="project.html">
-            Подробнее
-          </a>
-        </article>
-      </section>
+      </template>
+
+
+
       <div class="bottom-actions">
         <a class="button" id="users-link" href="users.html" hidden>
           Посмотреть всех пользователей
