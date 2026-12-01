@@ -35,7 +35,6 @@ async function loadUsers()
             const card = template.content.firstElementChild.cloneNode(true);
 
             card.querySelector('h2').textContent = user.displayName;
-            card.querySelector('.person-roles').textContent = `Логин: ${user.login}`;
 
             usersList.append(card);
         }

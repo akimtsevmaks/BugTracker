@@ -2708,3 +2708,33 @@ body.offline-page {
     opacity: .65;
     cursor: default;
 }
+
+
+.people-list .person-card
+{
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.people-list .person-information
+{
+    align-self: start;
+}
+
+.people-list .person-information h2
+{
+    font-weight: 700;
+    color: #3b3a3a;
+    overflow-wrap: anywhere;
+}
+
+.people-list .avatar
+{
+    justify-self: end;
+    border: 1px solid var(--border);
+}
+
+.people-list .person-roles,
+.people-list .person-actions:empty
+{
+    display: none;
+}
