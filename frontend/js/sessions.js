@@ -162,3 +162,53 @@ async function loadProfile()
 }
 
 loadProfile();
+
+
+const changePasswordForm = document.getElementById('change-password-form');
+
+changePasswordForm?.addEventListener('submit', async event =>
+{
+    event.preventDefault();
+
+    const currentPassword = changePasswordForm.elements.currentPassword.value;
+    const newPassword = changePasswordForm.elements.newPassword.value;
+    const status = document.getElementById('password-status');
+    const saveButton = changePasswordForm.querySelector('button[type="submit"]');
+
+    status.textContent = '';
+    saveButton.disabled = true;
+
+    try
+    {
+        const response = await fetch('http://127.0.0.1:5134/api/session/password',
+        {
+            method: 'POST',
+            headers:
+            {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'BugTracker'
+            },
+            credentials: 'include',
+            body: JSON.stringify({ currentPassword, newPassword })
+        });
+
+        if (!response.ok)
+        {
+            const error = await response.json().catch(() => null);
+            const messages = Object.values(error?.errors || {}).flat();
+            status.textContent = messages[0] || error?.detail || 'Не удалось изменить пароль';
+            return;
+        }
+
+        changePasswordForm.reset();
+        changePasswordForm.closest('dialog').close();
+    }
+    catch
+    {
+        status.textContent = 'Не удалось связаться с сервером';
+    }
+    finally
+    {
+        saveButton.disabled = false;
+    }
+});
