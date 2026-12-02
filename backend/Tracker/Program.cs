@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Enums;
+using Tracker.Infrastructure;
 using Tracker.Services;
 using Tracker.Services.Accounts;
 using Tracker.Validation;
@@ -60,6 +61,7 @@ builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<UserAdministrationService>();
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<ReportSourceService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
@@ -127,8 +129,9 @@ app.Use(async (context, next) =>
         HttpMethods.IsDelete(context.Request.Method);
 
     var isControllerAction = context.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is not null;
+    var isExternalReportSource = context.GetEndpoint()?.Metadata.GetMetadata<ExternalReportSourceAttribute>() is not null;
     
-    if (isWriteRequest && isControllerAction && context.Request.Headers["X-Requested-With"] != "BugTracker")
+    if (isWriteRequest && isControllerAction && !isExternalReportSource && context.Request.Headers["X-Requested-With"] != "BugTracker")
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         await context.Response.WriteAsJsonAsync(new { status = 403, detail = "Нет прав для операции" });
