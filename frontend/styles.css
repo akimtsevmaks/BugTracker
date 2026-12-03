@@ -2745,7 +2745,8 @@ body.offline-page {
     border: 1px solid var(--border);
 }
 
-.people-list .person-roles,
+
+.people-list:not(#project-team-list) .person-roles,
 .people-list .person-actions:empty
 {
     display: none;

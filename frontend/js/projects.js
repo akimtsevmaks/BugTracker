@@ -232,8 +232,14 @@ if (selectedProjectId && document.getElementById('project-name'))
 
 function renderProjectDetails(project)
 {
+    document.getElementById('project-team-link').href = `team.html?id=${project.id}`;
     document.getElementById('project-name').textContent = project.name;
     document.getElementById('project-description').textContent = project.description;
+
+
+    document.getElementById('project-bugs-in-work').textContent = project.counts.inWork;
+    document.getElementById('project-bugs-closed').textContent = project.counts.closed;
+    document.getElementById('project-bugs-waiting').textContent = project.counts.waiting;
 
     const repositoryLink = document.getElementById('project-repository-link');
     const hasRepositoryLink = /^https?:\/\//i.test(project.repositoryUrl);
@@ -356,3 +362,7 @@ function connectProjectEditor(project)
         }
     });
 }
+
+
+
+
