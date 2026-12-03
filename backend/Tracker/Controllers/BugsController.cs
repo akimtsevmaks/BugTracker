@@ -52,28 +52,38 @@ public sealed class BugsController(BugService bugService, SessionService session
         return Ok(bug);
     }
     
+    
     [HttpPost("{bugId:guid}/actions/take")]
     public async Task<IActionResult> TakeBugAsync(
-        Guid projectId,
-        Guid bugId,
-        [FromBody] TakeBugRequest request,
-        CancellationToken ct = default)
+        Guid projectId, Guid bugId, [FromBody] TakeBugRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.TakeBugAsync(projectId, bugId, User, request, ct));
+    
+    [HttpPost("{bugId:guid}/actions/assign")]
+    public async Task<IActionResult> AssignBugAsync(
+        Guid projectId, Guid bugId, [FromBody] AssignBugRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.AssignBugAsync(projectId, bugId, User, request, ct));
+    
+    [HttpPost("{bugId:guid}/actions/reassign")]
+    public async Task<IActionResult> ReassignBugAsync(
+        Guid projectId, Guid bugId, [FromBody] AssignBugRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.ReassignBugAsync(projectId, bugId, User, request, ct));
+    
+    
+    
+    private IActionResult ToActionResult(BugActionStatus status) => status switch
     {
-        var status = await bugService.TakeBugAsync(projectId, bugId, User, request, ct);
-
-        return status switch
-        {
-            BugActionStatus.Succeeded =>
-                NoContent(),
-            BugActionStatus.Unauthorized =>
-                Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
-            BugActionStatus.NotFound =>
-                NotFound(),
-            BugActionStatus.Forbidden =>
-                StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
-            BugActionStatus.Conflict =>
-                Conflict(new { status = 409, detail = "Баг изменился. Обновите карточку." }),
-            _ => throw new InvalidOperationException()
-        };
-    }
+        BugActionStatus.Succeeded =>
+            NoContent(),
+        BugActionStatus.Unauthorized =>
+            Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
+        BugActionStatus.NotFound =>
+            NotFound(),
+        BugActionStatus.Forbidden =>
+            StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
+        BugActionStatus.InvalidAssignee =>
+            BadRequest(new { status = 400, detail = "Выберите действующего разработчика этого проекта" }),
+        BugActionStatus.Conflict =>
+            Conflict(new { status = 409, detail = "Конфликт. Обновите карточку." }),
+        _ => throw new InvalidOperationException()
+    };
 }

@@ -6,5 +6,6 @@ public enum BugActionStatus
     Unauthorized,
     NotFound,
     Forbidden,
+    InvalidAssignee,
     Conflict
 }

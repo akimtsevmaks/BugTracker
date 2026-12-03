@@ -10,7 +10,7 @@ using Tracker.Services.Accounts;
 
 namespace Tracker.Services;
 
-public sealed class BugService(TrackerDbContext db, SessionService sessionService)
+public sealed class BugService(TrackerDbContext db, SessionService sessionService, NotificationService notificationService)
 {
     public async Task<ListBugsResult> GetBugsAsync(
         Guid projectId,
@@ -129,22 +129,20 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         List<string> actions = ["comment", "pin"];
         var roles = (ProjectRole)viewer.Roles;
 
-        if (GetTakeStatus(bug.State, roles) == BugActionStatus.Succeeded)
+        if (GetAssignmentStatus(AssignmentAction.Take, bug.State, roles) == BugActionStatus.Succeeded)
             actions.Add("take");
-        
+
         if (roles.HasFlag(ProjectRole.Developer) && bug.State == BugState.InWork && bug.AssigneeId == viewer.Id)
             actions.Add("submit");
-        
+
+        if (GetAssignmentStatus(AssignmentAction.Assign, bug.State, roles) == BugActionStatus.Succeeded)
+            actions.Add("assign");
+
+        if (GetAssignmentStatus(AssignmentAction.Reassign, bug.State, roles) == BugActionStatus.Succeeded)
+            actions.Add("reassign");
 
         if (roles.HasFlag(ProjectRole.TeamLead))
         {
-            // ReSharper disable once ConvertIfStatementToSwitchStatement
-            if (bug.State == BugState.Waiting)
-                actions.Add("assign");
-
-            if (bug.State == BugState.InWork)
-                actions.Add("reassign");
-
             actions.Add("priority");
             actions.Add("deadline");
         }
@@ -160,12 +158,61 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
     }
     
     
-    public async Task<BugActionStatus> TakeBugAsync(
+    private enum AssignmentAction { Take, Assign, Reassign }
+
+    
+    public Task<BugActionStatus> TakeBugAsync(
         Guid projectId,
         Guid bugId,
         ClaimsPrincipal principal,
         TakeBugRequest request,
-        CancellationToken ct = default)
+        CancellationToken ct = default) =>
+        ChangeAssigneeAsync(projectId,
+            bugId,
+            principal,
+            AssignmentAction.Take,
+            null,
+            request.Version,
+            ct);
+
+    public Task<BugActionStatus> AssignBugAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        AssignBugRequest request,
+        CancellationToken ct = default) =>
+        ChangeAssigneeAsync(projectId,
+            bugId,
+            principal,
+            AssignmentAction.Assign,
+            request.MemberId,
+            request.Version,
+            ct);
+
+    public Task<BugActionStatus> ReassignBugAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        AssignBugRequest request,
+        CancellationToken ct = default) =>
+        ChangeAssigneeAsync(projectId,
+            bugId,
+            principal,
+            AssignmentAction.Reassign,
+            request.MemberId,
+            request.Version,
+            ct);
+
+    
+    
+    private async Task<BugActionStatus> ChangeAssigneeAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        AssignmentAction action,
+        Guid? memberId,
+        int? version,
+        CancellationToken ct)
     {
         var profileKind = principal.FindFirstValue("profile_kind");
 
@@ -211,22 +258,42 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         if (card is null)
             return BugActionStatus.NotFound;
 
-        var status = GetTakeStatus(card.Bug.State, (ProjectRole)card.Roles);
+        
+        var status = GetAssignmentStatus(action, card.Bug.State, (ProjectRole)card.Roles);
         if (status != BugActionStatus.Succeeded) return status;
 
-        if (request.Version.HasValue && request.Version.Value != card.Bug.Version)
+        if (version.HasValue && version.Value != card.Bug.Version)
             return BugActionStatus.Conflict;
 
         var operationId = Guid.NewGuid();
         var createdAt = DateTime.UtcNow;
+        var assigneeId = card.MemberId;
 
-        db.Histories.AddRange(
-            CreateHistory(HistoryProperty.Assignee, null, card.MemberId.ToString()),
-            // ReSharper disable once UseNameOfInsteadOfToString
-            CreateHistory(HistoryProperty.State, card.Bug.State.ToString(), BugState.InWork.ToString()));
+        if (action != AssignmentAction.Take)
+        {
+            var assignee = await db.Members
+                .Where(m => m.ProjectId == projectId && m.Id == memberId && m.IsActive &&
+                            (m.Roles & (int)ProjectRole.Developer) != 0)
+                .Select(m => new { m.Id, m.UserId }).SingleOrDefaultAsync(ct);
 
-        card.Bug.AssigneeId = card.MemberId;
-        card.Bug.State = BugState.InWork;
+            if (assignee is null) return BugActionStatus.InvalidAssignee;
+            if (assignee.Id == card.Bug.AssigneeId) return BugActionStatus.Conflict;
+
+            assigneeId = assignee.Id;
+            var text = action == AssignmentAction.Assign ? "Вам назначен баг" : "Вам передан баг";
+            await notificationService.AddForUserAsync(bugId, assignee.UserId, text, createdAt, ct);
+        }
+
+        db.Histories.Add(CreateHistory(
+            HistoryProperty.Assignee, card.Bug.AssigneeId?.ToString(), assigneeId.ToString()));
+        card.Bug.AssigneeId = assigneeId;
+
+        if (card.Bug.State == BugState.Waiting)
+        {
+            db.Histories.Add(CreateHistory(HistoryProperty.State, nameof(BugState.Waiting), nameof(BugState.InWork)));
+            card.Bug.State = BugState.InWork;
+        }
+
         card.Bug.Version++;
 
         try
@@ -255,10 +322,12 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         };
     }
 
-    private static BugActionStatus GetTakeStatus(BugState state, ProjectRole roles)
+    private static BugActionStatus GetAssignmentStatus(AssignmentAction action, BugState state, ProjectRole roles)
     {
-        if (!roles.HasFlag(ProjectRole.Developer)) return BugActionStatus.Forbidden;
+        var requiredRole = action == AssignmentAction.Take ? ProjectRole.Developer : ProjectRole.TeamLead;
+        if (!roles.HasFlag(requiredRole)) return BugActionStatus.Forbidden;
 
-        return state == BugState.Waiting ? BugActionStatus.Succeeded : BugActionStatus.Conflict;
+        var requiredState = action == AssignmentAction.Reassign ? BugState.InWork : BugState.Waiting;
+        return state == requiredState ? BugActionStatus.Succeeded : BugActionStatus.Conflict;
     }
 }

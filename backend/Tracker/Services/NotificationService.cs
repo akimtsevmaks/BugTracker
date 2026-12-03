@@ -54,6 +54,34 @@ public sealed class NotificationService(TrackerDbContext db, SessionService sess
             ? MarkNotificationReadStatus.NotFound
             : MarkNotificationReadStatus.Succeeded;
     }
+    
+    internal async Task AddForUserAsync(
+        Guid bugId,
+        Guid userId,
+        string text,
+        DateTime createdAt,
+        CancellationToken ct)
+    {
+        var channels = await db.Channels.Where(c => c.UserId == userId && c.Enabled)
+            .Select(c => new { c.Type, c.Destination }).ToListAsync(ct);
+
+        db.Notifications.Add(new Notification
+        {
+            BugId = bugId,
+            UserId = userId,
+            Text = text,
+            CreatedAt = createdAt,
+            Deliveries = channels.Select(c => new Delivery
+            {
+                Channel = c.Type,
+                Destination = c.Destination,
+                Status = DeliveryStatus.Pending,
+                NextTryAt = createdAt
+            }).ToList()
+        });
+    }
+    
+    
 
     private IQueryable<Notification> VisibleNotifications(AccountProfile profile) =>
         db.Notifications.Where(n =>
