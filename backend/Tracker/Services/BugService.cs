@@ -214,16 +214,12 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         int? version,
         CancellationToken ct)
     {
-        var profileKind = principal.FindFirstValue("profile_kind");
-
-        if (principal.Identity?.IsAuthenticated != true || profileKind is not ("user" or "admin") ||
-            !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+        var session = SessionService.ReadSession(principal);
+        if (session is null)
             return BugActionStatus.Unauthorized;
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await TransactionAdvisoryLocks.Shared(db, $"account:{profileKind}:{userId}", ct);
-
-        var profile = await sessionService.GetCurrentProfileAsync(principal, ct);
+        var profile = await sessionService.GetProfileForWriteAsync(session, ct);
         
         if (profile is null)
             return BugActionStatus.Unauthorized;

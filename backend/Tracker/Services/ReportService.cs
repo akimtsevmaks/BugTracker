@@ -112,16 +112,12 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         CreateReportRequest request,
         CancellationToken ct = default)
     {
-        var profileKind = principal.FindFirstValue("profile_kind");
-
-        if (principal.Identity?.IsAuthenticated != true || profileKind is not ("user" or "admin") ||
-            !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+        var session = SessionService.ReadSession(principal);
+        if (session is null)
             return new CreateReportResult(CreateReportStatus.Unauthorized);
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await TransactionAdvisoryLocks.Shared(db, $"account:{profileKind}:{userId}", ct);
-
-        var profile = await sessionService.GetCurrentProfileAsync(principal, ct);
+        var profile = await sessionService.GetProfileForWriteAsync(session, ct);
 
         if (profile is null)
             return new CreateReportResult(CreateReportStatus.Unauthorized);
@@ -197,17 +193,12 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         string? explanation,
         CancellationToken ct)
     {
-        var profileKind = principal.FindFirstValue("profile_kind");
-
-        if (principal.Identity?.IsAuthenticated != true || profileKind is not ("user" or "admin") ||
-            !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+        var session = SessionService.ReadSession(principal);
+        if (session is null)
             return ReportActionStatus.Unauthorized;
         
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        await TransactionAdvisoryLocks.Shared(db, $"account:{profileKind}:{userId}", ct);
-        
-        
-        var profile = await sessionService.GetCurrentProfileAsync(principal, ct);
+        var profile = await sessionService.GetProfileForWriteAsync(session, ct);
 
         if (profile is null)
             return ReportActionStatus.Unauthorized;
