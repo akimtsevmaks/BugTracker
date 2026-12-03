@@ -62,6 +62,8 @@ builder.Services.AddScoped<UserAdministrationService>();
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<ReportSourceService>();
+builder.Services.AddScoped<BugService>();
+builder.Services.AddScoped<AttachmentService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
@@ -77,9 +79,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddHealthChecks().AddCheck<Tracker.Health.DatabaseHealthCheck>("database_check");
 
-builder.Services.AddCors(options => 
-    options.AddDefaultPolicy(policy => 
-        policy.WithOrigins("http://127.0.0.1:5500").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+builder.Services.AddCors(options =>
+    options.AddDefaultPolicy(policy =>
+        policy.WithOrigins("http://127.0.0.1:5500")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("Content-Disposition")
+            .AllowCredentials()));
 
 
 var app = builder.Build();

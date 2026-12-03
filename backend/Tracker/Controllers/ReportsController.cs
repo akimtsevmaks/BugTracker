@@ -20,13 +20,8 @@ public sealed class ReportsController(ReportService reportService, SessionServic
         
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
-        
-        var offset = request.Offset ?? 0;
-        var limit = request.Limit ?? 100;
-        var states = request.States ?? [ReportState.NotProcessed];
 
-        var reports =
-            await reportService.GetReportAsync(projectId, profile, offset, limit, states, ct);
+        var reports = await reportService.GetReportAsync(projectId, profile, request, ct);
 
         if (reports is null)
             return NotFound();
