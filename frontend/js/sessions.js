@@ -12,7 +12,7 @@ loginForm?.addEventListener('submit', async event =>
     {
         showPopup('Введите логин и пароль');
         return;
-    }
+    } 
 
     if (password.length > 256) 
     {

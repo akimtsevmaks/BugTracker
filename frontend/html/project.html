@@ -7,6 +7,7 @@
     <link rel="icon" href="../assets/logo.png">
     <link rel="stylesheet" href="../styles.css">
     <script src="../js/main.js" defer></script>
+    <script src="../js/projects.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -23,12 +24,10 @@
     </header>
     <main id="content" class="page project-layout">
       <section class="panel project-overview">
-        <h1>
-          MoE ML Project №1
-        </h1>
-        <p class="project-description">
-          Данный проект посвящен разработке и внедрению масштабируемой нейросетевой архитектуры смеси экспертов для оптимизации вычислений при работе с большими языковыми моделями.
-        </p>
+        <h1 id="project-name"></h1>
+
+        <p class="project-description" id="project-description"></p>
+
         <div class="project-statistics">
           <p>
             Кол-во багов в работе:
@@ -51,9 +50,11 @@
             </em>
           </p>
         </div>
-        <a class="text-link repository-link" href="#">
+
+        <a class="text-link repository-link" id="project-repository-link" hidden>
           Ссылка на репозиторий
         </a>
+
         <div class="project-management">
           <a class="button" href="team.html">
             Посмотреть команду проекта

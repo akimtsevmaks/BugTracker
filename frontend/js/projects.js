@@ -30,7 +30,12 @@ async function loadProjects()
 
             card.querySelector('h2').textContent = project.name;
             card.querySelector('p').textContent = project.description;
+            const detailsLink = document.createElement('a');
+            detailsLink.className = 'button';
+            detailsLink.href = `project.html?id=${project.id}`;
+            detailsLink.textContent = 'Подробнее';
 
+            card.append(detailsLink);
             projectList.append(card);
         }
     }
@@ -105,3 +110,51 @@ createProjectForm?.addEventListener('submit', async event =>
         saveButton.disabled = false;
     }
 });
+
+
+
+
+async function loadProjectDetails(projectId)
+{
+    try
+    {
+        const response = await fetch(`http://127.0.0.1:5134/api/projects/${projectId}`,
+        {
+            credentials: 'include'
+        });
+
+        if (response.status === 401)
+        {
+            window.location.replace('index.html');
+            return;
+        }
+
+        if (!response.ok)
+        {
+            return;
+        }
+
+        const project = await response.json();
+
+        document.getElementById('project-name').textContent = project.name;
+        document.getElementById('project-description').textContent = project.description;
+
+        if (/^https?:\/\//i.test(project.repositoryUrl))
+        {
+            const repositoryLink = document.getElementById('project-repository-link');
+            repositoryLink.href = project.repositoryUrl;
+            repositoryLink.hidden = false;
+        }
+    }
+    catch
+    {
+        console.error('Не удалось загрузить проект');
+    }
+}
+
+const selectedProjectId = new URLSearchParams(window.location.search).get('id');
+
+if (selectedProjectId && document.getElementById('project-name'))
+{
+    loadProjectDetails(selectedProjectId);
+}
