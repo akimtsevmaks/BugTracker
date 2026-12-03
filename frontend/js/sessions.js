@@ -122,6 +122,13 @@ async function loadProfile()
 
     const usersLink = document.getElementById('users-link');
 
+    const adminLinks = document.querySelectorAll('#users-link, #create-project-link');
+
+    if (!profileName && adminLinks.length === 0)
+    {
+        return;
+    }
+
     if (!profileName && !usersLink)
     {
         return;
@@ -168,10 +175,10 @@ async function loadProfile()
             profileLogin.textContent = profile.login;
         }
 
-        if (usersLink)
+        adminLinks.forEach(link =>
         {
-            usersLink.hidden = !profile.isAdmin;
-        }
+            link.hidden = !profile.isAdmin;
+        });
     }
     catch
     {

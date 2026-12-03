@@ -113,6 +113,79 @@ createProjectForm?.addEventListener('submit', async event =>
 
 
 
+function showProjectActions(project)
+{
+    document.querySelectorAll('[data-project-admin]').forEach(button =>
+    {
+        button.hidden = !project.isAdmin;
+    });
+
+    const workloadLink = document.getElementById('project-workload-link');
+
+    if (workloadLink)
+    {
+        workloadLink.hidden = !project.roles.includes('TeamLead');
+    }
+}
+
+
+function connectArchiveButton(project)
+{
+    const archiveButton = document.getElementById('archive-project-button');
+
+    if (!archiveButton || !project.isAdmin)
+    {
+        return;
+    }
+
+    archiveButton.addEventListener('click', async () =>
+    {
+        if (!window.confirm(`Удалить проект «${project.name}»?`))
+        {
+            return;
+        }
+
+        archiveButton.disabled = true;
+
+        try
+        {
+            const response = await fetch(`http://127.0.0.1:5134/api/projects/${project.id}`,
+            {
+                method: 'DELETE',
+                headers:
+                {
+                    'X-Requested-With': 'BugTracker'
+                },
+                credentials: 'include'
+            });
+
+            if (response.status === 401)
+            {
+                window.location.replace('index.html');
+                return;
+            }
+
+            if (!response.ok)
+            {
+                window.alert('Не удалось удалить проект');
+                return;
+            }
+
+            window.location.replace('projects.html');
+        }
+        catch
+        {
+            window.alert('Не удалось связаться с сервером');
+        }
+        finally
+        {
+            archiveButton.disabled = false;
+        }
+    });
+}
+
+
+
 
 async function loadProjectDetails(projectId)
 {
@@ -136,15 +209,12 @@ async function loadProjectDetails(projectId)
 
         const project = await response.json();
 
-        document.getElementById('project-name').textContent = project.name;
-        document.getElementById('project-description').textContent = project.description;
+        showProjectActions(project);
 
-        if (/^https?:\/\//i.test(project.repositoryUrl))
-        {
-            const repositoryLink = document.getElementById('project-repository-link');
-            repositoryLink.href = project.repositoryUrl;
-            repositoryLink.hidden = false;
-        }
+        connectArchiveButton(project);
+
+        connectProjectEditor(project);
+        renderProjectDetails(project);
     }
     catch
     {
@@ -157,4 +227,132 @@ const selectedProjectId = new URLSearchParams(window.location.search).get('id');
 if (selectedProjectId && document.getElementById('project-name'))
 {
     loadProjectDetails(selectedProjectId);
+}
+
+
+function renderProjectDetails(project)
+{
+    document.getElementById('project-name').textContent = project.name;
+    document.getElementById('project-description').textContent = project.description;
+
+    const repositoryLink = document.getElementById('project-repository-link');
+    const hasRepositoryLink = /^https?:\/\//i.test(project.repositoryUrl);
+
+    repositoryLink.hidden = !hasRepositoryLink;
+
+    if (hasRepositoryLink)
+    {
+        repositoryLink.href = project.repositoryUrl;
+    }
+    else
+    {
+        repositoryLink.removeAttribute('href');
+    }
+}
+
+
+
+
+function connectProjectEditor(project)
+{
+    const form = document.getElementById('edit-project-form');
+    const dialog = document.getElementById('project-edit-dialog');
+
+    if (!form || !dialog || !project.isAdmin)
+    {
+        return;
+    }
+
+    const label = document.getElementById('project-edit-label');
+    const input = document.getElementById('project-edit-value');
+    const error = document.getElementById('project-edit-error');
+    const cancelButton = document.getElementById('cancel-project-edit');
+    const saveButton = form.querySelector('button[type="submit"]');
+
+    document.querySelectorAll('[data-project-edit]').forEach(button =>
+    {
+        button.addEventListener('click', () =>
+        {
+            if (saveButton.disabled)
+            {
+                return;
+            }
+
+            const field = button.dataset.projectEdit;
+
+            form.dataset.field = field;
+            label.textContent = button.textContent.trim();
+            input.value = project[field] ?? '';
+            error.textContent = '';
+
+            dialog.showModal();
+            input.focus();
+        });
+    });
+
+    cancelButton.addEventListener('click', () =>
+    {
+        dialog.close();
+    });
+
+    form.addEventListener('submit', async event =>
+    {
+        event.preventDefault();
+
+        const field = form.dataset.field;
+
+        if (!field || saveButton.disabled)
+        {
+            return;
+        }
+
+        const value = input.value.trim();
+
+        error.textContent = '';
+        saveButton.disabled = true;
+        cancelButton.disabled = true;
+
+        try
+        {
+            const response = await fetch(`http://127.0.0.1:5134/api/projects/${project.id}`,
+            {
+                method: 'PATCH',
+                headers:
+                {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'BugTracker'
+                },
+                credentials: 'include',
+                body: JSON.stringify({ [field]: value })
+            });
+
+            if (response.status === 401)
+            {
+                window.location.replace('index.html');
+                return;
+            }
+
+            if (!response.ok)
+            {
+                const problem = await response.json().catch(() => null);
+                const messages = Object.values(problem?.errors || {}).flat();
+
+                error.textContent = messages[0] || problem?.detail || 'Не удалось сохранить проект';
+                return;
+            }
+
+            project[field] = value;
+            renderProjectDetails(project);
+            dialog.close();
+        }
+        catch
+        {
+            error.textContent = 'Не удалось связаться с сервером';
+        }
+        finally
+        {
+            saveButton.disabled = false;
+            cancelButton.disabled = false;
+        }
+    });
 }

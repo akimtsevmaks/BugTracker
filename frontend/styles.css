@@ -526,13 +526,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 {
     font-weight: 700;
 }
+#project-name,
+.project-description
+{
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+}
+
+#project-name
+{
+    line-height: 1.2;
+    max-height: 2.4em;
+}
 
 .project-description
 {
     min-height: 100px;
+    max-height: 160px;
     margin-top: 28px;
     font-size: 16px;
     line-height: 1.2;
+    white-space: pre-wrap;
 }
 
 .project-statistics
@@ -2649,15 +2663,13 @@ body.offline-page {
     bottom: 24px;
     padding: 10px 24px;
 }
-
-
-:is(#password-dialog, #reset-password-dialog)
+:is(#password-dialog, #reset-password-dialog, #project-edit-dialog)
 {
     width: 440px;
     padding: 24px;
 }
 
-:is(#password-dialog, #reset-password-dialog) h2
+:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) h2
 {
     margin: 0 40px 24px 0;
     font-size: 20px;
@@ -2665,7 +2677,7 @@ body.offline-page {
     color: #3b3a3a;
 }
 
-:is(#password-dialog, #reset-password-dialog) .dialog-close
+:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .dialog-close
 {
     top: 16px;
     right: 16px;
@@ -2676,19 +2688,19 @@ body.offline-page {
     border-radius: 8px;
 }
 
-:is(#password-dialog, #reset-password-dialog) .dialog-close:hover
+:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .dialog-close:hover
 {
     background: var(--card);
 }
 
-:is(#password-dialog, #reset-password-dialog) .form-row
+:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .form-row
 {
     grid-template-columns: 1fr;
     gap: 8px;
     margin-bottom: 16px;
 }
 
-:is(#password-dialog, #reset-password-dialog) .form-row > span
+:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .form-row > span
 {
     font-size: 14px;
     font-weight: 600;
@@ -2696,14 +2708,14 @@ body.offline-page {
     text-transform: none;
 }
 
-:is(#password-dialog, #reset-password-dialog) input[type="password"]
+:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .form-row input
 {
     min-height: 44px;
     border-radius: 8px;
     text-align: left;
 }
 
-:is(#password-dialog, #reset-password-dialog) .button:disabled
+:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .button:disabled
 {
     opacity: .65;
     cursor: default;
