@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Enums;
@@ -310,5 +311,46 @@ public sealed class ProjectService(TrackerDbContext db)
         }
         
         return blockers;
+    }
+    
+    
+    public async Task<DeveloperWorkloadResult> GetDeveloperWorkloadAsync(
+        Guid projectId,
+        AccountProfile profile,
+        PaginationRequest request,
+        CancellationToken ct = default)
+    {
+        var offset = request.Offset ?? 0;
+        var limit = request.Limit ?? 100;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+
+        var roles = await db.Projects
+            .Where(p => p.Id == projectId && !p.IsArchived)
+            .Select(p => profile.IsAdmin ? 0 : p.Members.Where(m => m.UserId == profile.Id && m.IsActive)
+                    .Select(m => (int?)m.Roles).FirstOrDefault()).SingleOrDefaultAsync(ct);
+
+        if (roles is null)
+            return new DeveloperWorkloadResult(DeveloperWorkloadStatus.ProjectNotFound);
+
+        if ((roles.Value & (int)ProjectRole.TeamLead) == 0)
+            return new DeveloperWorkloadResult(DeveloperWorkloadStatus.Forbidden);
+
+        
+        var developers = await db.Members.AsNoTracking()
+            .Where(m => m.ProjectId == projectId && m.IsActive && (m.Roles & (int)ProjectRole.Developer) != 0)
+            .OrderBy(m => m.User.DisplayName).ThenBy(m => m.Id)
+            .Skip(offset).Take(limit)
+            .Select(m => new DeveloperWorkloadResponse(
+                m.Id,
+                m.User.DisplayName,
+                m.BugMembers.Count(b => b.State == BugState.InWork),
+                m.BugMembers.Count(b => b.State == BugState.OnReview),
+                m.BugMembers.Count(b => b.State == BugState.Closed),
+                m.BugMembers.Where(b => b.State == BugState.InWork || b.State == BugState.OnReview).Min(b => b.Deadline)))
+            .ToListAsync(ct);
+
+        await transaction.CommitAsync(ct);
+        return new DeveloperWorkloadResult(DeveloperWorkloadStatus.Success, developers);
     }
 }

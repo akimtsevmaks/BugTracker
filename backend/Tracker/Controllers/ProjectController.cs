@@ -153,4 +153,28 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
             _ => NoContent()
         };
     }
+    
+    [HttpGet("{projectId:guid}/load")]
+    public async Task<ActionResult<List<DeveloperWorkloadResponse>>> GetDeveloperWorkloadAsync(
+        Guid projectId,
+        [FromQuery] PaginationRequest request,
+        CancellationToken ct = default)
+    {
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+
+        var result = await projectService.GetDeveloperWorkloadAsync(projectId, profile, request, ct);
+
+        return result.Status switch
+        {
+            DeveloperWorkloadStatus.Success =>
+                Ok(result.Developers),
+            DeveloperWorkloadStatus.ProjectNotFound =>
+                NotFound(),
+            DeveloperWorkloadStatus.Forbidden =>
+                StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
+            _ => throw new InvalidOperationException()
+        };
+    }
 }

@@ -64,6 +64,7 @@ builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<ReportSourceService>();
 builder.Services.AddScoped<BugService>();
 builder.Services.AddScoped<AttachmentService>();
+builder.Services.AddScoped<NotificationService>();
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
