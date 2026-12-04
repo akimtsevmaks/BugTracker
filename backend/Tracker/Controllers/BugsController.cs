@@ -68,6 +68,15 @@ public sealed class BugsController(BugService bugService, SessionService session
         Guid projectId, Guid bugId, [FromBody] AssignBugRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.ReassignBugAsync(projectId, bugId, User, request, ct));
     
+    [HttpPost("{bugId:guid}/actions/priority")]
+    public async Task<IActionResult> ChangePriorityAsync(
+        Guid projectId, Guid bugId, [FromBody] ChangeBugPriorityRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.ChangePriorityAsync(projectId, bugId, User, request, ct));
+
+    [HttpPost("{bugId:guid}/actions/deadline")]
+    public async Task<IActionResult> ChangeDeadlineAsync(
+        Guid projectId, Guid bugId, [FromBody] ChangeBugDeadlineRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.ChangeDeadlineAsync(projectId, bugId, User, request, ct));
     
     
     private IActionResult ToActionResult(BugActionStatus status) => status switch

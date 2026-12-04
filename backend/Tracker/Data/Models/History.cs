@@ -12,7 +12,7 @@ public sealed class History
     public required HistoryProperty Property { get; init; }
     public string? OldValue { get; set; }
     public string? NewValue { get; set; }
-    public string? Reason { get; set; }
+    public string? Reason { get; set; } 
     public DateTime CreatedAt { get; set; }
     
     public Bug Bug { get; set; } = null!;

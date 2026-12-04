@@ -1,6 +1,8 @@
 using System.Data;
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Tracker.Data;
 using Tracker.Data.Enums;
 using Tracker.Data.Models;
@@ -141,7 +143,7 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         if (GetAssignmentStatus(AssignmentAction.Reassign, bug.State, roles) == BugActionStatus.Succeeded)
             actions.Add("reassign");
 
-        if (roles.HasFlag(ProjectRole.TeamLead))
+        if (GetPlanningStatus(bug.State, roles) == BugActionStatus.Succeeded)
         {
             actions.Add("priority");
             actions.Add("deadline");
@@ -219,40 +221,8 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
             return BugActionStatus.Unauthorized;
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var profile = await sessionService.GetProfileForWriteAsync(session, ct);
-        
-        if (profile is null)
-            return BugActionStatus.Unauthorized;
-        
-        if (profile.IsAdmin)
-            return BugActionStatus.Forbidden;
-
-        
-        await TransactionAdvisoryLocks.Shared(db, $"project:{projectId}", ct);
-        await TransactionAdvisoryLocks.Exclusive(db, $"bug:{bugId}", ct);
-
-        var card = await db.Bugs
-            // ReSharper disable once EntityFramework.UnsupportedServerSideFunctionCall
-            .SelectMany(
-                bug => bug.Project.Members,
-                (bug, member) => new { bug, member }
-            )
-            .Where(x =>
-                x.bug.ProjectId == projectId &&
-                x.bug.Id == bugId &&
-                !x.bug.Project.IsArchived &&
-                x.member.UserId == profile.Id &&
-                x.member.IsActive)
-            .Select(x => new
-            {
-                Bug = x.bug,
-                MemberId = x.member.Id,
-                x.member.Roles
-            })
-            .SingleOrDefaultAsync(ct);
-
-        if (card is null)
-            return BugActionStatus.NotFound;
+        var (access, card) = await GetEditableBugAsync(projectId, bugId, session, ct);
+        if (card is null) return access;
 
         
         var status = GetAssignmentStatus(action, card.Bug.State, (ProjectRole)card.Roles);
@@ -280,17 +250,57 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
             await notificationService.AddForUserAsync(bugId, assignee.UserId, text, createdAt, ct);
         }
 
-        db.Histories.Add(CreateHistory(
+        db.Histories.Add(CreateHistory(card, operationId, createdAt,
             HistoryProperty.Assignee, card.Bug.AssigneeId?.ToString(), assigneeId.ToString()));
         card.Bug.AssigneeId = assigneeId;
 
+        // ReSharper disable once InvertIf
         if (card.Bug.State == BugState.Waiting)
         {
-            db.Histories.Add(CreateHistory(HistoryProperty.State, nameof(BugState.Waiting), nameof(BugState.InWork)));
+            db.Histories.Add(CreateHistory(card, operationId, createdAt,
+                HistoryProperty.State, nameof(BugState.Waiting), nameof(BugState.InWork)));
             card.Bug.State = BugState.InWork;
         }
 
-        card.Bug.Version++;
+        
+        return await SaveBugAsync(card.Bug, transaction, ct);
+    }
+    
+    private sealed record EditableBug(
+        Bug Bug,
+        Guid MemberId,
+        int Roles);
+    
+    
+    private async Task<(BugActionStatus Status, EditableBug? Card)> GetEditableBugAsync(
+        Guid projectId,
+        Guid bugId,
+        SessionService.SessionIdentity session,
+        CancellationToken ct)
+    {
+        var profile = await sessionService.GetProfileForWriteAsync(session, ct);
+        if (profile is null) return (BugActionStatus.Unauthorized, null);
+        if (profile.IsAdmin) return (BugActionStatus.Forbidden, null);
+
+        await TransactionAdvisoryLocks.Shared(db, $"project:{projectId}", ct);
+        await TransactionAdvisoryLocks.Exclusive(db, $"bug:{bugId}", ct);
+
+        var card = await db.Bugs
+            .Where(b => b.ProjectId == projectId && b.Id == bugId && !b.Project.IsArchived)
+            // ReSharper disable once EntityFramework.UnsupportedServerSideFunctionCall
+            .SelectMany(b => b.Project.Members.Where(m => m.UserId == profile.Id && m.IsActive),
+                (b, m) => new EditableBug(b, m.Id, m.Roles))
+            .SingleOrDefaultAsync(ct);
+
+        return card is null ? (BugActionStatus.NotFound, null) : (BugActionStatus.Succeeded, card);
+    }
+    
+    private async Task<BugActionStatus> SaveBugAsync(
+        Bug bug,
+        IDbContextTransaction transaction,
+        CancellationToken ct)
+    {
+        bug.Version++;
 
         try
         {
@@ -303,19 +313,105 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
 
         await transaction.CommitAsync(ct);
         return BugActionStatus.Succeeded;
+    }
 
-        
-        History CreateHistory(HistoryProperty property, string? oldValue, string newValue) => new()
-        {
-            ProjectId = projectId,
-            BugId = bugId,
-            ActorId = card.MemberId,
-            OperationId = operationId,
-            Property = property,
-            OldValue = oldValue,
-            NewValue = newValue,
-            CreatedAt = createdAt
-        };
+    private static History CreateHistory(
+        EditableBug card,
+        Guid operationId,
+        DateTime createdAt,
+        HistoryProperty property,
+        string? oldValue,
+        string? newValue,
+        string? reason = null) => new()
+    {
+        ProjectId = card.Bug.ProjectId,
+        BugId = card.Bug.Id,
+        ActorId = card.MemberId,
+        OperationId = operationId,
+        Property = property,
+        OldValue = oldValue,
+        NewValue = newValue,
+        Reason = reason,
+        CreatedAt = createdAt
+    };
+    
+    
+    
+    public async Task<BugActionStatus> ChangePriorityAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        ChangeBugPriorityRequest request,
+        CancellationToken ct = default)
+    {
+        var session = SessionService.ReadSession(principal);
+        if (session is null) return BugActionStatus.Unauthorized;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var (status, card) = await GetPlanningCardAsync(projectId, bugId, session, request.Version, ct);
+        if (card is null) return status;
+
+        var before = card.Bug.Priority;
+        var after = Enum.Parse<BugPriority>(request.Priority!);
+        if (before == after) return BugActionStatus.Conflict;
+
+        card.Bug.Priority = after;
+        db.Histories.Add(CreateHistory(card, Guid.NewGuid(), DateTime.UtcNow, HistoryProperty.Priority,
+            before.ToString(), after.ToString(), request.Reason!.Trim()));
+
+        return await SaveBugAsync(card.Bug, transaction, ct);
+    }
+
+    public async Task<BugActionStatus> ChangeDeadlineAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        ChangeBugDeadlineRequest request,
+        CancellationToken ct = default)
+    {
+        var session = SessionService.ReadSession(principal);
+        if (session is null) return BugActionStatus.Unauthorized;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var (status, card) = await GetPlanningCardAsync(projectId, bugId, session, request.Version, ct);
+        if (card is null) return status;
+
+        var before = card.Bug.Deadline;
+        var after = request.Deadline;
+        if (before == after) return BugActionStatus.Conflict;
+
+        card.Bug.Deadline = after;
+        db.Histories.Add(CreateHistory(card, Guid.NewGuid(), DateTime.UtcNow, HistoryProperty.Deadline,
+            before?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            after?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            request.Reason!.Trim()));
+
+        return await SaveBugAsync(card.Bug, transaction, ct);
+    }
+
+    private async Task<(BugActionStatus Status, EditableBug? Card)> GetPlanningCardAsync(
+        Guid projectId,
+        Guid bugId,
+        SessionService.SessionIdentity session,
+        int? version,
+        CancellationToken ct)
+    {
+        var (access, card) = await GetEditableBugAsync(projectId, bugId, session, ct);
+        if (card is null) return (access, null);
+
+        var status = GetPlanningStatus(card.Bug.State, (ProjectRole)card.Roles);
+        if (status != BugActionStatus.Succeeded) return (status, null);
+
+        if (version.HasValue && version.Value != card.Bug.Version)
+            return (BugActionStatus.Conflict, null);
+
+        return (BugActionStatus.Succeeded, card);
+    }
+
+    private static BugActionStatus GetPlanningStatus(BugState state, ProjectRole roles)
+    {
+        if (!roles.HasFlag(ProjectRole.TeamLead)) return BugActionStatus.Forbidden;
+        return state == BugState.Closed ? BugActionStatus.Conflict : BugActionStatus.Succeeded;
     }
 
     private static BugActionStatus GetAssignmentStatus(AssignmentAction action, BugState state, ProjectRole roles)
