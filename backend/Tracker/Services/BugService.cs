@@ -134,7 +134,7 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         if (GetAssignmentStatus(AssignmentAction.Take, bug.State, roles) == BugActionStatus.Succeeded)
             actions.Add("take");
 
-        if (roles.HasFlag(ProjectRole.Developer) && bug.State == BugState.InWork && bug.AssigneeId == viewer.Id)
+        if (GetSubmitStatus(bug, viewer.Id, roles) == BugActionStatus.Succeeded)
             actions.Add("submit");
 
         if (GetAssignmentStatus(AssignmentAction.Assign, bug.State, roles) == BugActionStatus.Succeeded)
@@ -150,7 +150,7 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         }
 
         // ReSharper disable once InvertIf
-        if (roles.HasFlag(ProjectRole.Tester) && bug.State == BugState.OnReview)
+        if (GetReviewStatus(bug.State, roles) == BugActionStatus.Succeeded)
         {
             actions.Add("accept");
             actions.Add("reject");
@@ -447,6 +447,90 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         await notificationService.AddForRoleAsync(bug, ProjectRole.Tester, "Исправление на проверке", now, ct);
         return await SaveBugAsync(bug, transaction, ct);
     }
+    
+    public Task<BugActionStatus> AcceptFixAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        AcceptBugFixRequest request,
+        CancellationToken ct = default) =>
+        ReviewFixAsync(projectId, bugId, principal, AttemptResult.Accepted, request.ReleaseUrl!, request.Version, ct);
+
+    public Task<BugActionStatus> RejectFixAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        RejectBugFixRequest request,
+        CancellationToken ct = default) =>
+        ReviewFixAsync(projectId, bugId, principal, AttemptResult.Returned, request.Reason!, request.Version, ct);
+
+    
+    private async Task<BugActionStatus> ReviewFixAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        AttemptResult result,
+        string reviewValue,
+        int? version,
+        CancellationToken ct)
+    {
+        var session = SessionService.ReadSession(principal);
+        if (session is null) return BugActionStatus.Unauthorized;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var (access, card) = await GetEditableBugAsync(projectId, bugId, session, ct);
+        if (card is null) return access;
+
+        var bug = card.Bug;
+        var status = GetReviewStatus(bug.State, (ProjectRole)card.Roles);
+        if (status != BugActionStatus.Succeeded) return status;
+
+        if (version.HasValue && version.Value != bug.Version)
+            return BugActionStatus.Conflict;
+
+        var attempt = await db.Attempts.SingleOrDefaultAsync(a => a.BugId == bugId && a.Result == null, ct);
+        if (attempt is null) return BugActionStatus.Conflict;
+
+        var now = DateTime.UtcNow;
+        var operationId = Guid.NewGuid();
+        var value = reviewValue.Trim();
+
+        attempt.ReviewerId = card.MemberId;
+        attempt.ReviewedAt = now;
+        attempt.Result = result;
+
+        var before = bug.State;
+        if (result == AttemptResult.Accepted)
+        {
+            db.Histories.Add(CreateHistory(card, operationId, now, HistoryProperty.ReleaseUrl,
+                bug.ReleaseUrl, value));
+
+            bug.ReleaseUrl = value;
+            bug.State = BugState.Closed;
+        }
+        else
+        {
+            attempt.Reason = value;
+            bug.State = BugState.InWork;
+
+            var assigneeUserId = await db.Members
+                .Where(m => m.ProjectId == projectId && m.Id == bug.AssigneeId)
+                .Select(m => m.UserId).SingleAsync(ct);
+
+            await notificationService.AddForUserAsync(bugId, assigneeUserId, "Исправление возвращено", now, ct);
+        }
+
+        db.Histories.Add(CreateHistory(card, operationId, now, HistoryProperty.State,
+            before.ToString(), bug.State.ToString(), attempt.Reason));
+
+        return await SaveBugAsync(bug, transaction, ct);
+    }
+
+    private static BugActionStatus GetReviewStatus(BugState state, ProjectRole roles)
+    {
+        if (!roles.HasFlag(ProjectRole.Tester)) return BugActionStatus.Forbidden;
+        return state == BugState.OnReview ? BugActionStatus.Succeeded : BugActionStatus.Conflict;
+    }
 
     private static BugActionStatus GetSubmitStatus(Bug bug, Guid memberId, ProjectRole roles)
     {
@@ -455,7 +539,6 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
 
         return bug.State == BugState.InWork ? BugActionStatus.Succeeded : BugActionStatus.Conflict;
     }
-    
 
     private static BugActionStatus GetPlanningStatus(BugState state, ProjectRole roles)
     {

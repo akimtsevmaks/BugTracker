@@ -83,6 +83,16 @@ public sealed class BugsController(BugService bugService, SessionService session
         Guid projectId, Guid bugId, [FromBody] SubmitBugFixRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.SubmitFixAsync(projectId, bugId, User, request, ct));
     
+    [HttpPost("{bugId:guid}/actions/accept")]
+    public async Task<IActionResult> AcceptFixAsync(
+        Guid projectId, Guid bugId, [FromBody] AcceptBugFixRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.AcceptFixAsync(projectId, bugId, User, request, ct));
+
+    [HttpPost("{bugId:guid}/actions/reject")]
+    public async Task<IActionResult> RejectFixAsync(
+        Guid projectId, Guid bugId, [FromBody] RejectBugFixRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.RejectFixAsync(projectId, bugId, User, request, ct));
+    
     private IActionResult ToActionResult(BugActionStatus status) => status switch
     {
         BugActionStatus.Succeeded =>
