@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql;
 using Tracker.Data;
 using Tracker.Data.Enums;
 using Tracker.Data.Models;
@@ -53,6 +54,103 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         return bugs is null
             ? new ListBugsResult(ListBugsStatus.ProjectNotFound)
             : new ListBugsResult(ListBugsStatus.Success, bugs);
+    }
+    
+    public async Task<CreateBugResult> CreateBugAsync(
+        Guid projectId,
+        ClaimsPrincipal principal,
+        CreateBugRequest request,
+        CancellationToken ct = default)
+    {
+        var session = SessionService.ReadSession(principal);
+        if (session is null) return new CreateBugResult(BugActionStatus.Unauthorized);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var profile = await sessionService.GetProfileForWriteAsync(session, ct);
+
+        if (profile is null) return new CreateBugResult(BugActionStatus.Unauthorized);
+        if (profile.IsAdmin) return new CreateBugResult(BugActionStatus.Forbidden);
+
+        await TransactionAdvisoryLocks.Shared(db, $"project:{projectId}", ct);
+
+        var member = await db.Members
+            .Where(m => m.ProjectId == projectId && m.UserId == profile.Id && m.IsActive && !m.Project.IsArchived)
+            .Select(m => new { m.Id, m.Roles }).SingleOrDefaultAsync(ct);
+
+        if (member is null) return new CreateBugResult(BugActionStatus.NotFound);
+        if ((member.Roles & (int)ProjectRole.Tester) == 0) return new CreateBugResult(BugActionStatus.Forbidden);
+
+        if (request.SourceReportId is { } reportId)
+        {
+            var status = await UpdateSourceReportAsync(projectId, reportId, member.Id, ct);
+            if (status != BugActionStatus.Succeeded) return new CreateBugResult(status);
+        }
+
+        var bug = new Bug
+        {
+            ProjectId = projectId,
+            AuthorId = member.Id,
+            SourceReportId = request.SourceReportId,
+            Title = request.Title!.Trim(),
+            Description = request.Description!.Trim(),
+            ReproductionSteps = request.ReproductionSteps!.Trim(),
+            Priority = Enum.Parse<BugPriority>(request.Priority!),
+            State = BugState.Waiting,
+            Version = 1,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        db.Bugs.Add(bug);
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+                                           {
+                                               SqlState: PostgresErrorCodes.UniqueViolation,
+                                               ConstraintName: "bugs_source_report_id_key"
+                                           })
+        {
+            return new CreateBugResult(BugActionStatus.Conflict);
+        }
+
+        var card = new EditableBug(bug, member.Id, member.Roles);
+        var operationId = Guid.NewGuid();
+
+        db.Histories.Add(CreateHistory(card, operationId, bug.CreatedAt, HistoryProperty.State,
+            null, bug.State.ToString()));
+
+        var reason = request.PriorityReason?.Trim();
+        if (!string.IsNullOrEmpty(reason))
+            db.Histories.Add(CreateHistory(card, operationId, bug.CreatedAt, HistoryProperty.Priority,
+                null, bug.Priority.ToString(), reason));
+
+        await notificationService.AddForRoleAsync(bug, ProjectRole.Developer, "Новый баг", bug.CreatedAt, ct);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return new CreateBugResult(BugActionStatus.Succeeded, bug.Id);
+    }
+
+    private async Task<BugActionStatus> UpdateSourceReportAsync(
+        Guid projectId,
+        Guid reportId,
+        Guid memberId,
+        CancellationToken ct)
+    {
+        await TransactionAdvisoryLocks.Exclusive(db, $"report:{reportId}", ct);
+
+        var reports = db.Reports.Where(r => r.ProjectId == projectId && r.Id == reportId);
+        var updated = await reports
+            .Where(r => r.State == ReportState.InProcessing && r.HandlerId == memberId && !r.Bugs.Any())
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Version, r => r.Version + 1), ct);
+
+        if (updated != 0) return BugActionStatus.Succeeded;
+
+        return await reports.AnyAsync(ct)
+            ? BugActionStatus.Conflict
+            : BugActionStatus.NotFound;
     }
     
     public async Task<BugDetailsResponse?> GetBugDetailsAsync(

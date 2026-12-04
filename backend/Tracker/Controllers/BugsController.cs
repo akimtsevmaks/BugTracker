@@ -32,6 +32,18 @@ public sealed class BugsController(BugService bugService, SessionService session
         };
     }
     
+    [HttpPost]
+    public async Task<ActionResult<CreateBugResponse>> CreateBugAsync(
+        Guid projectId, [FromBody] CreateBugRequest request, CancellationToken ct = default)
+    {
+        var result = await bugService.CreateBugAsync(projectId, User, request, ct);
+
+        if (result.Status != BugActionStatus.Succeeded)
+            return ToActionResult(result.Status);
+
+        return Ok(new CreateBugResponse(result.BugId!.Value));
+    }
+    
     
     [HttpGet("{bugId:guid}")]
     public async Task<ActionResult<BugDetailsResponse>> GetBugDetailsAsync(
