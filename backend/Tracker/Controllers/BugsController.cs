@@ -12,9 +12,7 @@ public sealed class BugsController(BugService bugService, SessionService session
 {
     [HttpGet]
     public async Task<ActionResult<List<BugSummaryResponse>>> GetBugsAsync(
-        Guid projectId,
-        [FromQuery] ListBugsRequest request,
-        CancellationToken ct = default)
+        Guid projectId, [FromQuery] ListBugsRequest request, CancellationToken ct = default)
     {
         var profile = await sessionService.GetCurrentProfileAsync(User, ct);
 
@@ -37,9 +35,7 @@ public sealed class BugsController(BugService bugService, SessionService session
     
     [HttpGet("{bugId:guid}")]
     public async Task<ActionResult<BugDetailsResponse>> GetBugDetailsAsync(
-        Guid projectId,
-        Guid bugId,
-        CancellationToken ct = default)
+        Guid projectId, Guid bugId, CancellationToken ct = default)
     {
         var profile = await sessionService.GetCurrentProfileAsync(User, ct);
         if (profile is null)
@@ -54,52 +50,64 @@ public sealed class BugsController(BugService bugService, SessionService session
     
     
     [HttpPost("{bugId:guid}/actions/take")]
-    public async Task<IActionResult> TakeBugAsync(
+    public async Task<ActionResult> TakeBugAsync(
         Guid projectId, Guid bugId, [FromBody] TakeBugRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.TakeBugAsync(projectId, bugId, User, request, ct));
     
     [HttpPost("{bugId:guid}/actions/assign")]
-    public async Task<IActionResult> AssignBugAsync(
+    public async Task<ActionResult> AssignBugAsync(
         Guid projectId, Guid bugId, [FromBody] AssignBugRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.AssignBugAsync(projectId, bugId, User, request, ct));
     
     [HttpPost("{bugId:guid}/actions/reassign")]
-    public async Task<IActionResult> ReassignBugAsync(
+    public async Task<ActionResult> ReassignBugAsync(
         Guid projectId, Guid bugId, [FromBody] AssignBugRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.ReassignBugAsync(projectId, bugId, User, request, ct));
     
     [HttpPost("{bugId:guid}/actions/priority")]
-    public async Task<IActionResult> ChangePriorityAsync(
+    public async Task<ActionResult> ChangePriorityAsync(
         Guid projectId, Guid bugId, [FromBody] ChangeBugPriorityRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.ChangePriorityAsync(projectId, bugId, User, request, ct));
 
     [HttpPost("{bugId:guid}/actions/deadline")]
-    public async Task<IActionResult> ChangeDeadlineAsync(
+    public async Task<ActionResult> ChangeDeadlineAsync(
         Guid projectId, Guid bugId, [FromBody] ChangeBugDeadlineRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.ChangeDeadlineAsync(projectId, bugId, User, request, ct));
     
     [HttpPost("{bugId:guid}/actions/submit")]
-    public async Task<IActionResult> SubmitFixAsync(
+    public async Task<ActionResult> SubmitFixAsync(
         Guid projectId, Guid bugId, [FromBody] SubmitBugFixRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.SubmitFixAsync(projectId, bugId, User, request, ct));
     
     [HttpPost("{bugId:guid}/actions/accept")]
-    public async Task<IActionResult> AcceptFixAsync(
+    public async Task<ActionResult> AcceptFixAsync(
         Guid projectId, Guid bugId, [FromBody] AcceptBugFixRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.AcceptFixAsync(projectId, bugId, User, request, ct));
 
     [HttpPost("{bugId:guid}/actions/reject")]
-    public async Task<IActionResult> RejectFixAsync(
+    public async Task<ActionResult> RejectFixAsync(
         Guid projectId, Guid bugId, [FromBody] RejectBugFixRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.RejectFixAsync(projectId, bugId, User, request, ct));
     
+    [HttpPost("{bugId:guid}/comments")]
+    public async Task<ActionResult<CreateCommentResponse>> CreateCommentAsync(
+        Guid projectId, Guid bugId, [FromBody] CreateCommentRequest request, CancellationToken ct = default)
+    {
+        var result = await bugService.CreateCommentAsync(projectId, bugId, User, request, ct);
+
+        if (result.Status != BugActionStatus.Succeeded)
+            return ToActionResult(result.Status);
+
+        return Ok(new CreateCommentResponse(result.CommentId!.Value));
+    }
+    
     [HttpPut("{bugId:guid}/comments/{commentId:guid}/pin")]
-    public async Task<IActionResult> SetCommentPinnedAsync(
+    public async Task<ActionResult> SetCommentPinnedAsync(
         Guid projectId, Guid bugId, Guid commentId,
         [FromBody] PinCommentRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.SetCommentPinnedAsync(projectId, bugId, commentId, User, request, ct));
     
-    private IActionResult ToActionResult(BugActionStatus status) => status switch
+    private ActionResult ToActionResult(BugActionStatus status) => status switch
     {
         BugActionStatus.Succeeded =>
             NoContent(),

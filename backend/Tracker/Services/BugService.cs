@@ -526,6 +526,40 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         return await SaveBugAsync(bug, transaction, ct);
     }
     
+    
+    public async Task<CreateCommentResult> CreateCommentAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        CreateCommentRequest request,
+        CancellationToken ct = default)
+    {
+        var session = SessionService.ReadSession(principal);
+        if (session is null) return new CreateCommentResult(BugActionStatus.Unauthorized);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var (access, card) = await GetEditableBugAsync(projectId, bugId, session, ct);
+
+        if (card is null) return new CreateCommentResult(access);
+        if (card.Bug.State == BugState.Closed) return new CreateCommentResult(BugActionStatus.Conflict);
+
+        var comment = new Comment
+        {
+            ProjectId = projectId,
+            BugId = bugId,
+            AuthorId = card.MemberId,
+            Text = request.Text!.Trim(),
+            CreatedAt = DateTime.UtcNow
+        };
+
+        db.Comments.Add(comment);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        return new CreateCommentResult(BugActionStatus.Succeeded, comment.Id);
+    }
+    
+    
     public async Task<BugActionStatus> SetCommentPinnedAsync(
         Guid projectId,
         Guid bugId,
