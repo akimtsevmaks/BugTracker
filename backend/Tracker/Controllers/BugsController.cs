@@ -78,6 +78,10 @@ public sealed class BugsController(BugService bugService, SessionService session
         Guid projectId, Guid bugId, [FromBody] ChangeBugDeadlineRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.ChangeDeadlineAsync(projectId, bugId, User, request, ct));
     
+    [HttpPost("{bugId:guid}/actions/submit")]
+    public async Task<IActionResult> SubmitFixAsync(
+        Guid projectId, Guid bugId, [FromBody] SubmitBugFixRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.SubmitFixAsync(projectId, bugId, User, request, ct));
     
     private IActionResult ToActionResult(BugActionStatus status) => status switch
     {

@@ -407,6 +407,55 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
 
         return (BugActionStatus.Succeeded, card);
     }
+    
+    public async Task<BugActionStatus> SubmitFixAsync(
+        Guid projectId,
+        Guid bugId,
+        ClaimsPrincipal principal,
+        SubmitBugFixRequest request,
+        CancellationToken ct = default)
+    {
+        var session = SessionService.ReadSession(principal);
+        if (session is null) return BugActionStatus.Unauthorized;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var (access, card) = await GetEditableBugAsync(projectId, bugId, session, ct);
+        if (card is null) return access;
+
+        var bug = card.Bug;
+        var status = GetSubmitStatus(bug, card.MemberId, (ProjectRole)card.Roles);
+        if (status != BugActionStatus.Succeeded) return status;
+
+        if (request.Version is { } version && version != bug.Version
+            || await db.Attempts.AnyAsync(a => a.BugId == bugId && a.Result == null, ct))
+            return BugActionStatus.Conflict;
+
+        var now = DateTime.UtcNow;
+        db.Attempts.Add(new Attempt
+        {
+            ProjectId = projectId,
+            BugId = bugId,
+            SubmittedById = card.MemberId,
+            Links = request.Links!.Select(link => link.Trim()).Distinct(StringComparer.Ordinal).ToArray(),
+            CreatedAt = now
+        });
+
+        db.Histories.Add(CreateHistory(card, Guid.NewGuid(), now, HistoryProperty.State,
+            bug.State.ToString(), nameof(BugState.OnReview)));
+        bug.State = BugState.OnReview;
+
+        await notificationService.AddForRoleAsync(bug, ProjectRole.Tester, "Исправление на проверке", now, ct);
+        return await SaveBugAsync(bug, transaction, ct);
+    }
+
+    private static BugActionStatus GetSubmitStatus(Bug bug, Guid memberId, ProjectRole roles)
+    {
+        if (!roles.HasFlag(ProjectRole.Developer) || bug.AssigneeId != memberId)
+            return BugActionStatus.Forbidden;
+
+        return bug.State == BugState.InWork ? BugActionStatus.Succeeded : BugActionStatus.Conflict;
+    }
+    
 
     private static BugActionStatus GetPlanningStatus(BugState state, ProjectRole roles)
     {

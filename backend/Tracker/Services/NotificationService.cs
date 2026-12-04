@@ -51,30 +51,58 @@ public sealed class NotificationService(TrackerDbContext db, SessionService sess
             : MarkNotificationReadStatus.Succeeded;
     }
     
-    internal async Task AddForUserAsync(
+    internal Task AddForUserAsync(
         Guid bugId,
         Guid userId,
         string text,
         DateTime createdAt,
+        CancellationToken ct) =>
+        AddForUsersAsync(db.Users.Where(u => u.Id == userId), bugId, text, createdAt, ct);
+
+    internal Task AddForRoleAsync(
+        Bug bug,
+        ProjectRole role,
+        string text,
+        DateTime createdAt,
         CancellationToken ct)
     {
-        var channels = await db.Channels.Where(c => c.UserId == userId && c.Enabled)
-            .Select(c => new { c.Type, c.Destination }).ToListAsync(ct);
+        var users = db.Users.Where(u => u.Members.Any(m =>
+            m.ProjectId == bug.ProjectId && m.IsActive && (m.Roles & (int)role) != 0));
 
-        db.Notifications.Add(new Notification
+        return AddForUsersAsync(users, bug.Id, text, createdAt, ct);
+    }
+
+    private async Task AddForUsersAsync(
+        IQueryable<User> users,
+        Guid bugId,
+        string text,
+        DateTime createdAt,
+        CancellationToken ct)
+    {
+        var recipients = await users.Select(u => new
         {
-            BugId = bugId,
-            UserId = userId,
-            Text = text,
-            CreatedAt = createdAt,
-            Deliveries = channels.Select(c => new Delivery
+            u.Id,
+            Channels = u.Channels.Where(c => c.Enabled)
+                .Select(c => new { c.Type, c.Destination }).ToList()
+        }).ToListAsync(ct);
+
+        foreach (var recipient in recipients)
+        {
+            db.Notifications.Add(new Notification
             {
-                Channel = c.Type,
-                Destination = c.Destination,
-                Status = DeliveryStatus.Pending,
-                NextTryAt = createdAt
-            }).ToList()
-        });
+                BugId = bugId,
+                UserId = recipient.Id,
+                Text = text,
+                CreatedAt = createdAt,
+                Deliveries = recipient.Channels.Select(c => new Delivery
+                {
+                    Channel = c.Type,
+                    Destination = c.Destination,
+                    Status = DeliveryStatus.Pending,
+                    NextTryAt = createdAt
+                }).ToList()
+            });
+        }
     }
     
     
