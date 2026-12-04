@@ -93,6 +93,12 @@ public sealed class BugsController(BugService bugService, SessionService session
         Guid projectId, Guid bugId, [FromBody] RejectBugFixRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.RejectFixAsync(projectId, bugId, User, request, ct));
     
+    [HttpPut("{bugId:guid}/comments/{commentId:guid}/pin")]
+    public async Task<IActionResult> SetCommentPinnedAsync(
+        Guid projectId, Guid bugId, Guid commentId,
+        [FromBody] PinCommentRequest request, CancellationToken ct = default) =>
+        ToActionResult(await bugService.SetCommentPinnedAsync(projectId, bugId, commentId, User, request, ct));
+    
     private IActionResult ToActionResult(BugActionStatus status) => status switch
     {
         BugActionStatus.Succeeded =>

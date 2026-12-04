@@ -525,6 +525,33 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
 
         return await SaveBugAsync(bug, transaction, ct);
     }
+    
+    public async Task<BugActionStatus> SetCommentPinnedAsync(
+        Guid projectId,
+        Guid bugId,
+        Guid commentId,
+        ClaimsPrincipal principal,
+        PinCommentRequest request,
+        CancellationToken ct = default)
+    {
+        var session = SessionService.ReadSession(principal);
+        if (session is null) return BugActionStatus.Unauthorized;
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var (access, card) = await GetEditableBugAsync(projectId, bugId, session, ct);
+        if (card is null) return access;
+        if (card.Bug.State == BugState.Closed) return BugActionStatus.Conflict;
+
+        var pinned = request.Pinned!.Value;
+        var updated = await db.Comments
+            .Where(c => c.Id == commentId && c.BugId == bugId && c.ProjectId == projectId)
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.IsPinned, pinned), ct);
+
+        if (updated == 0) return BugActionStatus.NotFound;
+
+        await transaction.CommitAsync(ct);
+        return BugActionStatus.Succeeded;
+    }
 
     private static BugActionStatus GetReviewStatus(BugState state, ProjectRole roles)
     {
