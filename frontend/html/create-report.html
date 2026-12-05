@@ -7,6 +7,7 @@
     <link rel="icon" href="../assets/logo.png">
     <link rel="stylesheet" href="../styles.css">
     <script src="../js/main.js" defer></script>
+    <script src="../js/create_report.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -22,34 +23,23 @@
       </nav>
     </header>
     <main id="content" class="page form-page form-page-centered">
-      <form class="panel editor-form" action="report.html" novalidate>
-        <h1>
-          Добавить репорт
-        </h1>
+      <form class="panel editor-form" id="create-report-form" method="post" novalidate>
+        <h1>Добавить репорт</h1>
+
         <label class="form-row">
-          <span>
-            *Описание:
-          </span>
+          <span>*Описание:</span>
           <input name="description" type="text" placeholder="Напишите описание здесь…">
         </label>
+
         <label class="form-row">
-          <span>
-            *Шаги воспроизведения:
-          </span>
+          <span>*Шаги воспроизведения:</span>
           <textarea name="steps" placeholder="Напишите шаги здесь…" rows="4"></textarea>
         </label>
-        <div class="form-row">
-          <span>
-            Вложения:
-          </span>
-          <label class="button file-button">
-            Прикрепить файлы
-            <input type="file" name="files" multiple >
-          </label>
-        </div>
-        <p class="selected-files" aria-live="polite"></p>
+
+        <p id="create-report-status" role="status"></p>
+
         <div class="form-actions">
-          <a class="button" href="project.html">
+          <a class="button" id="cancel-report-link" href="projects.html">
             Отмена
           </a>
           <button class="button" type="submit">

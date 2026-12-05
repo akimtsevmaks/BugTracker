@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../styles.css">
     <script src="../js/main.js" defer></script>
     <script src="../js/projects.js" defer></script>
+    <script src="../js/bugs.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -103,206 +104,28 @@
           </a>
         </div>
       </section>
-      <section class="panel bug-list scroll-area">
+
+      <section class="panel bug-list scroll-area" id="project-bug-list"></section>
+
+      <template id="project-bug-template">
         <article class="bug-card">
           <div>
-            <h2>
-              Баг #1
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
+            <h2></h2>
+            <p class="bug-state"></p>
+            <p class="priority"></p>
           </div>
+
           <a class="button" href="bug.html">
             Подробнее
           </a>
         </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #2
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #3
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #4
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #5
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #6
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #7
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #1
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #2
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #3
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #4
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #5
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-      </section>
+      </template>
       <aside class="project-sidebar">
         <div class="button-stack">
-          <button class="button" type="button">
+          <button class="button" type="button" data-project-role="Developer" hidden>
             Мои баги
           </button>
-          <button class="button" type="button">
+          <button class="button" type="button" data-project-role="Tester" hidden>
             На проверке
           </button>
           <button class="button" type="button">
@@ -320,13 +143,13 @@
           Скрыть завершенные баги
         </label>
         <div class="button-stack sidebar-bottom">
-          <a class="button" href="reports.html">
+          <a class="button" id="project-reports-link" href="reports.html" data-project-role="Tester" hidden>
             Список репортов
           </a>
-          <a class="button" href="create-bug.html">
+          <a class="button" id="create-bug-link" href="create-bug.html" data-project-role="Tester" hidden>
             Добавить баг
           </a>
-          <a class="button" href="create-report.html">
+          <a class="button" id="create-report-link" href="create-report.html" data-project-role="Developer" hidden>
             Добавить репорт
           </a>
         </div>

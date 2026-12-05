@@ -7,6 +7,7 @@
     <link rel="icon" href="../assets/logo.png">
     <link rel="stylesheet" href="../styles.css">
     <script src="../js/main.js" defer></script>
+    <script src="../js/reports.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -22,85 +23,82 @@
       </nav>
     </header>
     <main id="content" class="page report-detail-page">
-      <article class="panel report-detail">
+      <p id="report-view-status"></p>
+
+      <article class="panel report-detail" id="report-details" hidden>
         <h1 class="detail-title">
-          Репорт #1
+          Репорт
         </h1>
+
         <p class="detail-status">
           Статус:
-          <span>
-            Не обработан
-          </span>
+          <span id="report-state"></span>
         </p>
+
         <p class="detail-source">
           От кого:
-          <span>
-            Внешняя система репортов
-          </span>
+          <span id="report-source"></span>
         </p>
+
         <p>
           Описание:
-          <span>
-            Баг воспроизводится очень просто и позволяет делать очень много непотребств. Следовательно, нужно решить баг очень быстро.
-          </span>
+          <span class="multiline" id="report-content"></span>
         </p>
+
         <p>
           Обрабатывает:
-          <span>
-            —
-          </span>
+          <span id="report-handler"></span>
         </p>
-        <p class="multiline">Шаги воспроизведения:<br><span>1. Удалить аккаунт
-2. Сделать сальто
-3. Удалить куки
-4. Сломать мышку</span></p>
-        <div class="attachments">
+
+        <p>
+          Шаги воспроизведения:
+          <span class="multiline" id="report-steps"></span>
+        </p>
+
+        <div class="attachments" id="report-attachments" hidden>
           <span>
             Вложения:
           </span>
-          <span class="attachment-button">
-            <img src="../assets/file.svg" alt="">
-            Баг.zip
-          </span>
-          <span class="attachment-button">
-            <img src="../assets/file.svg" alt="">
-            Тест.zip
-          </span>
-          <span class="attachment-button">
-            <img src="../assets/file.svg" alt="">
-            Скриншот.png
-          </span>
+          <div id="report-attachment-list"></div>
         </div>
-        <a class="text-link" href="bug.html">
+
+        <p id="report-created-bug" hidden>
           Созданный баг
-        </a>
+        </p>
+
         <div class="report-comment-box">
-          <p class="report-comment">
-            Комментарий репорта
-          </p>
+          <p class="report-comment multiline" id="report-explanation"></p>
         </div>
+
         <div class="button-stack">
-          <button class="button" type="button">
+          <button class="button" id="take-report-button" type="button" hidden>
             Взять в обработку
           </button>
-          <a class="button" href="create-bug.html">
+
+          <a class="button" id="create-bug-from-report-link" hidden>
             Создать баг по репорту
           </a>
-          <button class="button" type="button" data-open-dialog="report-dialog">
+
+          <button class="button" id="complete-report-button" type="button" data-open-dialog="report-dialog" hidden>
             Закрыть репорт как обработанный
           </button>
         </div>
       </article>
     </main>
+
     <dialog id="report-dialog" class="choice-dialog report-dialog">
-      <form method="dialog" novalidate>
+      <form id="complete-report-form" method="dialog">
         <h2>
           Комментарий к обработанному репорту:
         </h2>
-        <button class="dialog-close" type="button" data-close-dialog>
-          ×
+
+        <button class="dialog-close" type="submit" value="without-comment">
+          <img src="../assets/close.svg" width="20" height="20" alt="Завершить без комментария">
         </button>
+
         <textarea name="comment" rows="6" placeholder="Введите текст…"></textarea>
+        <p id="complete-report-error"></p>
+
         <button class="button" type="submit">
           Отправить
         </button>

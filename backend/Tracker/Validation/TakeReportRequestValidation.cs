@@ -7,6 +7,8 @@ public sealed class TakeReportRequestValidation : AbstractValidator<TakeReportRe
 {
     public TakeReportRequestValidation()
     {
-        throw new NotImplementedException();
+        RuleFor(request => request.Version)
+            .GreaterThan(0)
+            .WithMessage("Версия репорта должна быть больше нуля");
     }
 }

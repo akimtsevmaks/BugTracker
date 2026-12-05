@@ -7,6 +7,7 @@
     <link rel="icon" href="../assets/logo.png">
     <link rel="stylesheet" href="../styles.css">
     <script src="../js/main.js" defer></script>
+    <script src="../js/reports.js" defer></script>
   </head>
   <body class="reports-screen">
     <header class="site-header">
@@ -25,200 +26,20 @@
       <h1>
         Список репортов
       </h1>
-      <section class="panel report-list scroll-area">
+      
+      <section class="panel report-list scroll-area" id="report-list"></section>
+
+      <template id="report-card-template">
         <article class="report-card">
           <div>
-            <h2>
-              Репорт #1
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
+            <h2></h2>
+            <p class="report-status"></p>
+            <p>От: <span class="report-source"></span></p>
           </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
+
+          <a class="button">Подробнее</a>
         </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #2
-            </h2>
-            <p class="report-status status-processed">
-              Обработан
-            </p>
-            <p>
-              От: Разработчик
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #4
-            </h2>
-            <p class="report-status status-in-progress">
-              В обработке
-            </p>
-            <p>
-              От: Разработчик
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #6
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #7
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #8
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #9
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #10
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #11
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #12
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #13
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="report-card">
-          <div>
-            <h2>
-              Репорт #14
-            </h2>
-            <p class="report-status">
-              Не обработан
-            </p>
-            <p>
-              От: Внешняя система репортов
-            </p>
-          </div>
-          <a class="button" href="report.html">
-            Подробнее
-          </a>
-        </article>
-      </section>
+      </template>
       <aside class="report-filters button-stack">
         <button class="button" type="button">
           Репорты от внешней системы

@@ -7,6 +7,12 @@ public sealed class RejectBugFixRequestValidator : AbstractValidator<RejectBugFi
 {
     public RejectBugFixRequestValidator()
     {
-        throw new NotImplementedException();
+        RuleFor(request => request.Reason)
+            .NotEmpty()
+            .WithMessage("Напишите причину возврата");
+
+        RuleFor(request => request.Version)
+            .GreaterThan(0)
+            .WithMessage("Версия бага должна быть больше нуля");
     }
 }

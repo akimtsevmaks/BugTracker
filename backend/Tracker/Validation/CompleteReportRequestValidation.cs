@@ -7,6 +7,7 @@ public sealed class CompleteReportRequestValidation : AbstractValidator<Complete
 {
     public CompleteReportRequestValidation()
     {
-        throw new NotImplementedException();
+        RuleFor(request => request.Version).GreaterThan(0)
+            .WithMessage("Версия репорта должна быть больше нуля");
     }
 }

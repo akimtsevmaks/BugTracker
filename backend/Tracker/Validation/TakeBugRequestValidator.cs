@@ -7,6 +7,8 @@ public sealed class TakeBugRequestValidator : AbstractValidator<TakeBugRequest>
 {
     public TakeBugRequestValidator()
     {
-        throw new NotImplementedException();
+        RuleFor(request => request.Version)
+            .GreaterThan(0)
+            .WithMessage("Версия бага должна быть больше нуля");
     }
 }

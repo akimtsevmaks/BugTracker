@@ -7,6 +7,12 @@ public sealed class CreateReportRequestValidator : AbstractValidator<CreateRepor
 {
     public CreateReportRequestValidator()
     {
-        throw new NotImplementedException();
+        RuleFor(request => request.Content)
+            .NotEmpty()
+            .WithMessage("Введите описание репорта");
+
+        RuleFor(request => request.ReproductionSteps)
+            .NotEmpty()
+            .WithMessage("Введите шаги воспроизведения");
     }
 }

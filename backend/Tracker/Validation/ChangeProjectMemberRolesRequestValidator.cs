@@ -1,5 +1,6 @@
 using FluentValidation;
 using Tracker.DTOs;
+using Tracker.Data.Enums;
 
 namespace Tracker.Validation;
 
@@ -7,6 +8,12 @@ public sealed class ChangeProjectMemberRolesRequestValidator : AbstractValidator
 {
     public ChangeProjectMemberRolesRequestValidator()
     {
-        throw new NotImplementedException();
+        RuleFor(request => request.Roles)
+            .NotEmpty()
+            .WithMessage("Выберите хотя бы одну роль");
+
+        RuleForEach(request => request.Roles)
+            .Must(role => role is nameof(ProjectRole.Developer) or nameof(ProjectRole.Tester) or nameof(ProjectRole.TeamLead))
+            .WithMessage("Выбрана неизвестная роль");
     }
 }

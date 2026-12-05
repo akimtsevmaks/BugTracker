@@ -1063,10 +1063,25 @@ input::placeholder, textarea::placeholder
     color: #3b3a3a;
 }
 
-.bug-detail > .detail-status span
+#bug-state
 {
-    color: #dfb824;
+    color: #596273;
     text-transform: uppercase;
+}
+
+#bug-state[data-state="1"]
+{
+    color: #365f99;
+}
+
+#bug-state[data-state="2"]
+{
+    color: #8a6500;
+}
+
+#bug-state[data-state="3"]
+{
+    color: #287347;
 }
 
 .report-detail > p span, .bug-detail > p span
@@ -1200,11 +1215,38 @@ input::placeholder, textarea::placeholder
     margin-bottom: 20px;
 }
 
+.bug-description
+{
+    max-height: 160px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.bug-detail > p > strong
+{
+    font-weight: 500;
+}
+
+.bug-detail > .detail-status > strong
+{
+    font-weight: inherit;
+}
+
+#bug-priority
+{
+    text-transform: uppercase;
+}
+
 .bug-detail > .text-link
 {
     display: block;
     margin-bottom: 12px;
     text-align: left;
+}
+
+#bug-commit-links
+{
+    overflow-wrap: anywhere;
 }
 
 .change-history
@@ -2722,11 +2764,6 @@ body.offline-page {
 }
 
 
-.people-list .person-card
-{
-    grid-template-columns: minmax(0, 1fr) auto;
-}
-
 .people-list .person-information
 {
     align-self: start;
@@ -2750,4 +2787,119 @@ body.offline-page {
 .people-list .person-actions:empty
 {
     display: none;
+}
+
+
+.people-list:not(#available-users-list, #project-team-list) .person-card
+{
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@media (min-width: 1201px)
+{
+    #available-users-list .person-card
+    {
+        grid-template-columns: minmax(0, 1fr) 270px minmax(135px, .58fr);
+    }
+}
+
+
+
+#report-state.status-in-progress
+{
+    color: #a58a19;
+}
+
+#report-state.status-processed,
+#report-created-bug
+{
+    color: var(--blue);
+}
+
+#report-created-bug
+{
+    font-weight: 700;
+}
+
+#report-content,
+#report-steps,
+#report-explanation
+{
+    overflow-wrap: anywhere;
+}
+
+#report-steps
+{
+    display: block;
+    margin-left: 18px;
+}
+
+#report-dialog h2,
+#priority-dialog h2
+{
+    font-weight: 700;
+}
+
+#report-dialog textarea
+{
+    border-radius: 8px;
+}
+
+#report-dialog textarea:placeholder-shown
+{
+    padding-top: 72px;
+}
+
+#priority-dialog .choice-row input[type="radio"]
+{
+    appearance: none;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+}
+
+#priority-dialog .choice-row input[type="radio"]:checked
+{
+    background: var(--blue);
+}
+
+#priority-dialog .choice-row input[type="radio"]:checked::after
+{
+    content: "✓";
+    font-size: 24px;
+}
+
+#create-bug-form .description-row textarea
+{
+    min-height: 40px;
+    height: 40px;
+    padding-top: 10px;
+}
+
+#create-bug-form .attachments-row .button:disabled
+{
+    opacity: .65;
+    cursor: default;
+}
+
+#create-project-form .form-actions
+{
+    width: min(720px, 100%);
+    margin: 60px auto 8px;
+    gap: clamp(12px, 5vw, 80px);
+}
+
+#create-project-form textarea
+{
+    height: 94px;
+    min-height: 94px;
+}
+
+#create-project-form textarea:placeholder-shown
+{
+    padding-top: 35px;
 }

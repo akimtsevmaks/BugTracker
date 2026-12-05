@@ -120,11 +120,39 @@ function showProjectActions(project)
         button.hidden = !project.isAdmin;
     });
 
+    document.querySelectorAll('[data-project-role]').forEach(button =>
+    {
+        button.hidden = !project.roles.includes(button.dataset.projectRole);
+    });
+
     const workloadLink = document.getElementById('project-workload-link');
 
     if (workloadLink)
     {
+        workloadLink.href = `workload.html?id=${project.id}`;
         workloadLink.hidden = !project.roles.includes('TeamLead');
+    }
+
+    const createReportLink = document.getElementById('create-report-link');
+
+    if (createReportLink)
+    {
+        createReportLink.href = `create-report.html?id=${project.id}`;
+    }
+
+
+    const reportsLink = document.getElementById('project-reports-link');
+
+    if (reportsLink)
+    {
+        reportsLink.href = `reports.html?projectId=${project.id}`;
+    }
+
+    const createBugLink = document.getElementById('create-bug-link');
+
+    if (createBugLink)
+    {
+        createBugLink.href = `create-bug.html?id=${project.id}`;
     }
 }
 

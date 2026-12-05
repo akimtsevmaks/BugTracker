@@ -36,47 +36,54 @@
             <h2></h2>
             <p class="person-roles"></p>
           </div>
+
+          <div class="person-actions">
+            <button class="button" type="button" data-delete-project-member>
+              Удалить с проекта
+            </button>
+
+            <button class="button" type="button" data-edit-member-roles>
+              Изменить роли
+            </button>
+          </div>
           <img class="avatar" src="../assets/alexey.png" alt="">
         </article>
       </template>
 
 
-      <aside>
-        <a class="button" href="add-member.html">
-          Добавить участника в проект
-        </a>
-      </aside>
+  <aside>
+    <a class="button" id="add-project-member-link" href="add-member.html" hidden>
+      Добавить участника в проект
+    </a>
+  </aside>
     </main>
     <dialog id="roles-dialog" class="choice-dialog">
-      <form method="dialog" novalidate>
-        <h2>
-          Выберите роль / роли:
-        </h2>
+      <form id="edit-member-roles-form" method="dialog">
+        <h2>Изменить роли</h2>
+
         <button type="button" class="dialog-close" data-close-dialog>
           ×
         </button>
+
         <label class="choice-row">
-          <span>
-            Тестировщик
-          </span>
-          <input type="checkbox" name="roles" value="тестировщик">
+          <span>Тестировщик</span>
+          <input type="checkbox" name="roles" value="Tester">
         </label>
+
         <label class="choice-row">
-          <span>
-            Разработчик
-          </span>
-          <input type="checkbox" name="roles" value="разработчик">
+          <span>Разработчик</span>
+          <input type="checkbox" name="roles" value="Developer">
         </label>
+
         <label class="choice-row">
-          <span>
-            Тимлид
-          </span>
-          <input type="checkbox" name="roles" value="тимлид">
+          <span>Тимлид</span>
+          <input type="checkbox" name="roles" value="TeamLead">
         </label>
+
+        <p id="edit-member-roles-error"></p>
+
         <div class="dialog-actions">
-          <button class="button" type="submit">
-            Сохранить
-          </button>
+          <button class="button" type="submit">Сохранить</button>
         </div>
       </form>
     </dialog>

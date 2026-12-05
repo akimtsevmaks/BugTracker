@@ -1,6 +1,32 @@
 const createUserForm = document.getElementById('create-user-form');
 const createUserStatus = document.getElementById('create-user-status');
 
+const generatePasswordButton = document.getElementById('generate-password-button');
+
+generatePasswordButton.addEventListener('click', async () =>
+{
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const randomBytes = crypto.getRandomValues(new Uint8Array(20));
+    const password = Array.from(randomBytes, byte => characters[byte % characters.length]).join('');
+
+    createUserForm.elements.password.value = password;
+    generatePasswordButton.disabled = true;
+
+    try
+    {
+        await navigator.clipboard.writeText(password);
+        createUserStatus.textContent = 'Пароль скопирован';
+    }
+    catch
+    {
+        createUserStatus.textContent = 'Пароль сгенерирован, но скопировать его не удалось';
+    }
+    finally
+    {
+        generatePasswordButton.disabled = false;
+    }
+});
+
 function getLoginError(value)
 {
     const login = value.trim();
