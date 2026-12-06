@@ -5,6 +5,19 @@ const cancelReportLink = document.getElementById('cancel-report-link');
 const saveReportButton = createReportForm.querySelector('button[type="submit"]');
 const reportProjectId = new URLSearchParams(window.location.search).get('id');
 
+const reportFiles = createReportForm.elements.files;
+const selectedReportFiles = document.getElementById('selected-report-files');
+
+document.getElementById('attach-report-files').addEventListener('click', () =>
+{
+    reportFiles.click();
+});
+
+reportFiles.addEventListener('change', () =>
+{
+    selectedReportFiles.textContent = Array.from(reportFiles.files, file => file.name).join(', ');
+});
+
 if (reportProjectId)
 {
     cancelReportLink.href = `project.html?id=${reportProjectId}`;
@@ -38,21 +51,34 @@ createReportForm.addEventListener('submit', async event =>
 
     try
     {
+        const formData = new FormData();
+        formData.append('data', JSON.stringify({ content, reproductionSteps }));
+
+        for (const file of reportFiles.files)
+        {
+            formData.append('files', file);
+        }
+
         const response = await fetch(`http://127.0.0.1:5134/api/projects/${reportProjectId}/reports`,
         {
             method: 'POST',
             headers:
             {
-                'Content-Type': 'application/json',
                 'X-Requested-With': 'BugTracker'
             },
             credentials: 'include',
-            body: JSON.stringify({ content, reproductionSteps })
+            body: formData
         });
 
         if (response.status === 401)
         {
             window.location.replace('index.html');
+            return;
+        }
+
+        if (response.status === 413)
+        {
+            createReportStatus.textContent = 'Размер запроса превышает 16 МиБ';
             return;
         }
 

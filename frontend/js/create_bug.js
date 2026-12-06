@@ -12,6 +12,20 @@ const projectId = parameters.get('id');
 const sourceReportId = parameters.get('reportId') || null;
 const projectUrl = `http://127.0.0.1:5134/api/projects/${projectId}`;
 
+
+const bugFiles = createBugForm.elements.files;
+const selectedBugFiles = document.getElementById('selected-bug-files');
+
+document.getElementById('attach-bug-files').addEventListener('click', () =>
+{
+    bugFiles.click();
+});
+
+bugFiles.addEventListener('change', () =>
+{
+    selectedBugFiles.textContent = Array.from(bugFiles.files, file => file.name).join(', ');
+});
+
 let priority = '';
 
 priorityForm.addEventListener('submit', event =>
@@ -145,29 +159,42 @@ createBugForm.addEventListener('submit', async event =>
 
     try
     {
+        const formData = new FormData();
+        formData.append('data', JSON.stringify(
+        {
+            title,
+            description,
+            reproductionSteps,
+            priority,
+            sourceReportId: linkedReportId,
+            priorityReason
+        }));
+
+        for (const file of bugFiles.files)
+        {
+            formData.append('files', file);
+        }
+
         const response = await fetch(`${projectUrl}/bugs`,
         {
             method: 'POST',
             headers:
             {
-                'Content-Type': 'application/json',
                 'X-Requested-With': 'BugTracker'
             },
             credentials: 'include',
-            body: JSON.stringify(
-            {
-                title,
-                description,
-                reproductionSteps,
-                priority,
-                sourceReportId: linkedReportId,
-                priorityReason
-            })
+            body: formData
         });
 
         if (response.status === 401)
         {
             window.location.replace('index.html');
+            return;
+        }
+
+        if (response.status === 413)
+        {
+            createBugStatus.textContent = 'Размер запроса превышает 16 МиБ';
             return;
         }
 

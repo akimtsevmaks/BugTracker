@@ -42,6 +42,8 @@ async function loadReports()
             const reportUrl = `${url}/${encodeURIComponent(reportId)}`;
             const report = await readReportData(reportUrl, 'Не удалось открыть репорт');
 
+            const description = report.content;
+            document.getElementById('report-title').textContent = description.length > 60 ? `${description.slice(0, 60)}…` : description;
             const state = document.getElementById('report-state');
             state.textContent = reportStateNames[report.state] ?? 'Неизвестный статус';
             state.classList.toggle('status-in-progress', report.state === 1);
@@ -52,7 +54,13 @@ async function loadReports()
             document.getElementById('report-handler').textContent = report.handlerName ?? '—';
             document.getElementById('report-steps').textContent = report.reproductionSteps ?? '—';
             document.getElementById('report-explanation').textContent =report.explanation || 'Комментарий репорта';
-            document.getElementById('report-created-bug').hidden = !report.bugId;
+
+            if (report.bugId)
+            {
+                const bugLink = document.getElementById('report-created-bug');
+                bugLink.href = `bug.html?projectId=${projectId}&id=${report.bugId}`;
+                bugLink.hidden = false;
+            }
 
             const attachmentList = document.getElementById('report-attachment-list');
 

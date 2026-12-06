@@ -57,10 +57,13 @@
             Вложения:
           </span>
 
-          <button class="button" type="button" disabled title="Загрузка вложений пока недоступна">
+          <button class="button" id="attach-bug-files" type="button">
             Прикрепить файлы
           </button>
         </div>
+
+        <input type="file" name="files" multiple hidden>
+        <p class="selected-files" id="selected-bug-files"></p>
 
         <label class="form-row">
           <span>

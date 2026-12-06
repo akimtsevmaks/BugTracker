@@ -2,7 +2,7 @@
 const states = ['Ожидает', 'В работе', 'На проверке', 'Закрыт'];
 const priorities = ['низкий', 'средний', 'высокий'];
 
-async function loadProjectBugs()
+async function loadProjectBugs(filter = '')
 {
     const list = document.getElementById('project-bug-list');
     const template = document.getElementById('project-bug-template');
@@ -16,13 +16,16 @@ async function loadProjectBugs()
 
 
     const limit = 100;
+    const filterQuery = filter ? `&${filter}` : '';
+
+    list.replaceChildren();
 
     try
     {
         for (let offset = 0; ; offset += limit)
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${projectId}/bugs?offset=${offset}&limit=${limit}`,
+                `http://127.0.0.1:5134/api/projects/${projectId}/bugs?offset=${offset}&limit=${limit}${filterQuery}`,
                 { credentials: 'include' }
             );
 
@@ -43,7 +46,7 @@ async function loadProjectBugs()
             for (const bug of bugs)
             {
                 const card = template.content.firstElementChild.cloneNode(true);
-
+                card.dataset.state = String(bug.state);
                 card.querySelector('h2').textContent = bug.title;
                 card.querySelector('.bug-state').textContent = states[bug.state];
                 card.querySelector('.priority').textContent = `Приоритет бага: ${priorities[bug.priority]}`;
@@ -60,7 +63,7 @@ async function loadProjectBugs()
 
         if (list.childElementCount === 0)
         {
-            list.textContent = 'В проекте пока нет багов';
+            list.textContent = filter ? 'По этому фильтру багов нет' : 'В проекте пока нет багов';
         }
     }
     catch
@@ -140,6 +143,24 @@ async function loadBugDetails()
             document.getElementById('bug-report').hidden = false;
         }
 
+        const attachmentList = document.getElementById('bug-attachment-list');
+
+        for (const attachment of bug.attachments)
+        {
+            const link = document.createElement('a');
+            link.className = 'attachment-button';
+            link.href = `http://127.0.0.1:5134/api/attachments/${encodeURIComponent(attachment.id)}`;
+
+            const icon = document.createElement('img');
+            icon.src = '../assets/file.svg';
+            icon.alt = '';
+
+            link.append(icon, attachment.fileName);
+            attachmentList.append(link);
+        }
+
+        document.getElementById('bug-attachments').hidden = bug.attachments.length === 0;
+        
         const priorityReason = bug.history.findLast(change => change.property === 2)?.reason;
         const deadlineReason = bug.history.findLast(change => change.property === 3)?.reason;
 
@@ -491,10 +512,87 @@ function connectBugReject(projectId, bugId, version)
 }
 
 
+const projectBugList = document.getElementById('project-bug-list');
 
-if (document.getElementById('project-bug-list'))
+if (projectBugList)
 {
-    loadProjectBugs();
+    const filterButtons = document.querySelectorAll('[data-bug-filter]');
+    const sortButtons = document.querySelectorAll('[data-bug-sort]');
+    const hideClosed = document.getElementById('hide-closed-bugs');
+
+    let cards = [];
+    let firstState = null;
+
+    function renderBugOrder()
+    {
+        if (cards.length === 0)
+        {
+            return;
+        }
+
+        const visibleCards = cards.filter(card => !hideClosed.checked || card.dataset.state !== '3');
+        const first = visibleCards.filter(card => card.dataset.state === firstState);
+        const rest = visibleCards.filter(card => card.dataset.state !== firstState);
+
+        projectBugList.replaceChildren(...first, ...rest);
+
+        if (visibleCards.length === 0)
+        {
+            projectBugList.textContent = 'После скрытия завершённых багов ничего не осталось';
+        }
+    }
+
+    async function applyBugFilter(activeButton)
+    {
+        filterButtons.forEach(button =>
+        {
+            button.setAttribute('aria-pressed', String(button === activeButton));
+            button.disabled = true;
+        });
+
+        try
+        {
+            cards = [];
+            await loadProjectBugs(activeButton?.dataset.bugFilter || '');
+            cards = Array.from(projectBugList.querySelectorAll('.bug-card'));
+            renderBugOrder();
+        }
+        finally
+        {
+            filterButtons.forEach(button =>
+            {
+                button.disabled = false;
+            });
+        }
+    }
+
+    filterButtons.forEach(button =>
+    {
+        button.addEventListener('click', () =>
+        {
+            const isActive = button.getAttribute('aria-pressed') === 'true';
+            return applyBugFilter(isActive ? null : button);
+        });
+    });
+
+    sortButtons.forEach(button =>
+    {
+        button.addEventListener('click', () =>
+        {
+            const selectedState = button.dataset.bugSort;
+            firstState = firstState === selectedState ? null : selectedState;
+
+            sortButtons.forEach(sortButton =>
+            {
+                sortButton.setAttribute('aria-pressed', String(sortButton.dataset.bugSort === firstState));
+            });
+
+            renderBugOrder();
+        });
+    });
+
+    hideClosed.addEventListener('change', renderBugOrder);
+    applyBugFilter(null);
 }
 
 if (document.getElementById('bug-details'))

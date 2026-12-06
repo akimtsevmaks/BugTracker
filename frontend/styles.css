@@ -607,6 +607,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     min-width: 0;
 }
 
+#project-bug-list .bug-card
+{
+    flex-shrink: 0;
+}
+
+#project-bug-list .bug-card h2
+{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
 .bug-card p
 {
     margin-top: 16px;
@@ -1185,7 +1199,22 @@ input::placeholder, textarea::placeholder
 
 
 
+#bug-attachment-list
+{
+    flex: 1 1 160px;
+    min-width: 0;
+}
 
+#bug-attachment-list .attachment-button
+{
+    width: 120px;
+    max-width: 100%;
+}
+
+#bug-attachment-list img
+{
+    flex-shrink: 0;
+}
 
 
 

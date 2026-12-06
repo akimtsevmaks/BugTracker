@@ -122,24 +122,24 @@
       </template>
       <aside class="project-sidebar">
         <div class="button-stack">
-          <button class="button" type="button" data-project-role="Developer" hidden>
+          <button class="button" type="button" data-project-role="Developer" data-bug-filter="mine=true" aria-pressed="false" hidden>
             Мои баги
           </button>
-          <button class="button" type="button" data-project-role="Tester" hidden>
+          <button class="button" type="button" data-project-role="Tester" data-bug-filter="states=OnReview" aria-pressed="false" hidden>
             На проверке
           </button>
-          <button class="button" type="button">
+          <button class="button" type="button" data-bug-sort="0" aria-pressed="false">
             Сначала невзятые баги
           </button>
-          <button class="button" type="button">
+          <button class="button" type="button" data-bug-sort="1" aria-pressed="false">
             Сначала баги в работе
           </button>
-          <button class="button" type="button">
+          <button class="button" type="button" data-bug-sort="3" aria-pressed="false">
             Сначала завершенные баги
           </button>
         </div>
         <label class="checkbox-label">
-          <input type="checkbox">
+          <input type="checkbox" id="hide-closed-bugs">
           Скрыть завершенные баги
         </label>
         <div class="button-stack sidebar-bottom">

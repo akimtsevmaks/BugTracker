@@ -35,7 +35,18 @@
           <span>*Шаги воспроизведения:</span>
           <textarea name="steps" placeholder="Напишите шаги здесь…" rows="4"></textarea>
         </label>
+        
+        <div class="form-row">
+          <span>
+            Вложения:
+          </span>
+          <button class="button" id="attach-report-files" type="button">
+            Прикрепить файлы
+          </button>
+        </div>
 
+        <input type="file" name="files" multiple hidden>
+        <p class="selected-files" id="selected-report-files"></p>
         <p id="create-report-status" role="status"></p>
 
         <div class="form-actions">
