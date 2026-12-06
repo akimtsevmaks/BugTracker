@@ -6,7 +6,6 @@ namespace Tracker.Data;
 public sealed class TrackerDbContext(DbContextOptions<TrackerDbContext> options) : DbContext(options)
 {
     public DbSet<AdminAccount> AdminAccounts => Set<AdminAccount>();
-    public DbSet<AdminChannel> AdminChannels => Set<AdminChannel>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
     public DbSet<Attempt> Attempts => Set<Attempt>();
     public DbSet<Bug> Bugs => Set<Bug>();

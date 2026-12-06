@@ -17,7 +17,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206124226_MaxIdiNahui";
+    public override string LastMigrationId => "20261206135915_RemoveAdminNotificationChannels";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -72,43 +72,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("admin_accounts", "bugtracker");
-            });
-
-        modelBuilder.Entity("Tracker.Data.Models.AdminChannel", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id")
-                    .HasDefaultValueSql("uuidv7()");
-
-                b.Property<Guid>("AdminId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("admin_id");
-
-                b.Property<ChannelType>("Channel")
-                    .HasColumnType("bugtracker.channel_type")
-                    .HasColumnName("channel");
-
-                b.Property<string>("Destination")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("destination");
-
-                b.Property<bool>("Enabled")
-                    .HasColumnType("boolean")
-                    .HasColumnName("enabled");
-
-                b.HasKey("Id")
-                    .HasName("admin_channels_pkey");
-
-                b.HasAlternateKey("AdminId", "Channel")
-                    .HasName("admin_channels_admin_id_channel_key");
-
-                b.ToTable("admin_channels", "bugtracker", t =>
-                    {
-                        t.HasCheckConstraint("admin_channels_check", "NOT enabled OR destination ~ '[^[:space:]]'");
-                    });
             });
 
         modelBuilder.Entity("Tracker.Data.Models.Attachment", b =>
@@ -815,18 +778,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("users", "bugtracker");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.AdminChannel", b =>
-            {
-                b.HasOne("Tracker.Data.Models.AdminAccount", "Admin")
-                    .WithMany("AdminChannels")
-                    .HasForeignKey("AdminId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("admin_channels_admin_id_fkey");
-
-                b.Navigation("Admin");
-            });
-
         modelBuilder.Entity("Tracker.Data.Models.Attachment", b =>
             {
                 b.HasOne("Tracker.Data.Models.Bug", "Bug")
@@ -1087,11 +1038,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("report_sources_project_id_fkey");
 
                 b.Navigation("Project");
-            });
-
-        modelBuilder.Entity("Tracker.Data.Models.AdminAccount", b =>
-            {
-                b.Navigation("AdminChannels");
             });
 
         modelBuilder.Entity("Tracker.Data.Models.Bug", b =>
