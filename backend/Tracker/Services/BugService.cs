@@ -90,6 +90,7 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
         {
             ProjectId = projectId,
             AuthorId = member.Id,
+            Attachments = request.Files.Select(AttachmentService.CreateAttachment).ToList(),
             SourceReportId = request.SourceReportId,
             Title = request.Title!.Trim(),
             Description = request.Description!.Trim(),
@@ -646,6 +647,7 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
             ProjectId = projectId,
             BugId = bugId,
             AuthorId = card.MemberId,
+            Attachments = request.Files.Select(AttachmentService.CreateAttachment).ToList(),
             Text = request.Text!.Trim(),
             CreatedAt = DateTime.UtcNow
         };

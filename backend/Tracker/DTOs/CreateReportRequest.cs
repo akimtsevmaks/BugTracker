@@ -1,6 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace Tracker.DTOs;
 
 public sealed record CreateReportRequest(
     string? Content,
-    string? ReproductionSteps
-    );
+    string? ReproductionSteps)
+{
+    [JsonIgnore]
+    public List<UploadedFile> Files { get; } = [];
+}

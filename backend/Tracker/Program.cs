@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Enums;
+using Tracker.DTOs;
 using Tracker.Infrastructure;
 using Tracker.Services;
 using Tracker.Services.Accounts;
@@ -19,6 +20,9 @@ var resetAdminPassword = args is ["reset-admin-password"];
 var builder = WebApplication.CreateBuilder(initialAdmin || migrate || resetAdminPassword ? [] : args);
 builder.Services.AddControllers(options =>
 {
+    options.InputFormatters.Add(new MultipartRequestFormatter<CreateBugRequest>(r => r.Files));
+    options.InputFormatters.Add(new MultipartRequestFormatter<CreateReportRequest>(r => r.Files));
+    options.InputFormatters.Add(new MultipartRequestFormatter<CreateCommentRequest>(r => r.Files));
     options.Filters.Add<RequestValidationFilter>();
 }).ConfigureApiBehaviorOptions(options =>
 {

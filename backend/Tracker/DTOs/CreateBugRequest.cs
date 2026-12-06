@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Tracker.DTOs;
 
 public sealed record CreateBugRequest(
@@ -6,5 +8,8 @@ public sealed record CreateBugRequest(
     string? ReproductionSteps,
     string? Priority,
     Guid? SourceReportId,
-    string? PriorityReason
-    );
+    string? PriorityReason)
+{
+    [JsonIgnore]
+    public List<UploadedFile> Files { get; } = [];
+}

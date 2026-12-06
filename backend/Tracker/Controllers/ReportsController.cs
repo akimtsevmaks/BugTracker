@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Tracker.Data.Enums;
 using Tracker.DTOs;
+using Tracker.Infrastructure;
 using Tracker.Services;
 using Tracker.Services.Accounts;
 
@@ -49,6 +50,8 @@ public sealed class ReportsController(ReportService reportService, SessionServic
     }
 
     [HttpPost]
+    [ProjectUpload(ProjectRole.Developer)]
+    [RequestSizeLimit(ProjectUploadAttribute.MaxRequestBytes)]
     public async Task<ActionResult<CreateReportResponse>> CreateReportAsync(
         Guid projectId,
         [FromBody] CreateReportRequest request,

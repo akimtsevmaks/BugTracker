@@ -140,6 +140,7 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         {
             ProjectId = projectId,
             SenderId = member.Id,
+            Attachments = request.Files.Select(AttachmentService.CreateAttachment).ToList(),
             Content = request.Content!.Trim(),
             ReproductionSteps = request.ReproductionSteps!.Trim(),
             State = ReportState.NotProcessed

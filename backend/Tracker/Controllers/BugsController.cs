@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Tracker.Data.Enums;
 using Tracker.DTOs;
+using Tracker.Infrastructure;
 using Tracker.Services;
 using Tracker.Services.Accounts;
 
@@ -33,6 +34,8 @@ public sealed class BugsController(BugService bugService, SessionService session
     }
     
     [HttpPost]
+    [ProjectUpload(ProjectRole.Tester)]
+    [RequestSizeLimit(ProjectUploadAttribute.MaxRequestBytes)]
     public async Task<ActionResult<CreateBugResponse>> CreateBugAsync(
         Guid projectId, [FromBody] CreateBugRequest request, CancellationToken ct = default)
     {
@@ -101,6 +104,9 @@ public sealed class BugsController(BugService bugService, SessionService session
         Guid projectId, Guid bugId, [FromBody] RejectBugFixRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.RejectFixAsync(projectId, bugId, User, request, ct));
     
+    
+    [ProjectUpload]
+    [RequestSizeLimit(ProjectUploadAttribute.MaxRequestBytes)]
     [HttpPost("{bugId:guid}/comments")]
     public async Task<ActionResult<CreateCommentResponse>> CreateCommentAsync(
         Guid projectId, Guid bugId, [FromBody] CreateCommentRequest request, CancellationToken ct = default)
