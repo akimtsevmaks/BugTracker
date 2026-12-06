@@ -17,7 +17,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204164614_GrantMigrationHistoryRead";
+    public override string LastMigrationId => "20261206124226_MaxIdiNahui";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -29,7 +29,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "attempt_result", new[] { "accepted", "returned" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "bug_priority", new[] { "low", "medium", "high" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "bug_state", new[] { "waiting", "in_work", "on_review", "closed" });
-        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "channel_type", new[] { "vk", "telegram", "gmail", "max" });
+        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "channel_type", new[] { "telegram", "gmail" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "delivery_status", new[] { "pending", "sending", "sent", "failed" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "history_property", new[] { "state", "assignee", "priority", "deadline", "release_url" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "report_state", new[] { "not_processed", "in_processing", "processed" });

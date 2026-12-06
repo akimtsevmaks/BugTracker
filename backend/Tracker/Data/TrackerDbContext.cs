@@ -28,7 +28,7 @@ public sealed class TrackerDbContext(DbContextOptions<TrackerDbContext> options)
             .HasPostgresEnum("bugtracker", "attempt_result", [ "accepted", "returned" ])
             .HasPostgresEnum("bugtracker", "bug_priority", [ "low", "medium", "high" ])
             .HasPostgresEnum("bugtracker", "bug_state", [ "waiting", "in_work", "on_review", "closed" ])
-            .HasPostgresEnum("bugtracker", "channel_type", [ "vk", "telegram", "gmail", "max" ])
+            .HasPostgresEnum("bugtracker", "channel_type", [ "telegram", "gmail" ])
             .HasPostgresEnum("bugtracker", "delivery_status", [ "pending", "sending", "sent", "failed" ])
             .HasPostgresEnum("bugtracker", "history_property", [ "state", "assignee", "priority", "deadline", "release_url" ])
             .HasPostgresEnum("bugtracker", "report_state", [ "not_processed", "in_processing", "processed" ]);
