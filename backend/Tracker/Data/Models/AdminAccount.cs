@@ -7,6 +7,4 @@ public sealed class AdminAccount
     public string NormalizedLogin { get; set; } = null!;
     public string DisplayName { get; set; } = null!;
     public string PasswordHash { get; set; } = null!;
-    
-    public ICollection<AdminChannel> AdminChannels { get; set; } = [];
 }
