@@ -1,0 +1,50 @@
+.create-bug-page .form-actions
+{
+    margin-top: 74px;
+}
+
+.create-bug-page .editor-form
+{
+    padding-top: 15px;
+}
+
+.create-bug-page .title-row
+{
+    margin-bottom: 28px;
+}
+
+.create-bug-page .description-row
+{
+    margin-bottom: 32px;
+}
+
+.create-bug-page .steps-row
+{
+    margin-bottom: 44px;
+}
+
+.create-bug-page .attachments-row
+{
+    margin-bottom: 30px;
+}
+
+@media (max-width: 850px)
+{
+    .create-bug-page .form-actions
+    {
+        margin-top: 32px;
+    }
+}
+
+#create-bug-form .description-row textarea
+{
+    min-height: 40px;
+    height: 40px;
+    padding-top: 10px;
+}
+
+#create-bug-form .attachments-row .button:disabled
+{
+    opacity: .65;
+    cursor: default;
+}

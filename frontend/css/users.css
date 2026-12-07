@@ -1,0 +1,4 @@
+.people-list:not(#available-users-list, #project-team-list) .person-card
+{
+    grid-template-columns: minmax(0, 1fr) auto;
+}

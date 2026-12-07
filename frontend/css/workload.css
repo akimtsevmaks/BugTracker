@@ -1,0 +1,88 @@
+.workload-page
+{
+    width: 1062px;
+    max-width: 100%;
+    padding-top: 35px;
+}
+
+.workload-page > h1
+{
+    margin-bottom: 35px;
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--blue);
+}
+
+.workload-page .people-list
+{
+    max-height: calc(100vh - 180px);
+}
+
+.workload-page .person-information
+{
+    align-self: start;
+    color: #3b3a3a;
+    text-transform: uppercase;
+    max-width: 350px;
+}
+
+.workload-page .person-card
+{
+    grid-template-columns: minmax(0, 350px) 276px minmax(135px, 1fr);
+    gap: 30px;
+}
+
+.workload-page .avatar
+{
+    justify-self: end;
+}
+
+.workload-page .person-information h2
+{
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.workload-page .person-roles
+{
+    margin-top: 8px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: right;
+}
+
+.workload-statistics
+{
+    margin-top: 18px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.workload-statistics p
+{
+    margin: 0;
+}
+
+@media (max-width: 1200px)
+{
+    .workload-page .person-card
+    {
+        grid-template-columns: minmax(0, 1fr) 220px 100px;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 540px)
+{
+    .workload-page .person-card
+    {
+        grid-template-columns: minmax(0, 1fr) 85px;
+    }
+}
+
+.people-list:not(#available-users-list, #project-team-list) .person-card
+{
+    grid-template-columns: minmax(0, 1fr) auto;
+}

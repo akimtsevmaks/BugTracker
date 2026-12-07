@@ -1,0 +1,12 @@
+.form-page-centered
+{
+    padding-top: 229px;
+}
+
+@media (max-width: 850px)
+{
+    .form-page-centered
+    {
+        padding-top: 50px;
+    }
+}

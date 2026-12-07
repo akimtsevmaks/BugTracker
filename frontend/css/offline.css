@@ -1,0 +1,115 @@
+
+body.offline-page
+{
+    min-height: 100vh;
+    min-height: 100svh;
+    color: #000;
+    background: #fff;
+}
+
+.offline-page .site-header .logo
+{
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.offline-page .offline-content
+{
+    width: 100%;
+    padding-top: clamp(48px, 10vw, 141px);
+    padding-bottom: 48px;
+}
+
+.offline-page .offline-card
+{
+    width: min(910px, 100%);
+    min-height: 420px;
+    margin: 0 auto;
+    padding: 36px 40px;
+    text-align: center;
+}
+
+.offline-page .flowers
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 4vw, 36px);
+    min-height: 112px;
+    margin-bottom: 20px;
+}
+
+.offline-page .face
+{
+    font-size: clamp(64px, 12vw, 88px);
+    line-height: 1.2;
+}
+
+.offline-page .rose
+{
+    display: inline-block;
+    font-size: clamp(40px, 8vw, 56px);
+    line-height: 1.3;
+}
+
+.offline-page .rose-left
+{
+    transform: rotate(-22deg) translateY(10px);
+}
+
+.offline-page .rose-right
+{
+    transform: scaleX(-1) rotate(-22deg) translateY(10px);
+}
+
+.offline-page h1
+{
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.offline-page .description
+{
+    max-width: 540px;
+    margin: 18px auto 28px;
+    color: #3b3a3a;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.offline-page .offline-card .button
+{
+    width: min(320px, 100%);
+    padding: 12px 20px;
+    font-size: 16px;
+}
+
+.offline-page .offline-card .button:disabled
+{
+    background: var(--blue);
+    cursor: wait;
+}
+
+.offline-page .offline-card .text-link
+{
+    display: inline-block;
+    padding: 8px;
+    color: var(--blue);
+    font-size: 14px;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 600px)
+{
+    .offline-page .offline-content
+    {
+        padding: 40px 16px;
+    }
+
+    .offline-page .offline-card
+    {
+        min-height: 0;
+        padding: 28px 20px;
+    }
+}

@@ -1,0 +1,30 @@
+.form-page-centered
+{
+    padding-top: 229px;
+}
+
+@media (max-width: 850px)
+{
+    .form-page-centered
+    {
+        padding-top: 50px;
+    }
+}
+
+#create-project-form .form-actions
+{
+    width: min(720px, 100%);
+    margin: 60px auto 8px;
+    gap: clamp(12px, 5vw, 80px);
+}
+
+#create-project-form textarea
+{
+    height: 94px;
+    min-height: 94px;
+}
+
+#create-project-form textarea:placeholder-shown
+{
+    padding-top: 35px;
+}

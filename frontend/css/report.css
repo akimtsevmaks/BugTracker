@@ -1,0 +1,149 @@
+
+
+.report-detail-page
+{
+    padding-top: 60px;
+}
+
+.report-detail
+{
+    width: min(632px, 100%);
+    margin: 0 auto;
+    padding: 8px 17px 10px;
+    text-transform: uppercase;
+}
+
+.report-detail > p
+{
+    margin-bottom: 23px;
+    font-size: 16px;
+    line-height: 1.2;
+}
+
+.report-detail > p
+{
+    margin-bottom: 20px;
+    line-height: 1.05;
+}
+
+.report-detail .detail-source span
+{
+    text-transform: uppercase;
+}
+
+.report-detail > .detail-status
+{
+    font-size: 20px;
+    font-weight: 600;
+    font-style: italic;
+    color: #3b3a3a;
+}
+
+.report-detail > p span
+{
+    text-transform: none;
+}
+
+.report-detail > .detail-status span
+{
+    text-transform: uppercase;
+}
+
+.report-detail .multiline span
+{
+    display: inline-block;
+    margin-left: 18px;
+}
+
+.report-detail .button-stack
+{
+    gap: 12px;
+    margin: 30px -8px 0;
+}
+
+.report-detail .button
+{
+    min-height: 38px;
+    font-size: 16px;
+}
+
+.report-comment
+{
+    min-height: 92px;
+    padding: 30px 12px;
+    margin: 0;
+    border-radius: 8px;
+    background: var(--field);
+    color: #5f5f5f;
+    font-size: 14px;
+    font-weight: 300;
+    font-style: italic;
+    text-align: center;
+    text-transform: none;
+}
+
+.report-comment-box
+{
+    margin: 20px -8px 0;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+}
+
+.report-dialog textarea
+{
+    width: 100%;
+    min-height: 178px;
+    margin-bottom: 15px;
+}
+
+.report-dialog form > .button
+{
+    width: 100%;
+    font-size: 16px;
+}
+
+#report-state.status-in-progress
+{
+    color: #a58a19;
+}
+
+#report-state.status-processed,
+#report-created-bug
+{
+    color: var(--blue);
+}
+
+#report-created-bug
+{
+    font-weight: 700;
+}
+
+#report-content,
+#report-steps,
+#report-explanation
+{
+    overflow-wrap: anywhere;
+}
+
+#report-steps
+{
+    display: block;
+    margin-left: 18px;
+}
+
+#report-dialog h2
+{
+    font-weight: 700;
+}
+
+#report-dialog textarea
+{
+    border-radius: 8px;
+}
+
+#report-dialog textarea:placeholder-shown
+{
+    padding-top: 72px;
+}

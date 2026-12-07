@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4772b3">
     <link rel="icon" href="../assets/logo.png">
-    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/bug.css">
     <script src="../js/main.js" defer></script>
     <script src="../js/bugs.js" defer></script>
   </head>
@@ -76,7 +77,7 @@
           </span>
           <div id="bug-attachment-list"></div>
         </div>
-        
+
         <a class="text-link" id="bug-release-link" hidden>
           Релиз, в котором баг исправлен
         </a>
@@ -85,24 +86,41 @@
           Ссылки на коммиты/MR
         </button>
 
-        <div class="bug-actions" id="bug-accept-actions" hidden>
-          <button class="button" type="button" data-open-dialog="bug-accept-dialog">
+        <section class="change-history" id="bug-history" hidden>
+          <h2>
+            История изменений:
+          </h2>
+          <ul id="bug-history-list"></ul>
+        </section>
+
+        
+        <div class="bug-actions">
+          <button class="button" id="bug-accept-button" type="button" data-open-dialog="bug-accept-dialog" hidden>
             Закрыть баг
           </button>
-        </div>
 
-        <div class="bug-actions" id="bug-take-actions" hidden>
-          <button class="button" id="bug-take-button" type="button">
+          <button class="button" id="bug-assignee-button" type="button" data-open-dialog="bug-assignee-dialog" hidden>
+            Назначить ответственного
+          </button>
+
+          <button class="button" id="bug-take-button" type="button" hidden>
             Взять в работу
           </button>
-          <p id="bug-take-status"></p>
-        </div>
 
-        <div class="bug-actions" id="bug-submit-actions" hidden>
-          <button class="button" type="button" data-open-dialog="bug-submit-dialog">
+          <button class="button" id="bug-priority-button" type="button" data-open-dialog="priority-dialog" hidden>
+            Изменить приоритет
+          </button>
+
+          <button class="button" id="bug-submit-button" type="button" data-open-dialog="bug-submit-dialog" hidden>
             Отправить на проверку
           </button>
+
+          <button class="button" id="bug-deadline-button" type="button" data-open-dialog="bug-deadline-dialog" hidden>
+            Установить/изменить дедлайн
+          </button>
         </div>
+
+        <p id="bug-take-status"></p>
 
         <form class="return-bug" id="bug-reject-form" hidden>
           <button class="button" type="submit">
@@ -114,37 +132,6 @@
             <p id="bug-reject-status"></p>
           </div>
         </form>
-
-        <div hidden>
-    
-        <section class="change-history">
-          <h2>
-            История изменений:
-          </h2>
-          <ul>
-            <li>
-              06.10 — Алексей создал баг
-            </li>
-            <li>
-              07.10 — Максим взял баг в работу
-            </li>
-            <li>
-              08.10 — Статус изменён на «На проверке»
-            </li>
-          </ul>
-        </section>
-        <div class="bug-actions">
-          <button class="button" type="button">
-            Назначить ответственного
-          </button>
-          <button class="button" type="button" data-open-dialog="priority-dialog">
-            Изменить приоритет
-          </button>
-          <button class="button" type="button">
-            Установить/изменить дедлайн
-          </button>
-        </div>
-        </div>
         </article>
       <section class="bug-discussion" hidden>
         <h2 class="visually-hidden">
@@ -385,31 +372,37 @@
       <ul id="bug-commit-links"></ul>
     </dialog>
     <dialog id="priority-dialog" class="choice-dialog">
-      <form method="dialog" novalidate>
+      <form id="bug-priority-form" method="dialog">
         <h2>
-          Выберите приоритет бага:
+          Изменить приоритет
         </h2>
+
         <button type="button" class="dialog-close" data-close-dialog>
-          ×
+          <img src="../assets/close.svg" width="20" height="20" alt="Закрыть">
         </button>
+
         <label class="choice-row">
-          <span>
-            Высокий
-          </span>
-          <input type="radio" name="priority" value="высокий">
+          <span>Высокий</span>
+          <input type="radio" name="priority" value="High">
         </label>
+
         <label class="choice-row">
-          <span>
-            Средний
-          </span>
-          <input type="radio" name="priority" value="средний">
+          <span>Средний</span>
+          <input type="radio" name="priority" value="Medium">
         </label>
+
         <label class="choice-row">
-          <span>
-            Низкий
-          </span>
-          <input type="radio" name="priority" value="низкий">
+          <span>Низкий</span>
+          <input type="radio" name="priority" value="Low">
         </label>
+
+        <label for="bug-priority-change-reason">
+          Основание смены приоритета
+        </label>
+        <textarea id="bug-priority-change-reason" name="reason" rows="3"></textarea>
+
+        <p id="bug-priority-status"></p>
+
         <div class="dialog-actions">
           <button class="button" type="submit">
             Сохранить
@@ -463,6 +456,57 @@
         <div class="dialog-actions">
           <button class="button" type="submit">
             Отправить
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="bug-assignee-dialog" class="choice-dialog">
+      <form id="bug-assignee-form" method="dialog">
+        <h2 id="bug-assignee-dialog-title"></h2>
+
+        <button type="button" class="dialog-close" data-close-dialog>
+          <img src="../assets/close.svg" width="20" height="20" alt="Закрыть">
+        </button>
+
+        <label for="bug-assignee-select">
+          Ответственный
+        </label>
+        <select id="bug-assignee-select" name="memberId" disabled></select>
+
+        <p id="bug-assignee-status"></p>
+
+        <div class="dialog-actions">
+          <button class="button" type="submit" disabled>
+            Сохранить
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="bug-deadline-dialog" class="choice-dialog">
+      <form id="bug-deadline-form" method="dialog">
+        <h2>
+          Установить/изменить дедлайн
+        </h2>
+
+        <button type="button" class="dialog-close" data-close-dialog>
+          <img src="../assets/close.svg" width="20" height="20" alt="Закрыть">
+        </button>
+
+        <label for="bug-deadline-date">
+          Дата дедлайна
+        </label>
+        <input id="bug-deadline-date" name="deadline" type="date">
+
+        <label for="bug-deadline-change-reason">
+          Основание дедлайна
+        </label>
+        <textarea id="bug-deadline-change-reason" name="reason" rows="3"></textarea>
+
+        <p id="bug-deadline-status"></p>
+
+        <div class="dialog-actions">
+          <button class="button" type="submit">
+            Сохранить
           </button>
         </div>
       </form>

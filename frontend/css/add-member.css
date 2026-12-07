@@ -1,0 +1,13 @@
+.add-member-page .person-information h2
+{
+    font-weight: 700;
+    color: #3b3a3a;
+}
+
+@media (min-width: 1201px)
+{
+    #available-users-list .person-card
+    {
+        grid-template-columns: minmax(0, 1fr) 270px minmax(135px, .58fr);
+    }
+}

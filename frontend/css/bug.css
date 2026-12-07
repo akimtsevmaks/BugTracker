@@ -1,0 +1,413 @@
+.return-bug textarea::placeholder, .comment-form textarea::placeholder
+{
+    color: #5f5f5f;
+    font-size: 14px;
+    font-weight: 300;
+    font-style: italic;
+}
+
+.bug-detail > p
+{
+    margin-bottom: 23px;
+    font-size: 16px;
+    line-height: 1.2;
+}
+
+.bug-detail > .detail-status
+{
+    font-size: 20px;
+    font-weight: 600;
+    font-style: italic;
+    color: #3b3a3a;
+}
+
+#bug-state
+{
+    color: #596273;
+    text-transform: uppercase;
+}
+
+#bug-state[data-state="1"]
+{
+    color: #365f99;
+}
+
+#bug-state[data-state="2"]
+{
+    color: #8a6500;
+}
+
+#bug-state[data-state="3"]
+{
+    color: #287347;
+}
+
+.bug-detail > p span
+{
+    text-transform: none;
+}
+
+.bug-detail .detail-reason
+{
+    display: block;
+    font-size: 11px;
+    text-decoration: underline;
+}
+
+.bug-detail .multiline span
+{
+    display: inline-block;
+    margin-left: 18px;
+}
+
+#bug-attachment-list
+{
+    flex: 1 1 160px;
+    min-width: 0;
+}
+
+#bug-attachment-list .attachment-button
+{
+    width: 120px;
+    max-width: 100%;
+}
+
+#bug-attachment-list img
+{
+    flex-shrink: 0;
+}
+
+.bug-layout
+{
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 632px) minmax(0, 605px);
+    justify-content: space-between;
+    gap: 45px;
+}
+
+.bug-detail
+{
+    padding: 10px 17px;
+    text-transform: uppercase;
+}
+
+.bug-detail > p
+{
+    margin-bottom: 20px;
+}
+
+.bug-description
+{
+    max-height: 160px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.bug-detail > p > strong
+{
+    font-weight: 500;
+}
+
+.bug-detail > .detail-status > strong
+{
+    font-weight: inherit;
+}
+
+#bug-priority
+{
+    text-transform: uppercase;
+}
+
+.bug-detail > .text-link
+{
+    display: block;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+#bug-commit-links
+{
+    overflow-wrap: anywhere;
+}
+
+.change-history
+{
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.change-history h2
+{
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.change-history ul
+{
+    margin: 5px 0 0;
+    padding-left: 18px;
+    list-style: none;
+    line-height: 1.1;
+    text-transform: none;
+}
+
+#bug-history-list details > p
+{
+    max-height: 120px;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.bug-actions
+{
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 15px 13px;
+}
+
+.bug-actions:has(> .button:not([hidden]))
+{
+    margin-top: 15px;
+}
+
+#bug-deadline-button
+{
+    width: 275px;
+    max-width: 100%;
+    padding-inline: 5px;
+    font-size: 14px;
+}
+
+.bug-actions .button, .return-bug .button
+{
+    min-height: 38px;
+    padding: 8px;
+    font-size: 15px;
+}
+
+.return-bug
+{
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+}
+
+.return-bug textarea
+{
+    min-height: 92px;
+    border-radius: 8px;
+}
+
+.bug-discussion
+{
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.comments-list
+{
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    height: 707px;
+    min-height: 350px;
+    flex-shrink: 0;
+    padding: 15px 10px;
+}
+
+.comment-card
+{
+    flex-shrink: 0;
+    min-height: 200px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--card);
+}
+
+.comment-card header
+{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.comment-card h3
+{
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.comment-card header label
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.comment-card input[type=checkbox]
+{
+    width: 22px;
+    height: 22px;
+}
+
+.comment-card > p
+{
+    min-height: 100px;
+    margin-top: 20px;
+    font-size: 15px;
+}
+
+.comment-card:first-child > p
+{
+    text-transform: uppercase;
+}
+
+.comment-card footer
+{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    font-style: italic;
+}
+
+.comment-attachments
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-style: normal;
+    text-transform: uppercase;
+}
+
+.comment-attachments .attachment-button
+{
+    color: var(--blue);
+    font-size: 10px;
+}
+
+.comment-form
+{
+    padding: 12px;
+}
+
+.comment-form > label
+{
+    display: block;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.comment-form textarea
+{
+    min-height: 95px;
+    background: transparent;
+    text-align: left;
+}
+
+.comment-form-actions
+{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.comment-form .button
+{
+    min-height: 38px;
+    font-size: 16px;
+}
+
+.comment-attachment-note
+{
+    max-width: 160px;
+    color: #85858c;
+    font-size: 14px;
+    font-weight: 300;
+    font-style: italic;
+}
+
+.comment-form .file-button
+{
+    width: 150px;
+}
+
+.comment-form button[type=submit]
+{
+    min-width: 140px;
+    margin-left: auto;
+    border-color: #c0cce0;
+    background: #fff;
+    color: var(--blue);
+    font-weight: 600;
+}
+
+@media (max-width: 1200px)
+{
+    .bug-layout
+    {
+        gap: 25px;
+    }
+}
+
+@media (max-width: 850px)
+{
+    .bug-layout
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .comments-list
+    {
+        height: 500px;
+    }
+}
+
+@media (max-width: 540px)
+{
+    .bug-actions, .return-bug
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .comment-card header
+    {
+        flex-direction: column;
+    }
+
+    .comment-card footer, .comment-attachments
+    {
+        flex-wrap: wrap;
+    }
+
+    .comment-form-actions
+    {
+        flex-wrap: wrap;
+    }
+
+    .comment-attachment-note
+    {
+        max-width: none;
+        flex-basis: 100%;
+    }
+}

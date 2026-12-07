@@ -1,0 +1,69 @@
+.person-information .person-roles
+{
+    font-size: 20px;
+}
+
+.team-page .person-card
+{
+    grid-template-columns: minmax(0, 340px) 276px minmax(135px, 1fr);
+    gap: 30px;
+}
+
+.team-page .person-information
+{
+    align-self: start;
+    justify-self: start;
+    max-width: 100%;
+    color: #3b3a3a;
+    text-transform: uppercase;
+}
+
+.team-page .person-information h2
+{
+    font-weight: 700;
+    color: #3b3a3a;
+}
+
+.team-page .person-roles
+{
+    margin-top: 10px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.team-page .person-actions
+{
+    gap: 22px;
+}
+
+.team-page .avatar
+{
+    justify-self: end;
+}
+
+@media (max-width: 1200px)
+{
+    .team-page .person-card
+    {
+        grid-template-columns: minmax(0, 1fr) 220px 100px;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 540px)
+{
+    .team-page .person-card
+    {
+        grid-template-columns: minmax(0, 1fr) 85px;
+    }
+
+    .person-information .person-roles
+    {
+        font-size: 16px;
+    }
+}
+
+.people-list:not(#project-team-list) .person-roles
+{
+    display: none;
+}

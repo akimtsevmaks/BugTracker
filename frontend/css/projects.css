@@ -1,0 +1,128 @@
+.project-card:hover
+{
+    background: #c5c6c8;
+}
+
+.projects-screen
+{
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.projects-screen .site-header
+{
+    flex-shrink: 0;
+}
+
+.projects-page
+{
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 25px;
+    width: 100%;
+    min-height: 0;
+    padding-top: 40px;
+    padding-bottom: 30px;
+}
+
+.projects-page .project-list
+{
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+}
+
+.projects-page .bottom-actions
+{
+    flex-shrink: 0;
+    margin-top: 0;
+}
+
+.projects-page .bottom-actions > a[href="create-project.html"]
+{
+    margin-left: auto;
+}
+
+.project-list
+{
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+    width: min(832px, 100%);
+    max-height: calc(100vh - 135px);
+    margin: 0 auto;
+}
+
+.project-card
+{
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    min-height: 142px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--panel);
+}
+
+.project-card > div
+{
+    width: 50%;
+}
+
+.project-card p
+{
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.25;
+}
+
+.project-card > .button
+{
+    width: 50%;
+    min-height: 44px;
+}
+
+.bottom-actions
+{
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.bottom-actions .button
+{
+    width: 264px;
+}
+
+@media (max-width: 540px)
+{
+    .project-card
+    {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+
+    .project-card > div, .project-card > .button
+    {
+        width: 100%;
+    }
+
+    .bottom-actions
+    {
+        flex-direction: column;
+    }
+
+    .bottom-actions .button
+    {
+        width: 100%;
+    }
+}

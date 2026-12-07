@@ -1,0 +1,81 @@
+.user-form-page
+{
+    padding-top: 138px;
+}
+
+.editor-form .inline-label
+{
+    font-size: 32px;
+    font-weight: 600;
+    color: #3b3a3a;
+}
+
+.user-form-page .form-row
+{
+    margin-right: 80px;
+}
+
+.user-form-page .form-actions
+{
+    margin-top: 134px;
+}
+
+.inline-label
+{
+    text-align: right;
+    font-size: 30px;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.password-row
+{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 9px;
+}
+
+@media (max-width: 1200px)
+{
+    .inline-label
+    {
+        font-size: 24px;
+    }
+
+    .user-form-page .form-row
+    {
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 850px)
+{
+    .user-form-page
+    {
+        padding-top: 50px;
+    }
+
+    .inline-label
+    {
+        text-align: left;
+        font-size: 20px;
+    }
+
+    .editor-form .inline-label
+    {
+        font-size: 20px;
+    }
+
+    .user-form-page .form-actions
+    {
+        margin-top: 32px;
+    }
+}
+
+@media (max-width: 540px)
+{
+    .password-row
+    {
+        grid-template-columns: 1fr;
+    }
+}
