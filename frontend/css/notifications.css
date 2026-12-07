@@ -66,6 +66,11 @@
     text-transform: uppercase;
 }
 
+.notification-card.is-unread
+{
+    background: #bfc0c8;
+}
+
 .notification-card p
 {
     margin-top: 20px;

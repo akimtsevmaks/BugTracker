@@ -7,6 +7,8 @@ public sealed class PinCommentRequestValidator : AbstractValidator<PinCommentReq
 {
     public PinCommentRequestValidator()
     {
-        throw new NotImplementedException();
+        RuleFor(request => request.Pinned)
+            .NotNull()
+            .WithMessage("Укажите состояние закрепления");
     }
 }

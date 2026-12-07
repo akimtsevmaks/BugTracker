@@ -270,36 +270,76 @@
     min-height: 100px;
     margin-top: 20px;
     font-size: 15px;
-}
-
-.comment-card:first-child > p
-{
-    text-transform: uppercase;
+    overflow-wrap: anywhere;
 }
 
 .comment-card footer
 {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
+    display: grid;
+    gap: 8px;
     font-size: 12px;
     font-style: italic;
 }
 
-.comment-attachments
+.comment-files
 {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    min-width: 0;
+    color: #355c94;
+    font-size: 14px;
     font-style: normal;
-    text-transform: uppercase;
 }
 
-.comment-attachments .attachment-button
+.comment-form .comment-files
 {
-    color: var(--blue);
-    font-size: 10px;
+    margin-top: 12px;
+}
+
+.comment-files > summary
+{
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.comment-files-list
+{
+    display: grid;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comment-files-list li
+{
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--panel);
+    overflow-wrap: anywhere;
+}
+
+.comment-form .comment-files-list li
+{
+    background: var(--card);
+}
+
+.comment-files .attachment-button
+{
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: none;
+    font-size: 13px;
+    font-style: normal;
+}
+
+.comment-files .attachment-button img
+{
+    width: 20px;
+    height: 24px;
 }
 
 .comment-form
@@ -393,11 +433,6 @@
     .comment-card header
     {
         flex-direction: column;
-    }
-
-    .comment-card footer, .comment-attachments
-    {
-        flex-wrap: wrap;
     }
 
     .comment-form-actions

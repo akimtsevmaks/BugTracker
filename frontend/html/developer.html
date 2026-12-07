@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/developer.css">
     <script src="../js/main.js" defer></script>
+    <script src="../js/bugs.js" defer></script>
+    <script src="../js/developer.js" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -23,263 +25,55 @@
       </nav>
     </header>
     <main id="content" class="page developer-layout">
-      <section class="developer-overview">
+      <p id="developer-status">Загружаем разработчика…</p>
+
+      <section class="developer-overview" id="developer-overview" hidden>
         <article class="panel profile-card">
           <div class="profile-information">
-            <h1>
-              козликов алексей сергеевич
-            </h1>
-            <p>
-              Python разработчик
-            </p>
+            <h1 id="developer-name"></h1>
+
             <div class="profile-statistics">
-              <p>
-                Количество багов в работе:
-                <span>
-                  52
-                </span>
-              </p>
-              <p>
-                Количество багов на проверке:
-                <span>
-                  42
-                </span>
-              </p>
-              <p>
-                Количество закрытых багов:
-                <span>
-                  14
-                </span>
-              </p>
-            </div>
-            <div class="profile-contacts">
-              <button class="text-link" type="button">
-                ВК
-              </button>
-              <button class="text-link" type="button">
-                Tg
-              </button>
-              <button class="text-link" type="button">
-                Gmail
-              </button>
-              <button class="text-link" type="button">
-                MAX
-              </button>
+              <p>Количество багов в работе: <span id="developer-in-work"></span></p>
+              <p>Количество багов на проверке: <span id="developer-on-review"></span></p>
+              <p>Количество закрытых багов: <span id="developer-closed"></span></p>
             </div>
           </div>
-          <img class="profile-photo" src="../assets/alexey.png" alt="козликов алексей сергеевич">
+
+          <img class="profile-photo" src="../assets/alexey.png" alt="">
         </article>
-        <div class="developer-filters">
-          <h2>
-            Сортировать баги:
-          </h2>
+
+        <div class="developer-filters" id="developer-filters" hidden>
+          <h2>Сортировать баги:</h2>
+
           <div class="button-stack">
-            <button class="button" type="button">
+            <button class="button" type="button" data-developer-bug-sort="2" aria-pressed="false">
               На проверке
             </button>
-            <button class="button" type="button">
+            <button class="button" type="button" data-developer-bug-sort="3" aria-pressed="false">
               Закрытые баги
             </button>
-            <button class="button" type="button">
+            <button class="button" type="button" data-developer-bug-sort="1" aria-pressed="false">
               В работе
             </button>
           </div>
         </div>
       </section>
-      <section class="panel bug-list scroll-area">
+
+      <section class="panel bug-list scroll-area" id="developer-bug-list" hidden></section>
+
+      <template id="developer-bug-template">
         <article class="bug-card">
           <div>
-            <h2>
-              Баг #1
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
+            <h2></h2>
+            <p class="bug-state"></p>
+            <p class="priority"></p>
           </div>
+
           <a class="button" href="bug.html">
             Подробнее
           </a>
         </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #4
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #7
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #1
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #4
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #7
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #1
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #4
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #7
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #1
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #4
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-        <article class="bug-card">
-          <div>
-            <h2>
-              Баг #7
-            </h2>
-            <p>
-              Коллапс маршрутизатура
-            </p>
-            <p class="priority">
-              Приоритет бага: высокий
-            </p>
-          </div>
-          <a class="button" href="bug.html">
-            Подробнее
-          </a>
-        </article>
-      </section>
+      </template>
     </main>
   </body>
 </html>

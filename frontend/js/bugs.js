@@ -2,12 +2,13 @@
 const states = ['Ожидает', 'В работе', 'На проверке', 'Закрыт'];
 const priorities = ['низкий', 'средний', 'высокий'];
 
-async function loadProjectBugs(filter = '')
+async function loadProjectBugs(
+    filter = '',
+    list = document.getElementById('project-bug-list'),
+    template = document.getElementById('project-bug-template')
+)
 {
-    const list = document.getElementById('project-bug-list');
-    const template = document.getElementById('project-bug-template');
     const projectId = new URLSearchParams(window.location.search).get('id');
-
     if (!projectId)
     {
         list.textContent = 'Сначала откройте проект';
@@ -207,6 +208,7 @@ async function loadBugDetails()
         document.getElementById('bug-commits-button').hidden = commitList.childElementCount === 0;
 
         renderBugHistory(bug.history);
+        connectBugComments(projectId, bugId, bug);
 
         if (bug.actions.includes('priority'))
         {

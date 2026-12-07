@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/bug.css">
     <script src="../js/main.js" defer></script>
+    <script src="../js/bug_comments.js" defer></script>
     <script src="../js/bugs.js" defer></script>
   </head>
   <body>
@@ -133,215 +134,43 @@
           </div>
         </form>
         </article>
-      <section class="bug-discussion" hidden>
+      <section class="bug-discussion" id="bug-discussion" hidden>
         <h2 class="visually-hidden">
           Комментарии к багу
         </h2>
-        <div class="panel comments-list scroll-area">
-          <article class="comment-card">
-            <header>
-              <h3>
-                алексей козликов, разработчик
-              </h3>
-              <label>
-                <input type="checkbox" checked>
-                Закреплен
-              </label>
-            </header>
-            <p class="multiline">пацаны как это зампромтить срочно пацаны как это зампромтить срочно
 
-пацаны я серьезно у меня подписка на клод кончилась... меня сократят?</p>
-            <footer>
-              <time datetime="2026-10-08">
-                8 октября 2026 года
-              </time>
-              <span class="comment-attachments">
-                Приложенные файлы:
-                <span class="attachment-button">
-                  <img src="../assets/file.svg" alt="">
-                  Работа.jpg
-                </span>
-              </span>
-            </footer>
-          </article>
-          <article class="comment-card">
-            <header>
-              <h3>
-                максим акимцев, разработчик
-              </h3>
-              <label>
-                <input type="checkbox" >
-                Закреплен
-              </label>
-            </header>
-            <p class="multiline">отказано</p>
-            <footer>
-              <time datetime="2026-10-08">
-                8 октября 2026 года
-              </time>
-              <span class="comment-attachments">
-                Приложенные файлы:
-                <span class="attachment-button">
-                  <img src="../assets/file.svg" alt="">
-                  Документ.pdf
-                </span>
-              </span>
-            </footer>
-          </article>
-          <article class="comment-card">
-            <header>
-              <h3>
-                максим акимцев, разработчик
-              </h3>
-              <label>
-                <input type="checkbox" >
-                Закреплен
-              </label>
-            </header>
-            <p class="multiline">отказано</p>
-            <footer>
-              <time datetime="2026-10-08">
-                8 октября 2026 года
-              </time>
-              <span class="comment-attachments">
-                Приложенные файлы:
-                <span class="attachment-button">
-                  <img src="../assets/file.svg" alt="">
-                  Документ.pdf
-                </span>
-              </span>
-            </footer>
-          </article>
-          <article class="comment-card">
-            <header>
-              <h3>
-                алексей козликов, разработчик
-              </h3>
-              <label>
-                <input type="checkbox" checked>
-                Закреплен
-              </label>
-            </header>
-            <p class="multiline">пацаны как это зампромтить срочно пацаны как это зампромтить срочно
+        <div class="panel comments-list scroll-area" id="bug-comments-list"></div>
 
-пацаны я серьезно у меня подписка на клод кончилась... меня сократят?</p>
-            <footer>
-              <time datetime="2026-10-08">
-                8 октября 2026 года
-              </time>
-              <span class="comment-attachments">
-                Приложенные файлы:
-                <span class="attachment-button">
-                  <img src="../assets/file.svg" alt="">
-                  Работа.jpg
-                </span>
-              </span>
-            </footer>
-          </article>
+        <template id="bug-comment-template">
           <article class="comment-card">
             <header>
-              <h3>
-                максим акимцев, разработчик
-              </h3>
+              <h3></h3>
               <label>
-                <input type="checkbox" >
-                Закреплен
+                <input type="checkbox">
+                Закреплён
               </label>
             </header>
-            <p class="multiline">отказано</p>
-            <footer>
-              <time datetime="2026-10-08">
-                8 октября 2026 года
-              </time>
-              <span class="comment-attachments">
-                Приложенные файлы:
-                <span class="attachment-button">
-                  <img src="../assets/file.svg" alt="">
-                  Документ.pdf
-                </span>
-              </span>
-            </footer>
-          </article>
-          <article class="comment-card">
-            <header>
-              <h3>
-                максим акимцев, разработчик
-              </h3>
-              <label>
-                <input type="checkbox" >
-                Закреплен
-              </label>
-            </header>
-            <p class="multiline">отказано</p>
-            <footer>
-              <time datetime="2026-10-08">
-                8 октября 2026 года
-              </time>
-              <span class="comment-attachments">
-                Приложенные файлы:
-                <span class="attachment-button">
-                  <img src="../assets/file.svg" alt="">
-                  Документ.pdf
-                </span>
-              </span>
-            </footer>
-          </article>
-          <article class="comment-card">
-            <header>
-              <h3>
-                алексей козликов, разработчик
-              </h3>
-              <label>
-                <input type="checkbox" checked>
-                Закреплен
-              </label>
-            </header>
-            <p class="multiline">пацаны как это зампромтить срочно пацаны как это зампромтить срочно
 
-пацаны я серьезно у меня подписка на клод кончилась... меня сократят?</p>
+            <p class="multiline"></p>
+
             <footer>
-              <time datetime="2026-10-08">
-                8 октября 2026 года
-              </time>
-              <span class="comment-attachments">
-                Приложенные файлы:
-                <span class="attachment-button">
-                  <img src="../assets/file.svg" alt="">
-                  Работа.jpg
-                </span>
-              </span>
+              <time></time>
+              <details class="comment-files" hidden>
+                <summary>Вложения</summary>
+                <ul class="comment-files-list"></ul>
+              </details>
             </footer>
           </article>
-          <article class="comment-card">
-            <header>
-              <h3>
-                максим акимцев, разработчик
-              </h3>
-              <label>
-                <input type="checkbox" >
-                Закреплен
-              </label>
-            </header>
-            <p class="multiline">отказано</p>
-            <footer>
-              <time datetime="2026-10-08">
-                8 октября 2026 года
-              </time>
-              <span class="comment-attachments">
-                Приложенные файлы:
-                <span class="attachment-button">
-                  <img src="../assets/file.svg" alt="">
-                  Документ.pdf
-                </span>
-              </span>
-            </footer>
-          </article>
-        </div>
-        <form class="panel comment-form" novalidate>
+        </template>
+
+        <p id="bug-comment-status"></p>
+
+        <form class="panel comment-form" id="bug-comment-form" autocomplete="off" hidden>
           <label for="comment-text">
             Написать комментарий
           </label>
           <textarea id="comment-text" name="comment" rows="4" placeholder="Напишите ваш комментарий здесь…"></textarea>
+
           <div class="comment-form-actions">
             <p class="comment-attachment-note">
               Приложите файлы при необходимости:
@@ -354,7 +183,10 @@
               Отправить
             </button>
           </div>
-          <p class="selected-files"></p>
+          <details class="comment-files" id="bug-selected-files" hidden>
+            <summary>Файлы</summary>
+            <ul class="comment-files-list"></ul>
+          </details>
         </form>
       </section>
     </main>

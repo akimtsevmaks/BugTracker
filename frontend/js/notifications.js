@@ -10,6 +10,28 @@ async function loadNotifications()
         timeStyle: 'short'
     });
 
+
+    const readObserver = new IntersectionObserver(entries =>
+    {
+        entries.forEach(entry =>
+        {
+            if (!entry.isIntersecting)
+            {
+                return;
+            }
+
+            readObserver.unobserve(entry.target);
+
+            fetch(`http://127.0.0.1:5134/api/notifications/${entry.target.dataset.notificationId}/read`,
+            {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'BugTracker' },
+                credentials: 'include',
+                keepalive: true
+            }).catch(() => null);
+        });
+    });
+    
     try
     {
         for (let offset = 0; ; offset += limit)
@@ -39,11 +61,17 @@ async function loadNotifications()
                 const date = card.querySelector('time');
 
                 card.querySelector('h2').textContent = notification.text;
-                card.querySelector('.notification-unread').hidden = notification.isRead;
                 date.dateTime = notification.createdAt;
                 date.textContent = dateFormat.format(new Date(notification.createdAt));
 
                 list.append(card);
+
+                if (!notification.isRead)
+                {
+                    card.classList.add('is-unread');
+                    card.dataset.notificationId = notification.id;
+                    readObserver.observe(card);
+                }
             }
 
             if (notifications.length < limit)

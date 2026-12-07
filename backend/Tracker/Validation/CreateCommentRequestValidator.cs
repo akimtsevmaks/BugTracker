@@ -7,6 +7,8 @@ public sealed class CreateCommentRequestValidator : AbstractValidator<CreateComm
 {
     public CreateCommentRequestValidator()
     {
-        throw new NotImplementedException();
+        RuleFor(request => request.Text)
+            .NotEmpty()
+            .WithMessage("Введите комментарий");
     }
 }

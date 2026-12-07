@@ -81,6 +81,8 @@ async function loadDeveloperWorkload()
             card.querySelector('.workload-deadline').textContent =
                 developer.nearestDeadline?.split('-').reverse().join('.') ?? '—';
 
+            const details = card.querySelector('.person-actions a');
+            details.href = `developer.html?id=${projectId}&memberId=${developer.memberId}`;
             list.append(card);
         }
     }
