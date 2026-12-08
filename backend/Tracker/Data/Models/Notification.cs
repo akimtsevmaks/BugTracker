@@ -10,6 +10,5 @@ public sealed class Notification
     public DateTime CreatedAt { get; set; }
     
     public Bug Bug { get; set; } = null!;
-    public ICollection<Delivery> Deliveries { get; set; } = [];
     public User User { get; set; } = null!;
 }

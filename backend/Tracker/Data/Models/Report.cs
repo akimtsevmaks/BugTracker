@@ -6,9 +6,7 @@ public sealed class Report
 {
     public Guid Id { get; set; }
     public Guid ProjectId { get; set; }
-    public Guid? SenderId { get; set; }
-    public Guid? ExternalSourceId { get; set; }
-    public string? ExternalId { get; set; }
+    public Guid SenderId { get; set; }
     public string Content { get; set; } = null!;
     public string? ReproductionSteps { get; set; }
     public required ReportState State { get; set; }
@@ -20,7 +18,6 @@ public sealed class Report
     public ICollection<Attachment> Attachments { get; set; } = [];
     public ICollection<Bug> Bugs { get; set; } = [];
     public Member? Member { get; set; }
-    public Member? MemberNavigation { get; set; }
+    public Member MemberNavigation { get; set; } = null!;
     public Project Project { get; set; } = null!;
-    public ReportSource? ReportSource { get; set; }
 }

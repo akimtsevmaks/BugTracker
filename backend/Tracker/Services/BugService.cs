@@ -346,7 +346,7 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
 
             assigneeId = assignee.Id;
             var text = action == AssignmentAction.Assign ? "Вам назначен баг" : "Вам передан баг";
-            await notificationService.AddForUserAsync(bugId, assignee.UserId, text, createdAt, ct);
+            notificationService.AddForUser(bugId, assignee.UserId, text, createdAt);
         }
 
         db.Histories.Add(CreateHistory(card, operationId, createdAt,
@@ -616,7 +616,7 @@ public sealed class BugService(TrackerDbContext db, SessionService sessionServic
                 .Where(m => m.ProjectId == projectId && m.Id == bug.AssigneeId)
                 .Select(m => m.UserId).SingleAsync(ct);
 
-            await notificationService.AddForUserAsync(bugId, assigneeUserId, "Исправление возвращено", now, ct);
+            notificationService.AddForUser(bugId, assigneeUserId, "Исправление возвращено", now);
         }
 
         db.Histories.Add(CreateHistory(card, operationId, now, HistoryProperty.State,

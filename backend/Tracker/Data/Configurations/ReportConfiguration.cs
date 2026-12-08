@@ -13,11 +13,6 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
 
         entity.ToTable("reports", "bugtracker", table =>
         {
-            table.HasCheckConstraint("reports_check", """
-                                                      (sender_id IS NOT NULL AND external_source_id IS NULL AND external_id IS NULL)
-                                                      OR (sender_id IS NULL AND external_source_id IS NOT NULL AND external_id IS NOT NULL)
-                                                      """);
-
             table.HasCheckConstraint("reports_check1", """
                                                        (state = 'not_processed' AND handler_id IS NULL AND explanation IS NULL)
                                                        OR (state = 'in_processing' AND handler_id IS NOT NULL AND explanation IS NULL)
@@ -26,12 +21,6 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
 
             table.HasCheckConstraint("reports_version_check", "version > 0");
         });
-
-        entity.HasIndex(e => new { e.ExternalSourceId, e.ExternalId }, "reports_external_source_id_external_id_idx")
-            .IsUnique()
-            .HasFilter("(external_source_id IS NOT NULL)");
-
-        entity.HasIndex(e => new { e.ProjectId, e.ExternalSourceId }, "reports_project_id_external_source_id_idx");
 
         entity.HasIndex(e => new { e.ProjectId, e.HandlerId }, "reports_project_id_handler_id_idx");
 
@@ -50,8 +39,6 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
             .HasDefaultValueSql("now()")
             .HasColumnName("created_at");
         entity.Property(e => e.Explanation).HasColumnName("explanation").HasColumnType("bugtracker.nonempty");
-        entity.Property(e => e.ExternalId).HasColumnName("external_id").HasColumnType("bugtracker.nonempty");
-        entity.Property(e => e.ExternalSourceId).HasColumnName("external_source_id");
         entity.Property(e => e.HandlerId).HasColumnName("handler_id");
         entity.Property(e => e.ProjectId).HasColumnName("project_id");
         entity.Property(e => e.SenderId).HasColumnName("sender_id");
@@ -65,12 +52,6 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
             .HasForeignKey(d => d.ProjectId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("reports_project_id_fkey");
-
-        entity.HasOne(d => d.ReportSource).WithMany(p => p.Reports)
-            .HasPrincipalKey(p => new { p.ProjectId, p.Id })
-            .HasForeignKey(d => new { d.ProjectId, d.ExternalSourceId })
-            .OnDelete(DeleteBehavior.Restrict)
-            .HasConstraintName("reports_project_id_external_source_id_fkey");
 
         entity.HasOne(d => d.Member).WithMany(p => p.ReportMembers)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })
