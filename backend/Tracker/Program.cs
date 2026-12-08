@@ -93,6 +93,15 @@ builder.Services.AddCors(options =>
             .WithExposedHeaders("Content-Disposition")
             .AllowCredentials()));
 
+builder.Services.AddHttpClient<TelegramNotificationSender>(client =>
+    {
+        client.BaseAddress = new Uri("https://api.telegram.org/");
+        client.Timeout = TimeSpan.FromSeconds(10);
+    }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    {
+        AllowAutoRedirect = false
+    }).RemoveAllLoggers();
+
 
 var app = builder.Build();
 
