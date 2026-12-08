@@ -71,6 +71,8 @@ builder.Services.AddScoped<AttachmentService>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<ChannelSettingsService>();
 
+builder.Services.AddScoped<GmailNotificationSender>();
+
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
