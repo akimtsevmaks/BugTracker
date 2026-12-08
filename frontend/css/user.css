@@ -39,6 +39,7 @@
 
 .profile-page .profile-contacts
 {
+    justify-content: flex-start;
     margin-bottom: 12px;
 }
 

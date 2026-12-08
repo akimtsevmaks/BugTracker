@@ -33,6 +33,11 @@
     margin: 0;
 }
 
+.developer-overview .profile-photo
+{
+    border: 1px solid var(--blue);
+}
+
 .developer-filters
 {
     width: min(428px, 100%);

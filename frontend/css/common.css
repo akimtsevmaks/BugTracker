@@ -94,8 +94,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     left: 20px;
     width: 48px;
     height: 48px;
-    background: url("../assets/logo.png") center / contain no-repeat;
-    filter: invert(42%) sepia(34%) saturate(996%) hue-rotate(178deg) brightness(93%) contrast(88%);
+}
+
+.logo::before
+{
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask: url("../assets/logo.png") center / contain no-repeat;
+    background-color: var(--blue);
+    transition: background-color 250ms ease;
+}
+
+.logo:hover::before
+{
+    background-color: #facc15;
 }
 
 .login-header .logo
@@ -292,6 +305,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .bug-card .priority
 {
     font-weight: 600;
+}
+
+.bug-card[data-priority="0"] .priority
+{
+    color: #315b91;
+}
+
+.bug-card[data-priority="1"] .priority
+{
+    color: #795c00;
+}
+
+.bug-card[data-priority="2"] .priority
+{
+    color: #a83232;
 }
 
 .bug-card .button
@@ -986,13 +1014,13 @@ dialog h2
     }
 }
 
-:is(#password-dialog, #reset-password-dialog, #project-edit-dialog)
+.form-dialog
 {
     width: 440px;
     padding: 24px;
 }
 
-:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) h2
+.form-dialog h2
 {
     margin: 0 40px 24px 0;
     font-size: 20px;
@@ -1000,7 +1028,7 @@ dialog h2
     color: #3b3a3a;
 }
 
-:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .dialog-close
+.form-dialog .dialog-close
 {
     top: 16px;
     right: 16px;
@@ -1011,19 +1039,19 @@ dialog h2
     border-radius: 8px;
 }
 
-:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .dialog-close:hover
+.form-dialog .dialog-close:hover
 {
     background: var(--card);
 }
 
-:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .form-row
+.form-dialog .form-row
 {
     grid-template-columns: 1fr;
     gap: 8px;
     margin-bottom: 16px;
 }
 
-:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .form-row > span
+.form-dialog .form-row > span
 {
     font-size: 14px;
     font-weight: 600;
@@ -1031,14 +1059,14 @@ dialog h2
     text-transform: none;
 }
 
-:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .form-row input
+.form-dialog .form-row :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), textarea, select)
 {
     min-height: 44px;
     border-radius: 8px;
     text-align: left;
 }
 
-:is(#password-dialog, #reset-password-dialog, #project-edit-dialog) .button:disabled
+.form-dialog .button:disabled
 {
     opacity: .65;
     cursor: default;

@@ -77,7 +77,6 @@ async function loadDeveloperWorkload()
             card.querySelector('h2').textContent = developer.displayName;
             card.querySelector('.workload-in-work').textContent = developer.inWork;
             card.querySelector('.workload-on-review').textContent = developer.onReview;
-            card.querySelector('.workload-closed').textContent = developer.closed;
             card.querySelector('.workload-deadline').textContent =
                 developer.nearestDeadline?.split('-').reverse().join('.') ?? '—';
 

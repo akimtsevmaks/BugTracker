@@ -72,6 +72,17 @@
     width: 100%;
 }
 
+
+#archive-project-button
+{
+    background-color: #24466f;
+}
+
+#archive-project-button:hover
+{
+    background-color: #193653;
+}
+
 #project-bug-list .bug-card
 {
     flex-shrink: 0;

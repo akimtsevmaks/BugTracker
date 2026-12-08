@@ -27,15 +27,11 @@
       <h1 class="visually-hidden">
         Уведомления
       </h1>
-      <form class="notification-settings" novalidate>
+      <form class="panel notification-settings" novalidate>
         <div class="notification-channels">
           <span>
             Получать уведомления также в:
           </span>
-          <label>
-            <input type="checkbox" name="channels" value="vk">
-            ВК
-          </label>
           <label>
             <input type="checkbox" name="channels" value="telegram">
             Telegram
@@ -43,10 +39,6 @@
           <label>
             <input type="checkbox" name="channels" value="gmail">
             Gmail
-          </label>
-          <label>
-            <input type="checkbox" name="channels" value="max">
-            MAX
           </label>
         </div>
         <div class="notification-settings-actions">
@@ -58,7 +50,7 @@
           </button>
         </div>
       </form>
-     <section class="panel notification-list scroll-area" id="notification-list"></section>
+      <section class="panel notification-list scroll-area" id="notification-list"></section>
 
       <template id="notification-template">
         <article class="notification-card">

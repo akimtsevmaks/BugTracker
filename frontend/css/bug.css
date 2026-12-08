@@ -265,6 +265,26 @@
     height: 22px;
 }
 
+.comment-card input[type=checkbox]:checked:disabled
+{
+    appearance: none;
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    background: var(--blue);
+    cursor: default;
+}
+
+.comment-card input[type=checkbox]:checked:disabled::after
+{
+    content: "";
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+
 .comment-card > p
 {
     min-height: 100px;

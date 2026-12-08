@@ -133,6 +133,12 @@ async function deleteProjectMember(projectId, member, card, deleteButton)
             return;
         }
 
+        if (response.status === 409)
+        {
+            showPopup('НЕЛЬЗЯ УДАЛИТЬ С ПРОЕКТА: ЕСТЬ ЗАДАЧИ');
+            return;
+        }
+
         if (!response.ok)
         {
             const problem = await response.json().catch(() => null);

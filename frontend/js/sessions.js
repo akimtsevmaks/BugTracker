@@ -173,6 +173,11 @@ async function loadProfile()
 
             profileName.textContent = profile.displayName;
             profileLogin.textContent = profile.login;
+            
+            if (logoutButton)
+            {
+                logoutButton.hidden = false;
+            }
         }
 
         adminLinks.forEach(link =>

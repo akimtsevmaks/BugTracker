@@ -203,7 +203,7 @@
 
       <ul id="bug-commit-links"></ul>
     </dialog>
-    <dialog id="priority-dialog" class="choice-dialog">
+    <dialog id="priority-dialog" class="choice-dialog form-dialog">
       <form id="bug-priority-form" method="dialog">
         <h2>
           Изменить приоритет
@@ -228,10 +228,12 @@
           <input type="radio" name="priority" value="Low">
         </label>
 
-        <label for="bug-priority-change-reason">
-          Основание смены приоритета
+        <label class="form-row">
+          <span>
+            Основание смены приоритета
+          </span>
+          <textarea id="bug-priority-change-reason" name="reason" rows="3"></textarea>
         </label>
-        <textarea id="bug-priority-change-reason" name="reason" rows="3"></textarea>
 
         <p id="bug-priority-status"></p>
 
@@ -243,7 +245,7 @@
       </form>
     </dialog>
 
-    <dialog id="bug-accept-dialog" class="choice-dialog">
+    <dialog id="bug-accept-dialog" class="choice-dialog form-dialog">
       <form id="bug-accept-form" method="dialog" novalidate>
         <h2>
           Закрыть баг
@@ -253,10 +255,12 @@
           <img src="../assets/close.svg" width="20" height="20" alt="Закрыть">
         </button>
 
-        <label for="bug-release-url">
-          Ссылка на релиз
+        <label class="form-row">
+          <span>
+            Ссылка на релиз
+          </span>
+          <input id="bug-release-url" name="releaseUrl" type="url">
         </label>
-        <input id="bug-release-url" name="releaseUrl" type="url">
 
         <p id="bug-accept-status"></p>
 
@@ -268,7 +272,7 @@
       </form>
     </dialog>
 
-    <dialog id="bug-submit-dialog" class="choice-dialog">
+    <dialog id="bug-submit-dialog" class="choice-dialog form-dialog">
       <form id="bug-submit-form" method="dialog" novalidate>
         <h2>
           Отправить на проверку
@@ -278,10 +282,12 @@
           <img src="../assets/close.svg" width="20" height="20" alt="Закрыть">
         </button>
 
-        <label for="bug-submit-links">
-          Ссылки на коммиты/MR
+        <label class="form-row">
+          <span>
+            Ссылки на коммиты/MR
+          </span>
+          <textarea id="bug-submit-links" name="links" rows="4" placeholder="По одной ссылке на строку"></textarea>
         </label>
-        <textarea id="bug-submit-links" name="links" rows="4" placeholder="По одной ссылке на строку"></textarea>
 
         <p id="bug-submit-status"></p>
 
@@ -292,7 +298,7 @@
         </div>
       </form>
     </dialog>
-    <dialog id="bug-assignee-dialog" class="choice-dialog">
+    <dialog id="bug-assignee-dialog" class="choice-dialog form-dialog">
       <form id="bug-assignee-form" method="dialog">
         <h2 id="bug-assignee-dialog-title"></h2>
 
@@ -300,10 +306,12 @@
           <img src="../assets/close.svg" width="20" height="20" alt="Закрыть">
         </button>
 
-        <label for="bug-assignee-select">
-          Ответственный
+        <label class="form-row">
+          <span>
+            Ответственный
+          </span>
+          <select id="bug-assignee-select" name="memberId" disabled></select>
         </label>
-        <select id="bug-assignee-select" name="memberId" disabled></select>
 
         <p id="bug-assignee-status"></p>
 
@@ -314,7 +322,7 @@
         </div>
       </form>
     </dialog>
-    <dialog id="bug-deadline-dialog" class="choice-dialog">
+    <dialog id="bug-deadline-dialog" class="choice-dialog form-dialog">
       <form id="bug-deadline-form" method="dialog">
         <h2>
           Установить/изменить дедлайн
@@ -324,15 +332,19 @@
           <img src="../assets/close.svg" width="20" height="20" alt="Закрыть">
         </button>
 
-        <label for="bug-deadline-date">
-          Дата дедлайна
+        <label class="form-row">
+          <span>
+            Дата дедлайна
+          </span>
+          <input id="bug-deadline-date" name="deadline" type="date">
         </label>
-        <input id="bug-deadline-date" name="deadline" type="date">
 
-        <label for="bug-deadline-change-reason">
-          Основание дедлайна
+        <label class="form-row">
+          <span>
+            Основание дедлайна
+          </span>
+          <textarea id="bug-deadline-change-reason" name="reason" rows="3"></textarea>
         </label>
-        <textarea id="bug-deadline-change-reason" name="reason" rows="3"></textarea>
 
         <p id="bug-deadline-status"></p>
 

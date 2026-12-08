@@ -1,4 +1,11 @@
-.people-list:not(#available-users-list, #project-team-list) .person-card
+.person-actions
 {
-    grid-template-columns: minmax(0, 1fr) auto;
+    flex-direction: column;
+}
+
+.person-actions .button:disabled
+{
+    background-color: var(--blue);
+    opacity: .7;
+    cursor: default;
 }

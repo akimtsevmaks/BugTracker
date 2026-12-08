@@ -48,6 +48,7 @@ async function loadProjectBugs(
             {
                 const card = template.content.firstElementChild.cloneNode(true);
                 card.dataset.state = String(bug.state);
+                card.dataset.priority = String(bug.priority);
                 card.querySelector('h2').textContent = bug.title;
                 card.querySelector('.bug-state').textContent = states[bug.state];
                 card.querySelector('.priority').textContent = `Приоритет бага: ${priorities[bug.priority]}`;
