@@ -10,7 +10,7 @@ namespace Tracker.Controllers;
 public sealed class AttachmentsController(AttachmentService attachmentService, SessionService sessionService) : ControllerBase
 {
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> DownloadAsync(Guid id, CancellationToken ct = default)
+    public async Task<ActionResult> DownloadAsync(Guid id, CancellationToken ct = default)
     {
         var profile = await sessionService.GetCurrentProfileAsync(User, ct);
         if (profile is null)
