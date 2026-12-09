@@ -89,8 +89,7 @@ public sealed class UserAdministrationService(TrackerDbContext db, TaskBlockerSe
                         (profile.IsAdmin || u.Id == profile.Id ||
                          u.Memberships.Any(m => m.IsActive && !m.Project.IsArchived &&
                                                 m.Project.Memberships.Any(v => v.UserId == profile.Id && v.IsActive))))
-            .Select(u => u.Photo)
-            .SingleOrDefaultAsync(ct);
+            .Select(u => u.Photo).SingleOrDefaultAsync(ct);
 
     public async Task<QueryResult<List<UserTaskBlocker>>> DeactivateAsync(Guid userId, CancellationToken ct = default)
     {
@@ -105,17 +104,14 @@ public sealed class UserAdministrationService(TrackerDbContext db, TaskBlockerSe
         var activeMemberships = db.Memberships.Where(m => m.UserId == userId && m.IsActive);
 
         var projectIds = await activeMemberships
-            .OrderBy(m => m.ProjectId)
-            .Select(m => m.ProjectId)
-            .ToListAsync(ct);
+            .OrderBy(m => m.ProjectId).Select(m => m.ProjectId).ToListAsync(ct);
 
         foreach (var projectId in projectIds)
             await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
 
         var memberships = await activeMemberships
             .OrderBy(m => m.ProjectId)
-            .Select(m => new { Membership = m, m.Project.Name, m.Project.IsArchived })
-            .ToListAsync(ct);
+            .Select(m => new { Membership = m, m.Project.Name, m.Project.IsArchived }).ToListAsync(ct);
 
         List<UserTaskBlocker> blockers = [];
 

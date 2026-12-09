@@ -45,14 +45,12 @@ public sealed class ProjectService(TrackerDbContext db, TaskBlockerService taskB
                 p.RepositoryUrl,
                 Membership = p.Memberships
                     .Where(m => m.UserId == profile.Id && m.IsActive)
-                    .Select(m => new { m.Id, m.Roles })
-                    .FirstOrDefault(),
+                    .Select(m => new { m.Id, m.Roles }).FirstOrDefault(),
                 Waiting = p.Bugs.Count(b => b.State == BugState.Waiting),
                 InWork = p.Bugs.Count(b => b.State == BugState.InWork),
                 OnReview = p.Bugs.Count(b => b.State == BugState.OnReview),
                 Closed = p.Bugs.Count(b => b.State == BugState.Closed)
-            })
-            .SingleOrDefaultAsync(ct);
+            }).SingleOrDefaultAsync(ct);
 
         if (project is null) return null;
 
@@ -108,10 +106,9 @@ public sealed class ProjectService(TrackerDbContext db, TaskBlockerService taskB
         CancellationToken ct = default)
     {
         var visiblePhotos = db.Users
-            .Where(u => u.Photo != null &&
-                        (profile.IsAdmin || u.Id == profile.Id ||
-                         u.Memberships.Any(m => m.IsActive && !m.Project.IsArchived &&
-                                                m.Project.Memberships.Any(v => v.UserId == profile.Id && v.IsActive))));
+            .Where(u => u.Photo != null && (profile.IsAdmin || u.Id == profile.Id || u.Memberships.Any(m =>
+                m.IsActive && !m.Project.IsArchived &&
+                m.Project.Memberships.Any(v => v.UserId == profile.Id && v.IsActive))));
 
         var members = await db.Projects.AsNoTracking()
             .Where(p => p.Id == projectId && !p.IsArchived &&
@@ -127,8 +124,7 @@ public sealed class ProjectService(TrackerDbContext db, TaskBlockerService taskB
                     m.IsActive,
                     m.Roles,
                     HasPhoto = visiblePhotos.Any(u => u.Id == m.UserId)
-                }).ToList())
-            .SingleOrDefaultAsync(ct);
+                }).ToList()).SingleOrDefaultAsync(ct);
 
         return members?.Select(m => new ProjectMemberResponse(
             m.Id,
@@ -229,12 +225,10 @@ public sealed class ProjectService(TrackerDbContext db, TaskBlockerService taskB
         var roles = await db.Projects
             .Where(p => p.Id == projectId && !p.IsArchived)
             .Select(p => profile.IsAdmin
-                ? (ProjectRole?)ProjectRole.None
+                ? ProjectRole.None
                 : p.Memberships
                     .Where(m => m.UserId == profile.Id && m.IsActive)
-                    .Select(m => (ProjectRole?)m.Roles)
-                    .FirstOrDefault())
-            .SingleOrDefaultAsync(ct);
+                    .Select(m => (ProjectRole?)m.Roles).FirstOrDefault()).SingleOrDefaultAsync(ct);
 
         if (roles is null) return new QueryResult<List<DeveloperWorkloadResponse>>(Outcome.NotFound);
         if ((roles.Value & ProjectRole.TeamLead) == 0) return new QueryResult<List<DeveloperWorkloadResponse>>(Outcome.Forbidden);
@@ -254,10 +248,8 @@ public sealed class ProjectService(TrackerDbContext db, TaskBlockerService taskB
                 OnReview = m.AssignedBugs.Count(b => b.State == BugState.OnReview),
                 Closed = m.AssignedBugs.Count(b => b.State == BugState.Closed),
                 NearestDeadline = m.AssignedBugs
-                    .Where(b => b.State == BugState.InWork || b.State == BugState.OnReview)
-                    .Min(b => b.Deadline)
-            })
-            .ToListAsync(ct);
+                    .Where(b => b.State == BugState.InWork || b.State == BugState.OnReview).Min(b => b.Deadline)
+            }).ToListAsync(ct);
 
         await transaction.CommitAsync(ct);
 
@@ -284,8 +276,7 @@ public sealed class ProjectService(TrackerDbContext db, TaskBlockerService taskB
     private static string[] GetRoleNames(ProjectRole roles) =>
         new[] { ProjectRole.Developer, ProjectRole.Tester, ProjectRole.TeamLead }
             .Where(role => (roles & role) != 0)
-            .Select(role => role.ToString())
-            .ToArray();
+            .Select(role => role.ToString()).ToArray();
 
     private static ProjectRole ParseRoles(string[]? names)
     {

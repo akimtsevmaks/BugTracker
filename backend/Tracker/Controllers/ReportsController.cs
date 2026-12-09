@@ -69,6 +69,7 @@ public sealed class ReportsController(ReportService reportService, SessionServic
         Guid projectId, Guid reportId, [FromBody] CompleteReportRequest request, CancellationToken ct = default) =>
         ToActionResult(await reportService.CompleteReportAsync(projectId, reportId, User, request, ct));
 
+    // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
     private ActionResult ToActionResult(Outcome outcome) => outcome switch
     {
         Outcome.Done =>

@@ -13,17 +13,16 @@ public sealed class UserPhoto
     public static UserPhoto? FromBytes(byte[] bytes)
     {
         if (bytes.Length is 0 or > MaximumBytes) return null;
-
-        ReadOnlySpan<byte> data = bytes;
-        ReadOnlySpan<byte> pngHeader = [137, 80, 78, 71, 13, 10, 26, 10];
-        ReadOnlySpan<byte> jpegHeader = [255, 216, 255];
-
-        if (data.StartsWith(pngHeader))
-            return new UserPhoto { ContentType = "image/png", Bytes = bytes };
-
-        if (data.StartsWith(jpegHeader))
-            return new UserPhoto { ContentType = "image/jpeg", Bytes = bytes };
-
-        return null;
+        
+        return bytes switch
+        {
+            [137, 80, 78, 71, 13, 10, 26, 10, ..] =>
+                new UserPhoto { ContentType = "image/png", Bytes = bytes },
+            
+            [255, 216, 255, ..] =>
+                new UserPhoto { ContentType = "image/jpeg", Bytes = bytes },
+            
+            _ => null
+        };
     }
 }

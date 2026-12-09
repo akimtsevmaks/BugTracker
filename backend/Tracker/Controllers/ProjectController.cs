@@ -103,6 +103,7 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
     {
         var result = await projectService.AddMemberAsync(id, request, ct);
 
+        // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         return result.Outcome switch
         {
             Outcome.Done => Ok(new AddProjectMemberResponse(result.Id!.Value)),
@@ -151,6 +152,7 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
 
         var result = await projectService.GetDeveloperWorkloadAsync(projectId, profile, request, ct);
 
+        // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         return result.Outcome switch
         {
             Outcome.Done =>
@@ -163,6 +165,7 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
         };
     }
 
+    // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
     private ActionResult ToActionResult(QueryResult<List<ProjectMemberTaskBlocker>> result) => result.Outcome switch
     {
         Outcome.Done =>

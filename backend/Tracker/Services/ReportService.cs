@@ -34,8 +34,7 @@ public sealed class ReportService(TrackerDbContext db, ProjectActors projectActo
                     r.Version,
                     r.Sender.User.DisplayName,
                     r.Handler != null ? r.Handler.User.DisplayName : null))
-                .ToList())
-            .SingleOrDefaultAsync(ct);
+                .ToList()).SingleOrDefaultAsync(ct);
     }
 
     public async Task<ReportDetailsResponse?> GetReportDetailsAsync(
@@ -55,14 +54,14 @@ public sealed class ReportService(TrackerDbContext db, ProjectActors projectActo
                 HandlerName = r.Handler != null ? r.Handler.User.DisplayName : null,
                 Attachments = r.Attachments.Select(a => new ReportAttachmentResponse(a.Id, a.FileName)).ToList(),
                 Member = r.Project.Memberships.FirstOrDefault(m => !profile.IsAdmin && m.UserId == profile.Id && m.IsActive)
-            })
-            .SingleOrDefaultAsync(ct);
+            }).SingleOrDefaultAsync(ct);
 
         if (card is null) return null;
 
         var report = card.Report;
         List<string> actions = [];
 
+        // ReSharper disable once InvertIf
         if (card.Member is { } member && member.HasRole(ProjectRole.Tester))
         {
             if (report.CanTake()) actions.Add("take");

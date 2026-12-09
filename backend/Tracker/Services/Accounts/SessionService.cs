@@ -50,7 +50,9 @@ public sealed class SessionService(TrackerDbContext db)
         var version = principal.FindFirstValue("credential_version");
 
         if (kind is not ("user" or "admin") || version is null) return null;
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return null;
+        // ReSharper disable once ConvertIfStatementToReturnStatement
+        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id))
+            return null;
 
         return new SessionIdentity(id, kind == "admin", version);
     }

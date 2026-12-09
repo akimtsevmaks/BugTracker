@@ -89,27 +89,22 @@ public sealed class Bug
         };
     }
 
-    public Outcome Take(Membership developer)
-    {
-        if (!CanDo(BugAction.Take)) return Outcome.Conflict;
+    public Outcome Take(Membership developer) =>
+        !CanDo(BugAction.Take)
+            ? Outcome.Conflict
+            : SetAssignee(developer, developer);
 
-        return SetAssignee(developer, developer);
-    }
+    public Outcome Assign(Membership teamLead, Membership? developer) =>
+        !CanDo(BugAction.Assign)
+            ? Outcome.Conflict
+            : SetAssignee(teamLead, developer);
 
-    public Outcome Assign(Membership teamLead, Membership? developer)
-    {
-        if (!CanDo(BugAction.Assign)) return Outcome.Conflict;
+    public Outcome Reassign(Membership teamLead, Membership? developer) => 
+        !CanDo(BugAction.Reassign) ?
+            Outcome.Conflict :
+            SetAssignee(teamLead, developer);
 
-        return SetAssignee(teamLead, developer);
-    }
-
-    public Outcome Reassign(Membership teamLead, Membership? developer)
-    {
-        if (!CanDo(BugAction.Reassign)) return Outcome.Conflict;
-
-        return SetAssignee(teamLead, developer);
-    }
-
+    
     public Outcome ChangeDeadline(Membership teamLead, DateOnly? deadline, string? reason)
     {
         if (!CanDo(BugAction.Deadline)) return Outcome.Conflict;
@@ -167,8 +162,7 @@ public sealed class Bug
 
         var attempt = _attempts.Single(a => a.IsPending());
         var now = DateTime.UtcNow;
-
-        if (now < attempt.CreatedAt) return Outcome.Conflict;
+        
         if (string.IsNullOrWhiteSpace(reason)) return Outcome.InvalidData;
 
         attempt.Close(tester, AttemptResult.Returned, reason.Trim(), now);
@@ -185,8 +179,6 @@ public sealed class Bug
 
         var attempt = _attempts.Single(a => a.IsPending());
         var now = DateTime.UtcNow;
-
-        if (now < attempt.CreatedAt) return Outcome.Conflict;
 
         var operationId = Guid.NewGuid();
 

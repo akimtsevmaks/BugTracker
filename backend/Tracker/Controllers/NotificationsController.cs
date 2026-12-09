@@ -30,6 +30,7 @@ public sealed class NotificationsController(NotificationService notificationServ
     {
         var outcome = await notificationService.MarkReadAsync(id, User, ct);
 
+        // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         return outcome switch
         {
             Outcome.Done =>

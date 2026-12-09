@@ -47,8 +47,7 @@ public sealed class BugService(
                     b.Assignee != null ? b.Assignee.User.DisplayName : null,
                     b.Deadline,
                     b.CreatedAt,
-                    b.Version)).ToList())
-            .SingleOrDefaultAsync(ct);
+                    b.Version)).ToList()).SingleOrDefaultAsync(ct);
 
         return bugs is null
             ? new QueryResult<List<BugSummaryResponse>>(Outcome.NotFound)
@@ -108,8 +107,7 @@ public sealed class BugService(
                         c.Attachments
                             .OrderBy(a => a.Id)
                             .Select(a => new BugAttachmentResponse(a.Id, a.FileName)).ToList())).ToList()
-            })
-            .SingleOrDefaultAsync(ct);
+            }).SingleOrDefaultAsync(ct);
 
         await transaction.CommitAsync(ct);
 
@@ -121,8 +119,7 @@ public sealed class BugService(
         var actions = Enum.GetValues<BugAction>()
             .Where(action => CheckPermission(action, bug, card.Member) == Outcome.Done &&
                              bug.CanDo(action, hasPendingAttempt))
-            .Select(action => action.ToString().ToLowerInvariant())
-            .ToList();
+            .Select(action => action.ToString().ToLowerInvariant()).ToList();
 
         return new BugDetailsResponse(
             bug.Id,
@@ -441,8 +438,7 @@ public sealed class BugService(
         var permission = CheckPermission(action, bug, member);
 
         if (permission != Outcome.Done) return (permission, null, null);
-        if (!bug.CanDo(action)) return (Outcome.Conflict, null, null);
-        if (version.HasValue && version != bug.Version) return (Outcome.Conflict, null, null);
+        if (!bug.CanDo(action) || version.HasValue && version != bug.Version) return (Outcome.Conflict, null, null);
 
         return (Outcome.Done, member, bug);
     }
@@ -475,8 +471,8 @@ public sealed class BugService(
             _ => ProjectRole.None
         };
 
-        if (role != ProjectRole.None && !member.HasRole(role)) return Outcome.Forbidden;
-        if (action == BugAction.Submit && bug.AssigneeId != member.Id) return Outcome.Forbidden;
+        if (role != ProjectRole.None && !member.HasRole(role) ||
+            action == BugAction.Submit && bug.AssigneeId != member.Id) return Outcome.Forbidden;
 
         return Outcome.Done;
     }

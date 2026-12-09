@@ -107,8 +107,7 @@ public sealed class Project
 
         if (sourceReport is not null && !sourceReport.CanCreateBug(author)) return Outcome.Conflict;
 
-        bug = new Bug(this, author, title, description, reproductionSteps, priority, sourceReport, attachments,
-            priorityReason);
+        bug = new Bug(this, author, title, description, reproductionSteps, priority, sourceReport, attachments, priorityReason);
 
         _bugs.Add(bug);
         sourceReport?.RegisterBug(bug);

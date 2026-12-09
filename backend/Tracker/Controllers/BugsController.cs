@@ -22,6 +22,7 @@ public sealed class BugsController(BugService bugService, SessionService session
 
         var result = await bugService.GetBugsAsync(projectId, profile, request, ct);
 
+        // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         return result.Outcome switch
         {
             Outcome.Done =>
@@ -34,6 +35,7 @@ public sealed class BugsController(BugService bugService, SessionService session
         };
     }
 
+    
     [HttpPost]
     [ProjectUpload(ProjectRole.Tester)]
     [RequestSizeLimit(ProjectUploadAttribute.MaxRequestBytes)]

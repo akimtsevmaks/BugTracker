@@ -21,10 +21,17 @@ var builder = WebApplication.CreateBuilder(initialAdmin || migrate || resetAdmin
 
 builder.Services.AddControllers(options =>
 {
-    options.InputFormatters.Add(new MultipartRequestFormatter<CreateBugRequest>(r => r.Files));
-    options.InputFormatters.Add(new MultipartRequestFormatter<CreateReportRequest>(r => r.Files));
-    options.InputFormatters.Add(new MultipartRequestFormatter<CreateCommentRequest>(r => r.Files));
+    AddMultipart<CreateBugRequest>(r => r.Files);
+    AddMultipart<CreateReportRequest>(r => r.Files);
+    AddMultipart<CreateCommentRequest>(r => r.Files);
     options.Filters.Add<RequestValidationFilter>();
+
+    // ReSharper disable once SeparateLocalFunctionsWithJumpStatement
+    void AddMultipart<T>(Func<T, List<UploadedFile>> getFiles) where T : class =>
+        options.InputFormatters.Add(new MultipartRequestFormatter<T>(getFiles)
+        {
+            SupportedMediaTypes = { "multipart/form-data" }
+        });
 }).ConfigureApiBehaviorOptions(options =>
 {
     options.SuppressMapClientErrors = true;

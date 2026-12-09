@@ -24,8 +24,7 @@ public sealed class AttachmentService(TrackerDbContext db, SessionService sessio
 
         var roles = await db.Memberships
             .Where(m => m.ProjectId == projectId && m.UserId == profile.Id && m.IsActive && !m.Project.IsArchived)
-            .Select(m => (ProjectRole?)m.Roles)
-            .SingleOrDefaultAsync(ct);
+            .Select(m => (ProjectRole?)m.Roles).SingleOrDefaultAsync(ct);
 
         if (roles is null) return Outcome.NotFound;
         if ((roles.Value & requiredRole) != requiredRole) return Outcome.Forbidden;
@@ -33,8 +32,7 @@ public sealed class AttachmentService(TrackerDbContext db, SessionService sessio
 
         var state = await db.Bugs
             .Where(b => b.ProjectId == projectId && b.Id == bugId)
-            .Select(b => (BugState?)b.State)
-            .SingleOrDefaultAsync(ct);
+            .Select(b => (BugState?)b.State).SingleOrDefaultAsync(ct);
 
         if (state is null) return Outcome.NotFound;
 
@@ -47,15 +45,15 @@ public sealed class AttachmentService(TrackerDbContext db, SessionService sessio
         CancellationToken ct = default)
     {
         var projectIds = db.Projects
-            .Where(p => !p.IsArchived && (profile.IsAdmin || p.Memberships.Any(m => m.UserId == profile.Id && m.IsActive)))
+            .Where(p => !p.IsArchived &&
+                        (profile.IsAdmin || p.Memberships.Any(m => m.UserId == profile.Id && m.IsActive)))
             .Select(p => p.Id);
 
         return db.Attachments.AsNoTracking()
             .Where(a => a.Id == attachmentId)
             .Where(a => projectIds.Contains(
                 a.BugId != null ? a.Bug!.ProjectId : a.ReportId != null ? a.Report!.ProjectId : a.Comment!.ProjectId))
-            .Select(a => new DownloadAttachmentResponse(a.FileName, a.Bytes))
-            .SingleOrDefaultAsync(ct);
+            .Select(a => new DownloadAttachmentResponse(a.FileName, a.Bytes)).SingleOrDefaultAsync(ct);
     }
 
     internal static List<Attachment> CreateAttachments(IEnumerable<UploadedFile> files) =>

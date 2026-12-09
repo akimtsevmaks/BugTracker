@@ -59,8 +59,7 @@ public sealed class NotificationService(TrackerDbContext db, SessionService sess
     {
         var recipients = await db.Memberships
             .Where(m => m.ProjectId == bug.ProjectId && m.IsActive && m.User.IsActive && (m.Roles & role) == role)
-            .Select(m => m.User)
-            .ToListAsync(ct);
+            .Select(m => m.User).ToListAsync(ct);
 
         foreach (var recipient in recipients)
             recipient.Receive(bug.Id, text, createdAt);

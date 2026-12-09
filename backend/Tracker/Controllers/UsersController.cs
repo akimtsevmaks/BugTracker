@@ -34,7 +34,7 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
     }
 
     [HttpPost]
-    [Consumes("application/json", "text/json", "application/*+json")]
+    [Consumes("application/json")]
     [TypeFilter(typeof(AdminAuthorizationFilter))]
     public async Task<ActionResult<CreateUserResponse>> CreateUserAsync(
         [FromBody] CreateUserRequest request,
@@ -55,7 +55,7 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
         if (Request.Form.Files.Count == 0) return await CreateAsync(request, null, ct);
 
         var image = await ReadPhotoAsync(photo, ct);
-        if (image is null) return InvalidPhoto();
+        if (image is null) return BadRequest(new { status = 400, detail = "Выберите один файл PNG или JPEG размером до 3 МиБ" });
 
         return await CreateAsync(request, image, ct);
     }
@@ -74,7 +74,6 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
     }
 
     [HttpGet("{id:guid}/photo")]
-    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> GetPhotoAsync(Guid id, CancellationToken ct)
     {
         var profile = await sessionService.GetCurrentProfileAsync(User, ct);
@@ -87,7 +86,6 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
         if (photo is null)
             return NotFound();
 
-        Response.Headers["X-Content-Type-Options"] = "nosniff";
         return File(photo.Bytes, photo.ContentType);
     }
 
@@ -97,6 +95,7 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
     {
         var result = await userService.DeactivateAsync(id, ct);
 
+        // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         return result.Outcome switch
         {
             Outcome.Done =>
@@ -134,7 +133,4 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
 
         return UserPhoto.FromBytes(bytes);
     }
-
-    private BadRequestObjectResult InvalidPhoto() =>
-        BadRequest(new { status = 400, detail = "Выберите один файл PNG или JPEG размером до 3 МиБ" });
 }
