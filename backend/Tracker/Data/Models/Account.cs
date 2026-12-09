@@ -4,12 +4,7 @@ namespace Tracker.Data.Models;
 
 public abstract class Account
 {
-    public Guid Id { get; private set; }
-    public string Login { get; private set; } = null!;
-    public string NormalizedLogin { get; private set; } = null!;
-    public string DisplayName { get; private set; } = null!;
-    public string PasswordHash { get; private set; } = null!;
-    public DateTime RegisteredAt { get; private set; }
+    private static readonly PasswordHasher<object> Hasher = new();
 
     protected Account() { }
 
@@ -19,9 +14,17 @@ public abstract class Account
         DisplayName = displayName.Trim();
     }
 
-    public bool CheckPassword(string password, IPasswordHasher<object> hasher) =>
-        hasher.VerifyHashedPassword(this, PasswordHash, password) != PasswordVerificationResult.Failed;
+    public Guid Id { get; private set; }
+    public string Login { get; private set; } = null!;
+    public string NormalizedLogin { get; private set; } = null!;
+    public string DisplayName { get; private set; } = null!;
+    public string PasswordHash { get; private set; } = null!;
+    public DateTime RegisteredAt { get; private set; }
 
-    public void SetPassword(string password, IPasswordHasher<object> hasher) =>
-        PasswordHash = hasher.HashPassword(this, password);
+    public static string NormalizeLogin(string login) => login.Trim().ToLowerInvariant();
+
+    public bool CheckPassword(string password) =>
+        Hasher.VerifyHashedPassword(this, PasswordHash, password) != PasswordVerificationResult.Failed;
+
+    public void SetPassword(string password) => PasswordHash = Hasher.HashPassword(this, password);
 }

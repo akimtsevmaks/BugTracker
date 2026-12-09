@@ -11,15 +11,15 @@ public sealed class RequestValidationFilter : IAsyncActionFilter
         foreach (var arg in context.ActionArguments.Values)
         {
             if (arg is null) continue;
-            
+
             var validatorType = typeof(IValidator<>).MakeGenericType(arg.GetType());
 
             if (context.HttpContext.RequestServices.GetService(validatorType) is not IValidator validator) continue;
-            
+
             var validationContext = new ValidationContext<object>(arg);
-            
+
             var result = await validator.ValidateAsync(validationContext, context.HttpContext.RequestAborted);
-            
+
             result.Errors.ForEach(x => context.ModelState.AddModelError(x.PropertyName, x.ErrorMessage));
         }
 
@@ -33,11 +33,11 @@ public sealed class RequestValidationFilter : IAsyncActionFilter
                     ["code"] = "invalid_request"
                 }
             };
-            
+
             context.Result = new BadRequestObjectResult(problem);
             return;
         }
-        
+
         await next();
     }
 }

@@ -5,7 +5,7 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
+internal sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
 {
     public void Configure(EntityTypeBuilder<Project> entity)
     {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Tracker.Data.Enums;
 using Tracker.Data.Models;
 using Tracker.DTOs;
 using Tracker.Infrastructure;
@@ -8,13 +9,13 @@ namespace Tracker.Controllers;
 
 [ApiController]
 [Route("api/users")]
-public sealed class UsersController(UserAdministrationService userService, SessionService sessions) : ControllerBase
+public sealed class UsersController(UserAdministrationService userService, SessionService sessionService) : ControllerBase
 {
     [HttpGet]
     [TypeFilter(typeof(AdminAuthorizationFilter))]
-    public async Task<ActionResult<List<AccountProfile>>> GetAllUsersAsync(CancellationToken ct = default)
+    public async Task<ActionResult<List<AccountProfile>>> GetUsersAsync(CancellationToken ct = default)
     {
-        var users = await userService.GetAllUsersAsync(ct);
+        var users = await userService.GetUsersAsync(ct);
         return Ok(users);
     }
 
@@ -25,42 +26,38 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
         CancellationToken ct = default)
     {
         var user = await userService.GetUserAsync(id, ct);
-        
+
         if (user is null)
             return NotFound();
-        
+
         return Ok(user);
     }
-    
+
     [HttpPost]
     [Consumes("application/json", "text/json", "application/*+json")]
     [TypeFilter(typeof(AdminAuthorizationFilter))]
-    public Task<ActionResult<CreateUserResponse>> CreateUserAsync(
+    public async Task<ActionResult<CreateUserResponse>> CreateUserAsync(
         [FromBody] CreateUserRequest request,
-        CancellationToken ct = default) => CreateAsync(request, null, ct);
+        CancellationToken ct = default)
+    {
+        return await CreateAsync(request, null, ct);
+    }
 
     [HttpPost]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(UserPhoto.MaximumBytes + 65536)]
     [TypeFilter(typeof(AdminAuthorizationFilter))]
     public async Task<ActionResult<CreateUserResponse>> CreateUserWithPhotoAsync(
-        [FromForm] CreateUserRequest request, IFormFile? photo, CancellationToken ct)
+        [FromForm] CreateUserRequest request,
+        IFormFile? photo,
+        CancellationToken ct)
     {
         if (Request.Form.Files.Count == 0) return await CreateAsync(request, null, ct);
+
         var image = await ReadPhotoAsync(photo, ct);
         if (image is null) return InvalidPhoto();
+
         return await CreateAsync(request, image, ct);
-    }
-
-    [NonAction]
-    private async Task<ActionResult<CreateUserResponse>> CreateAsync(CreateUserRequest request, UserPhoto? photo, CancellationToken ct)
-    {
-        var createdUser = await userService.CreateAsync(request, photo, ct);
-
-        if (createdUser is null)
-            return Conflict(new { status = 409, detail = "Пользователь с данным логином уже существует" });
-        
-        return Ok(createdUser);
     }
 
     [HttpPost("{id:guid}/reset")]
@@ -71,9 +68,8 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
         CancellationToken ct = default)
     {
         var userExists = await userService.ResetPasswordAsync(id, request, ct);
-
         if (!userExists) return NotFound();
-        
+
         return NoContent();
     }
 
@@ -81,42 +77,49 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> GetPhotoAsync(Guid id, CancellationToken ct)
     {
-        var profile = await sessions.GetCurrentProfileAsync(User, ct);
-        if (profile is null) return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+
+        if (profile is null)
+            return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
+
         var photo = await userService.GetPhotoAsync(id, profile, ct);
-        if (photo is null) return NotFound();
+
+        if (photo is null)
+            return NotFound();
 
         Response.Headers["X-Content-Type-Options"] = "nosniff";
         return File(photo.Bytes, photo.ContentType);
     }
-
-    [HttpPut("{id:guid}/photo")]
-    [Consumes("multipart/form-data")]
-    [RequestSizeLimit(UserPhoto.MaximumBytes + 65536)]
-    [TypeFilter(typeof(AdminAuthorizationFilter))]
-    public async Task<IActionResult> SetPhotoAsync(Guid id, IFormFile? photo, CancellationToken ct)
-    {
-        var image = await ReadPhotoAsync(photo, ct);
-        if (image is null) return InvalidPhoto();
-        return await userService.SetPhotoAsync(id, image, ct) ? NoContent() : NotFound();
-    }
-
-    [HttpDelete("{id:guid}/photo")]
-    [TypeFilter(typeof(AdminAuthorizationFilter))]
-    public async Task<IActionResult> RemovePhotoAsync(Guid id, CancellationToken ct) =>
-        await userService.SetPhotoAsync(id, null, ct) ? NoContent() : NotFound();
 
     [HttpDelete("{id:guid}")]
     [TypeFilter(typeof(AdminAuthorizationFilter))]
     public async Task<IActionResult> DeactivateUserAsync(Guid id, CancellationToken ct)
     {
         var result = await userService.DeactivateAsync(id, ct);
-        if (!result.Found) return NotFound();
-        if (result.Blockers.Count > 0) return Conflict(new
+
+        return result.Outcome switch
         {
-            status = 409, detail = "У пользователя есть незавершённые задачи", blockers = result.Blockers
-        });
-        return NoContent();
+            Outcome.Done =>
+                NoContent(),
+            Outcome.NotFound =>
+                NotFound(),
+            Outcome.HasOpenTasks =>
+                Conflict(new { status = 409, detail = "У пользователя есть незавершённые задачи", blockers = result.Value }),
+            _ => throw new InvalidOperationException()
+        };
+    }
+
+    private async Task<ActionResult<CreateUserResponse>> CreateAsync(
+        CreateUserRequest request,
+        UserPhoto? photo,
+        CancellationToken ct)
+    {
+        var user = await userService.CreateUserAsync(request, photo, ct);
+
+        if (user is null)
+            return Conflict(new { status = 409, detail = "Пользователь с данным логином уже существует" });
+
+        return Ok(user);
     }
 
     private async Task<UserPhoto?> ReadPhotoAsync(IFormFile? photo, CancellationToken ct)
@@ -125,8 +128,10 @@ public sealed class UsersController(UserAdministrationService userService, Sessi
             return null;
 
         var bytes = new byte[checked((int)photo.Length)];
+
         await using var stream = photo.OpenReadStream();
         await stream.ReadExactlyAsync(bytes, ct);
+
         return UserPhoto.FromBytes(bytes);
     }
 

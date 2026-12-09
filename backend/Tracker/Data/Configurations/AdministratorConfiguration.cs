@@ -5,9 +5,9 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class AdminAccountConfiguration : IEntityTypeConfiguration<AdminAccount>
+internal sealed class AdministratorConfiguration : IEntityTypeConfiguration<Administrator>
 {
-    public void Configure(EntityTypeBuilder<AdminAccount> entity)
+    public void Configure(EntityTypeBuilder<Administrator> entity)
     {
         entity.HasKey(e => e.Id).HasName("admin_accounts_pkey");
 

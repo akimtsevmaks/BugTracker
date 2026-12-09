@@ -7,7 +7,7 @@ using Tracker.Services;
 namespace Tracker.Infrastructure;
 
 [AttributeUsage(AttributeTargets.Method)]
-public sealed class ProjectUploadAttribute(ProjectRole requiredRole = 0) : Attribute, IAsyncResourceFilter
+public sealed class ProjectUploadAttribute(ProjectRole requiredRole = ProjectRole.None) : Attribute, IAsyncResourceFilter
 {
     public const int MaxRequestBytes = 16 * 1024 * 1024;
 
@@ -19,20 +19,19 @@ public sealed class ProjectUploadAttribute(ProjectRole requiredRole = 0) : Attri
         Guid? bugId = routes.TryGetValue("bugId", out var value) ? Guid.Parse(value!.ToString()!) : null;
 
         var service = http.RequestServices.GetRequiredService<AttachmentService>();
-        var status = await service.GetUploadStatusAsync(projectId, bugId, requiredRole, http.User, http.RequestAborted);
+        var outcome = await service.CheckUploadAsync(projectId, bugId, requiredRole, http.User, http.RequestAborted);
 
-        // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
-        context.Result = status switch
+        context.Result = outcome switch
         {
-            BugActionStatus.Succeeded =>
+            Outcome.Done =>
                 null,
-            BugActionStatus.Unauthorized =>
+            Outcome.SignedOut =>
                 new UnauthorizedObjectResult(new { status = 401, detail = "Не выполнен вход" }),
-            BugActionStatus.Forbidden =>
+            Outcome.Forbidden =>
                 new ObjectResult(new { status = 403, detail = "Нет прав для операции" }) { StatusCode = StatusCodes.Status403Forbidden },
-            BugActionStatus.NotFound =>
+            Outcome.NotFound =>
                 new NotFoundResult(),
-            BugActionStatus.Conflict =>
+            Outcome.Conflict =>
                 new ConflictObjectResult(new { status = 409, detail = "Баг закрыт" }),
             _ => throw new InvalidOperationException()
         };

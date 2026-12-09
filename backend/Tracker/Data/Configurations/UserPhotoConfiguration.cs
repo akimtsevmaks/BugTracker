@@ -4,7 +4,7 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class UserPhotoConfiguration : IEntityTypeConfiguration<UserPhoto>
+internal sealed class UserPhotoConfiguration : IEntityTypeConfiguration<UserPhoto>
 {
     public void Configure(EntityTypeBuilder<UserPhoto> entity)
     {

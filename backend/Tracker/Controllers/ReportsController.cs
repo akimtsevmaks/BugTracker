@@ -12,17 +12,15 @@ namespace Tracker.Controllers;
 public sealed class ReportsController(ReportService reportService, SessionService sessionService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<ReportSummaryResponse>>> GetReportAsync(
-        Guid projectId,
-        [FromQuery] ListReportsRequest request,
-        CancellationToken ct = default)
+    public async Task<ActionResult<List<ReportSummaryResponse>>> GetReportsAsync(
+        Guid projectId, [FromQuery] ListReportsRequest request, CancellationToken ct = default)
     {
         var profile = await sessionService.GetCurrentProfileAsync(User, ct);
-        
+
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
 
-        var reports = await reportService.GetReportAsync(projectId, profile, request, ct);
+        var reports = await reportService.GetReportsAsync(projectId, profile, request, ct);
 
         if (reports is null)
             return NotFound();
@@ -32,12 +30,10 @@ public sealed class ReportsController(ReportService reportService, SessionServic
 
     [HttpGet("{reportId:guid}")]
     public async Task<ActionResult<ReportDetailsResponse>> GetReportDetailsAsync(
-        Guid projectId,
-        Guid reportId,
-        CancellationToken ct = default)
+        Guid projectId, Guid reportId, CancellationToken ct = default)
     {
         var profile = await sessionService.GetCurrentProfileAsync(User, ct);
-        
+
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
 
@@ -53,81 +49,40 @@ public sealed class ReportsController(ReportService reportService, SessionServic
     [ProjectUpload(ProjectRole.Developer)]
     [RequestSizeLimit(ProjectUploadAttribute.MaxRequestBytes)]
     public async Task<ActionResult<CreateReportResponse>> CreateReportAsync(
-        Guid projectId,
-        [FromBody] CreateReportRequest request,
-        CancellationToken ct = default)
+        Guid projectId, [FromBody] CreateReportRequest request, CancellationToken ct = default)
     {
         var result = await reportService.CreateReportAsync(projectId, User, request, ct);
 
-        return result.Status switch
-        {
-            CreateReportStatus.Unauthorized =>
-                Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
+        if (result.Outcome != Outcome.Done)
+            return ToActionResult(result.Outcome);
 
-            CreateReportStatus.ProjectNotFound =>
-                NotFound(),
-
-            CreateReportStatus.Forbidden =>
-                StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
-
-            CreateReportStatus.InvalidInput =>
-                BadRequest(new { status = 400, detail = "Введите описание репорта и шаги воспроизведения" }),
-
-            _ => Ok(new CreateReportResponse(result.ReportId!.Value))
-        };
+        return Ok(new CreateReportResponse(result.Id!.Value));
     }
 
     [HttpPost("{reportId:guid}/actions/take")]
     public async Task<ActionResult> TakeReportAsync(
-        Guid projectId,
-        Guid reportId,
-        [FromBody] TakeReportRequest request,
-        CancellationToken ct = default)
-    {
-        var result = await reportService.TakeReportAsync(projectId, reportId, User, request, ct);
-        
-        return result switch
-        {
-            ReportActionStatus.Unauthorized =>
-                Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
-
-            ReportActionStatus.NotFound =>
-                NotFound(),
-
-            ReportActionStatus.Forbidden =>
-                StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
-
-            ReportActionStatus.Conflict =>
-                Conflict(new { status = 409, detail = "Конфликт состояний репорта" }),
-
-            _ => NoContent()
-        };
-    }
+        Guid projectId, Guid reportId, [FromBody] TakeReportRequest request, CancellationToken ct = default) =>
+        ToActionResult(await reportService.TakeReportAsync(projectId, reportId, User, request, ct));
 
     [HttpPost("{reportId:guid}/actions/complete")]
     public async Task<ActionResult> CompleteReportAsync(
-        Guid projectId,
-        Guid reportId,
-        [FromBody] CompleteReportRequest request,
-        CancellationToken ct = default)
+        Guid projectId, Guid reportId, [FromBody] CompleteReportRequest request, CancellationToken ct = default) =>
+        ToActionResult(await reportService.CompleteReportAsync(projectId, reportId, User, request, ct));
+
+    private ActionResult ToActionResult(Outcome outcome) => outcome switch
     {
-        var result = await reportService.CompleteReportAsync(projectId, reportId, User, request, ct);
-        
-        return result switch
-        {
-            ReportActionStatus.Unauthorized =>
-                Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
-
-            ReportActionStatus.NotFound =>
-                NotFound(),
-
-            ReportActionStatus.Forbidden =>
-                StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
-
-            ReportActionStatus.Conflict =>
-                Conflict(new { status = 409, detail = "Конфликт состояний репорта" }),
-
-            _ => NoContent()
-        };
-    }
+        Outcome.Done =>
+            NoContent(),
+        Outcome.SignedOut =>
+            Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
+        Outcome.NotFound =>
+            NotFound(),
+        Outcome.Forbidden =>
+            StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
+        Outcome.InvalidData =>
+            BadRequest(new { status = 400, detail = "Введите описание репорта и шаги воспроизведения" }),
+        Outcome.Conflict =>
+            Conflict(new { status = 409, detail = "Конфликт состояний репорта" }),
+        _ => throw new InvalidOperationException()
+    };
 }

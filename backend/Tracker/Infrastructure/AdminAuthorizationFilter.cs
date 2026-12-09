@@ -15,7 +15,7 @@ public sealed class AdminAuthorizationFilter(SessionService sessionService) : IA
             context.Result = new UnauthorizedObjectResult(new { status = 401, detail = "Требуется действующий сеанс" });
             return;
         }
-        
+
         if (!profile.IsAdmin)
             context.Result = new ObjectResult(new { status = 403, detail = "Требуется действующий сеанс админа" })
                 { StatusCode = StatusCodes.Status403Forbidden };

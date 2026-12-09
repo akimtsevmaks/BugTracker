@@ -17,7 +17,7 @@ public sealed record ReportDetailsResponse(
     List<ReportAttachmentResponse> Attachments,
     List<string> Actions
     );
-    
+
 
 public sealed record ReportAttachmentResponse(
     Guid Id,

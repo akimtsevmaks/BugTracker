@@ -14,51 +14,68 @@ public sealed class NotificationService(TrackerDbContext db, SessionService sess
         AccountProfile profile,
         PaginationRequest request,
         CancellationToken ct = default) =>
-        VisibleNotifications(profile)
+        db.Notifications
+            .Where(n => !profile.IsAdmin && n.UserId == profile.Id && !n.Bug.Project.IsArchived &&
+                        n.Bug.Project.Memberships.Any(m => m.UserId == profile.Id && m.IsActive))
             .OrderByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id)
             .Skip(request.Offset ?? 0).Take(request.Limit ?? 100)
-            .Select(n => new NotificationSummaryResponse(
-                n.Id, n.Bug.ProjectId, n.BugId, n.Text, n.CreatedAt, n.IsRead))
+            .Select(n => new NotificationSummaryResponse(n.Id, n.Bug.ProjectId, n.BugId, n.Text, n.CreatedAt, n.IsRead))
             .ToListAsync(ct);
 
-    public async Task<MarkNotificationReadStatus> MarkReadAsync(
-        Guid id,
+    public async Task<Outcome> MarkReadAsync(
+        Guid notificationId,
         ClaimsPrincipal principal,
         CancellationToken ct = default)
     {
         var session = SessionService.ReadSession(principal);
-        if (session is null) return MarkNotificationReadStatus.Unauthorized;
+        if (session is null) return Outcome.SignedOut;
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var profile = await sessionService.GetProfileForWriteAsync(session, ct);
-        if (profile is null) return MarkNotificationReadStatus.Unauthorized;
 
-        var notification = await VisibleNotifications(profile).SingleOrDefaultAsync(n => n.Id == id, ct);
-        if (notification is null) return MarkNotificationReadStatus.NotFound;
+        var profile = await sessionService.GetProfileForWriteAsync(session, ct);
+        if (profile is null) return Outcome.SignedOut;
+
+        var notification = await db.Notifications
+            .Where(n => !profile.IsAdmin && n.UserId == profile.Id && !n.Bug.Project.IsArchived &&
+                        n.Bug.Project.Memberships.Any(m => m.UserId == profile.Id && m.IsActive))
+            .SingleOrDefaultAsync(n => n.Id == notificationId, ct);
+
+        if (notification is null) return Outcome.NotFound;
 
         notification.MarkRead();
+
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return MarkNotificationReadStatus.Succeeded;
+
+        return Outcome.Done;
     }
 
-    internal Task AddForRoleAsync(Bug bug, ProjectRole role, string text, DateTime createdAt, CancellationToken ct)
+    internal async Task AddForRoleAsync(
+        Bug bug,
+        ProjectRole role,
+        string text,
+        DateTime createdAt,
+        CancellationToken ct)
     {
-        var recipients = db.Memberships.Where(Project.ActiveMembers(bug.ProjectId, role)).Select(m => m.User);
-        return NotifyAsync(recipients, bug.Id, text, createdAt, ct);
+        var recipients = await db.Memberships
+            .Where(m => m.ProjectId == bug.ProjectId && m.IsActive && m.User.IsActive && (m.Roles & role) == role)
+            .Select(m => m.User)
+            .ToListAsync(ct);
+
+        foreach (var recipient in recipients)
+            recipient.Receive(bug.Id, text, createdAt);
     }
 
-    internal Task AddForUserAsync(Guid bugId, Guid userId, string text, DateTime createdAt, CancellationToken ct) =>
-        NotifyAsync(db.Users.Where(u => u.Id == userId && u.IsActive), bugId, text, createdAt, ct);
-
-    private async Task NotifyAsync(IQueryable<User> recipients, Guid bugId, string text, DateTime createdAt, CancellationToken ct)
+    internal async Task AddForUserAsync(
+        Guid bugId,
+        Guid userId,
+        string text,
+        DateTime createdAt,
+        CancellationToken ct)
     {
-        foreach (var recipient in await recipients.ToListAsync(ct))
+        var recipients = await db.Users.Where(u => u.Id == userId && u.IsActive).ToListAsync(ct);
+
+        foreach (var recipient in recipients)
             recipient.Receive(bugId, text, createdAt);
     }
-
-    private IQueryable<Notification> VisibleNotifications(AccountProfile profile) =>
-        db.Notifications.Where(n =>
-            !profile.IsAdmin && n.UserId == profile.Id && !n.Bug.Project.IsArchived &&
-            n.Bug.Project.Memberships.Any(m => m.UserId == profile.Id && m.IsActive));
 }

@@ -6,12 +6,10 @@ using Tracker.Services.Accounts;
 
 namespace Tracker.Controllers;
 
-
 [ApiController]
 [Route("api/notifications")]
-public sealed class NotificationsController(
-    NotificationService notificationService,
-    SessionService sessionService) : ControllerBase
+public sealed class NotificationsController(NotificationService notificationService, SessionService sessionService)
+    : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<NotificationSummaryResponse>>> GetNotificationsAsync(
@@ -19,6 +17,7 @@ public sealed class NotificationsController(
         CancellationToken ct = default)
     {
         var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
 
@@ -29,15 +28,15 @@ public sealed class NotificationsController(
     [HttpPost("{id:guid}/read")]
     public async Task<ActionResult> MarkReadAsync(Guid id, CancellationToken ct = default)
     {
-        var status = await notificationService.MarkReadAsync(id, User, ct);
+        var outcome = await notificationService.MarkReadAsync(id, User, ct);
 
-        return status switch
+        return outcome switch
         {
-            MarkNotificationReadStatus.Succeeded =>
+            Outcome.Done =>
                 NoContent(),
-            MarkNotificationReadStatus.Unauthorized =>
+            Outcome.SignedOut =>
                 Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
-            MarkNotificationReadStatus.NotFound =>
+            Outcome.NotFound =>
                 NotFound(),
             _ => throw new InvalidOperationException()
         };

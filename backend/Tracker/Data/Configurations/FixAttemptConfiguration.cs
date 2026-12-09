@@ -5,7 +5,7 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class FixAttemptConfiguration : IEntityTypeConfiguration<FixAttempt>
+internal sealed class FixAttemptConfiguration : IEntityTypeConfiguration<FixAttempt>
 {
     public void Configure(EntityTypeBuilder<FixAttempt> entity)
     {
@@ -55,8 +55,6 @@ public sealed class FixAttemptConfiguration : IEntityTypeConfiguration<FixAttemp
         entity.OwnsOne(e => e.Review, review =>
         {
             review.WithOwner(r => r.Attempt);
-            review.Ignore(r => r.ReviewerId);
-            review.Ignore(r => r.Reviewer);
             review.Property(r => r.Result).HasColumnName("result");
             review.Property(r => r.Reason).HasColumnName("reason").HasColumnType("bugtracker.nonempty");
             review.Property(r => r.ReviewedAt).HasColumnName("reviewed_at");

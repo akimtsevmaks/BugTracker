@@ -5,7 +5,7 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class HistoryEventConfiguration : IEntityTypeConfiguration<HistoryEvent>
+internal sealed class HistoryEventConfiguration : IEntityTypeConfiguration<HistoryEvent>
 {
     public void Configure(EntityTypeBuilder<HistoryEvent> entity)
     {

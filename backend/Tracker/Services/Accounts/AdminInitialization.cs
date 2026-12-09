@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
 using Tracker.Data.Models;
@@ -6,12 +5,10 @@ using Tracker.Infrastructure;
 
 namespace Tracker.Services.Accounts;
 
-// ReSharper disable once ClassNeverInstantiated.Global
-public sealed class AdminInitialization()
+public static class AdminInitialization
 {
     public static async Task<bool> CreateIfMissingAsync(
         TrackerDbContext db,
-        PasswordHasher<object> hasher,
         string? initialPassword,
         CancellationToken ct = default)
     {
@@ -19,7 +16,7 @@ public sealed class AdminInitialization()
         await db.Database.ExecuteSqlAsync($"SET LOCAL ROLE bugtracker_owner", ct);
         await TransactionAdvisoryLocks.Exclusive(db, "initialization:admin", ct);
 
-        var isAdminExists = await db.AdminAccounts.AnyAsync(ct);
+        var isAdminExists = await db.Administrators.AnyAsync(ct);
 
         if (isAdminExists)
         {
@@ -28,17 +25,16 @@ public sealed class AdminInitialization()
         }
 
         if (initialPassword is not { Length: >= 8 and <= 128 } || string.IsNullOrWhiteSpace(initialPassword))
-        {
             throw new InvalidOperationException("пароль админа 8-128 символов, не может состоять только из пробельных символов");
-        }
 
-        var admin = new AdminAccount("admin", "Администратор");
-        admin.SetPassword(initialPassword, hasher);
+        var admin = new Administrator("admin", "Администратор");
+        admin.SetPassword(initialPassword);
 
-        db.AdminAccounts.Add(admin);
+        db.Administrators.Add(admin);
+
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        
+
         return true;
     }
 }

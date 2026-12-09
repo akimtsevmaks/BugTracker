@@ -5,7 +5,7 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
+internal sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
 {
     public void Configure(EntityTypeBuilder<Report> entity)
     {
@@ -65,7 +65,7 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
             .HasForeignKey(d => new { d.ProjectId, d.SenderId })
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("reports_project_id_sender_id_fkey");
-        
+
         entity.HasIndex(
             e => new { e.ProjectId, e.State, e.CreatedAt },
             "reports_project_id_state_created_at_idx");

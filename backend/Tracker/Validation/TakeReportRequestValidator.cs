@@ -3,9 +3,9 @@ using Tracker.DTOs;
 
 namespace Tracker.Validation;
 
-public sealed class TakeReportRequestValidation : AbstractValidator<TakeReportRequest>
+public sealed class TakeReportRequestValidator : AbstractValidator<TakeReportRequest>
 {
-    public TakeReportRequestValidation()
+    public TakeReportRequestValidator()
     {
         RuleFor(request => request.Version)
             .GreaterThan(0)

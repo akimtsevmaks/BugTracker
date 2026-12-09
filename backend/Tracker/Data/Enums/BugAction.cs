@@ -1,6 +1,6 @@
-namespace Tracker.Data.Models;
+namespace Tracker.Data.Enums;
 
-internal enum BugAction
+public enum BugAction
 {
     Comment,
     Pin,

@@ -20,19 +20,20 @@ public sealed class BugsController(BugService bugService, SessionService session
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
 
-        
         var result = await bugService.GetBugsAsync(projectId, profile, request, ct);
 
-        return result.Status switch
+        return result.Outcome switch
         {
-            ListBugsStatus.ProjectNotFound =>
+            Outcome.Done =>
+                Ok(result.Value),
+            Outcome.NotFound =>
                 NotFound(),
-            ListBugsStatus.Forbidden =>
+            Outcome.Forbidden =>
                 StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
-            _ => Ok(result.Bugs)
+            _ => throw new InvalidOperationException()
         };
     }
-    
+
     [HttpPost]
     [ProjectUpload(ProjectRole.Tester)]
     [RequestSizeLimit(ProjectUploadAttribute.MaxRequestBytes)]
@@ -41,44 +42,44 @@ public sealed class BugsController(BugService bugService, SessionService session
     {
         var result = await bugService.CreateBugAsync(projectId, User, request, ct);
 
-        if (result.Status != BugActionStatus.Succeeded)
-            return ToActionResult(result.Status);
+        if (result.Outcome != Outcome.Done)
+            return ToActionResult(result.Outcome);
 
-        return Ok(new CreateBugResponse(result.BugId!.Value));
+        return Ok(new CreateBugResponse(result.Id!.Value));
     }
-    
-    
+
     [HttpGet("{bugId:guid}")]
     public async Task<ActionResult<BugDetailsResponse>> GetBugDetailsAsync(
         Guid projectId, Guid bugId, CancellationToken ct = default)
     {
         var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
-        
+
         var bug = await bugService.GetBugDetailsAsync(projectId, bugId, profile, ct);
+
         if (bug is null)
             return NotFound();
 
         return Ok(bug);
     }
-    
-    
+
     [HttpPost("{bugId:guid}/actions/take")]
     public async Task<ActionResult> TakeBugAsync(
         Guid projectId, Guid bugId, [FromBody] TakeBugRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.TakeBugAsync(projectId, bugId, User, request, ct));
-    
+
     [HttpPost("{bugId:guid}/actions/assign")]
     public async Task<ActionResult> AssignBugAsync(
         Guid projectId, Guid bugId, [FromBody] AssignBugRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.AssignBugAsync(projectId, bugId, User, request, ct));
-    
+
     [HttpPost("{bugId:guid}/actions/reassign")]
     public async Task<ActionResult> ReassignBugAsync(
         Guid projectId, Guid bugId, [FromBody] AssignBugRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.ReassignBugAsync(projectId, bugId, User, request, ct));
-    
+
     [HttpPost("{bugId:guid}/actions/priority")]
     public async Task<ActionResult> ChangePriorityAsync(
         Guid projectId, Guid bugId, [FromBody] ChangeBugPriorityRequest request, CancellationToken ct = default) =>
@@ -88,12 +89,12 @@ public sealed class BugsController(BugService bugService, SessionService session
     public async Task<ActionResult> ChangeDeadlineAsync(
         Guid projectId, Guid bugId, [FromBody] ChangeBugDeadlineRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.ChangeDeadlineAsync(projectId, bugId, User, request, ct));
-    
+
     [HttpPost("{bugId:guid}/actions/submit")]
     public async Task<ActionResult> SubmitFixAsync(
         Guid projectId, Guid bugId, [FromBody] SubmitBugFixRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.SubmitFixAsync(projectId, bugId, User, request, ct));
-    
+
     [HttpPost("{bugId:guid}/actions/accept")]
     public async Task<ActionResult> AcceptFixAsync(
         Guid projectId, Guid bugId, [FromBody] AcceptBugFixRequest request, CancellationToken ct = default) =>
@@ -103,8 +104,7 @@ public sealed class BugsController(BugService bugService, SessionService session
     public async Task<ActionResult> RejectFixAsync(
         Guid projectId, Guid bugId, [FromBody] RejectBugFixRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.RejectFixAsync(projectId, bugId, User, request, ct));
-    
-    
+
     [ProjectUpload]
     [RequestSizeLimit(ProjectUploadAttribute.MaxRequestBytes)]
     [HttpPost("{bugId:guid}/comments")]
@@ -113,31 +113,31 @@ public sealed class BugsController(BugService bugService, SessionService session
     {
         var result = await bugService.CreateCommentAsync(projectId, bugId, User, request, ct);
 
-        if (result.Status != BugActionStatus.Succeeded)
-            return ToActionResult(result.Status);
+        if (result.Outcome != Outcome.Done)
+            return ToActionResult(result.Outcome);
 
-        return Ok(new CreateCommentResponse(result.CommentId!.Value));
+        return Ok(new CreateCommentResponse(result.Id!.Value));
     }
-    
+
     [HttpPut("{bugId:guid}/comments/{commentId:guid}/pin")]
     public async Task<ActionResult> SetCommentPinnedAsync(
         Guid projectId, Guid bugId, Guid commentId,
         [FromBody] PinCommentRequest request, CancellationToken ct = default) =>
         ToActionResult(await bugService.SetCommentPinnedAsync(projectId, bugId, commentId, User, request, ct));
-    
-    private ActionResult ToActionResult(BugActionStatus status) => status switch
+
+    private ActionResult ToActionResult(Outcome outcome) => outcome switch
     {
-        BugActionStatus.Succeeded =>
+        Outcome.Done =>
             NoContent(),
-        BugActionStatus.Unauthorized =>
+        Outcome.SignedOut =>
             Unauthorized(new { status = 401, detail = "Не выполнен вход" }),
-        BugActionStatus.NotFound =>
+        Outcome.NotFound =>
             NotFound(),
-        BugActionStatus.Forbidden =>
+        Outcome.Forbidden =>
             StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
-        BugActionStatus.InvalidAssignee =>
+        Outcome.InvalidAssignee =>
             BadRequest(new { status = 400, detail = "Выберите действующего разработчика этого проекта" }),
-        BugActionStatus.Conflict =>
+        Outcome.Conflict or Outcome.InvalidData =>
             Conflict(new { status = 409, detail = "Конфликт. Обновите карточку." }),
         _ => throw new InvalidOperationException()
     };

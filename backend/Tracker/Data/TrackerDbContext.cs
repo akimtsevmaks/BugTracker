@@ -5,7 +5,7 @@ namespace Tracker.Data;
 
 public sealed class TrackerDbContext(DbContextOptions<TrackerDbContext> options) : DbContext(options)
 {
-    public DbSet<AdminAccount> AdminAccounts => Set<AdminAccount>();
+    public DbSet<Administrator> Administrators => Set<Administrator>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
     public DbSet<FixAttempt> Attempts => Set<FixAttempt>();
     public DbSet<Bug> Bugs => Set<Bug>();
@@ -17,7 +17,6 @@ public sealed class TrackerDbContext(DbContextOptions<TrackerDbContext> options)
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<User> Users => Set<User>();
 
-    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder

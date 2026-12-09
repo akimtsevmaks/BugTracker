@@ -6,8 +6,15 @@ public sealed class HistoryEvent
 {
     private HistoryEvent() { }
 
-    internal HistoryEvent(Bug bug, Membership actor, Guid operationId, DateTime now, HistoryProperty property,
-        string? oldValue, string? newValue, string? reason = null)
+    internal HistoryEvent(
+        Bug bug,
+        Membership actor,
+        Guid operationId,
+        DateTime createdAt,
+        HistoryProperty property,
+        string? oldValue,
+        string? newValue,
+        string? reason = null)
     {
         Bug = bug;
         BugId = bug.Id;
@@ -15,7 +22,7 @@ public sealed class HistoryEvent
         Actor = actor;
         ActorId = actor.Id;
         OperationId = operationId;
-        CreatedAt = now;
+        CreatedAt = createdAt;
         Property = property;
         OldValue = oldValue;
         NewValue = newValue;

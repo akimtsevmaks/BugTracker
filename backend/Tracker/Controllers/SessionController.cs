@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -9,34 +8,34 @@ namespace Tracker.Controllers;
 
 [ApiController]
 [Route("api/session")]
-public sealed class SessionController(SessionService service) : ControllerBase
+public sealed class SessionController(SessionService sessionService) : ControllerBase
 {
     [HttpPost("admin/login")]
     public async Task<ActionResult<AccountProfile>> AdminLoginAsync(
-        [FromBody] SignInRequest signInRequest,
+        [FromBody] SignInRequest request,
         CancellationToken ct)
     {
-        var session = await service.AuthenticateAdminAsync(signInRequest, ct);
+        var session = await sessionService.AuthenticateAdminAsync(request, ct);
         return await CompleteLoginAsync(session);
     }
-    
+
     [HttpPost("login")]
     public async Task<ActionResult<AccountProfile>> UserLoginAsync(
-        [FromBody] SignInRequest signInRequest,
+        [FromBody] SignInRequest request,
         CancellationToken ct)
     {
-        var session = await service.AuthenticateUserAsync(signInRequest, ct);
+        var session = await sessionService.AuthenticateUserAsync(request, ct);
         return await CompleteLoginAsync(session);
     }
 
     [HttpGet]
     public async Task<ActionResult<AccountProfile>> GetCurrentProfileAsync(CancellationToken ct)
     {
-        var profile = await service.GetCurrentProfileAsync(User, ct);
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
 
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
-        
+
         return Ok(profile);
     }
 
@@ -52,36 +51,28 @@ public sealed class SessionController(SessionService service) : ControllerBase
         [FromBody] ChangePasswordRequest request,
         CancellationToken ct)
     {
-        var profile = await service.GetCurrentProfileAsync(User, ct);
-        
+        var profile = await sessionService.GetCurrentProfileAsync(User, ct);
+
         if (profile is null)
             return Unauthorized(new { status = 401, detail = "Не выполнен вход" });
-        
+
         if (profile.IsAdmin)
             return StatusCode(403, new { status = 403, detail = "Данный способ смены пароля вам не доступен" });
-        
-        var session = await service.ChangePasswordAsync(User, request, ct);
-        
+
+        var session = await sessionService.ChangePasswordAsync(User, request, ct);
+
         if (session is null)
             return Unauthorized(new { status = 401, detail = "Текущий пароль неверный" });
-        
+
         return await CompleteLoginAsync(session);
     }
-    
-    
+
     private async Task<ActionResult<AccountProfile>> CompleteLoginAsync(AuthenticatedSession? session)
     {
         if (session is null)
             return Unauthorized(new { status = 401, detail = "Неверный логин или пароль" });
-        
-        var identity = new ClaimsIdentity(
-        [
-            new Claim(ClaimTypes.NameIdentifier, session.Profile.Id.ToString()),
-            new Claim("profile_kind", session.Profile.IsAdmin ? "admin" : "user"),
-            new Claim("credential_version", session.CredentialVersion)
-        ], CookieAuthenticationDefaults.AuthenticationScheme);
-        
-        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+
+        await HttpContext.SignInAsync(SessionService.CreatePrincipal(session));
         return Ok(session.Profile);
     }
 }

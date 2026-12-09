@@ -1,6 +1,6 @@
 using FluentValidation;
-using Tracker.DTOs;
 using Tracker.Data.Enums;
+using Tracker.DTOs;
 
 namespace Tracker.Validation;
 

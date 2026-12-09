@@ -1,9 +1,9 @@
-using Tracker.Data.Enums;
-
 namespace Tracker.Data.Models;
 
 public sealed class Comment
 {
+    private readonly List<Attachment> _attachments = [];
+
     private Comment() { }
 
     internal Comment(Bug bug, Membership author, string text, IEnumerable<Attachment> attachments)
@@ -26,20 +26,9 @@ public sealed class Comment
     public bool IsPinned { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
-    private readonly List<Attachment> _attachments = [];
     public IReadOnlyCollection<Attachment> Attachments => _attachments;
     public Bug Bug { get; private set; } = null!;
     public Membership Author { get; private set; } = null!;
 
-    public BugActionStatus Pin(Membership member) => SetPinned(member, true);
-    public BugActionStatus Unpin(Membership member) => SetPinned(member, false);
-
-    private BugActionStatus SetPinned(Membership member, bool pinned)
-    {
-        var access = Bug.CheckAction(BugAction.Pin, member);
-        if (access != BugActionStatus.Succeeded) return access;
-
-        IsPinned = pinned;
-        return BugActionStatus.Succeeded;
-    }
+    public void SetPinned(bool pinned) => IsPinned = pinned;
 }

@@ -4,6 +4,8 @@ namespace Tracker.Data.Models;
 
 public sealed class Report
 {
+    private readonly List<Attachment> _attachments = [];
+
     private Report() { }
 
     public Guid Id { get; private set; }
@@ -17,22 +19,24 @@ public sealed class Report
     public DateTime CreatedAt { get; private set; }
     public int Version { get; private set; }
 
-    private readonly List<Attachment> _attachments = [];
     public IReadOnlyCollection<Attachment> Attachments => _attachments;
     public Bug? CreatedBug { get; private set; }
     public Membership? Handler { get; private set; }
     public Membership Sender { get; private set; } = null!;
     public Project Project { get; private set; } = null!;
 
-    public static CreateReportStatus Submit(Project project, Membership sender, string? content, string? reproductionSteps,
-        IEnumerable<Attachment> attachments, out Report? report)
+    public static Outcome Submit(
+        Project project,
+        Membership sender,
+        string? content,
+        string? reproductionSteps,
+        IEnumerable<Attachment> attachments,
+        out Report? report)
     {
         report = null;
-        if (project.IsArchived || project.Id != sender.ProjectId || !sender.IsActive)
-            return CreateReportStatus.ProjectNotFound;
-        if (!sender.HasRole(ProjectRole.Developer)) return CreateReportStatus.Forbidden;
+
         if (string.IsNullOrWhiteSpace(content) || string.IsNullOrWhiteSpace(reproductionSteps))
-            return CreateReportStatus.InvalidInput;
+            return Outcome.InvalidData;
 
         report = new Report
         {
@@ -46,57 +50,43 @@ public sealed class Report
             Version = 1,
             CreatedAt = DateTime.UtcNow
         };
+
         report._attachments.AddRange(attachments);
-        return CreateReportStatus.Created;
+
+        return Outcome.Done;
     }
 
-    public ReportActionStatus Take(Membership tester, int? version)
+    public Outcome Take(Membership tester, int? version)
     {
-        var access = CanTake(tester, version);
-        if (access != ReportActionStatus.Succeeded) return access;
+        if (!CanTake(version)) return Outcome.Conflict;
 
         Handler = tester;
         HandlerId = tester.Id;
         State = ReportState.InProcessing;
         Version++;
-        return ReportActionStatus.Succeeded;
+
+        return Outcome.Done;
     }
 
-    public ReportActionStatus Complete(Membership tester, string? explanation, int? version)
+    public Outcome Complete(Membership tester, string? explanation, int? version)
     {
-        var access = CanComplete(tester, version);
-        if (access != ReportActionStatus.Succeeded) return access;
+        if (!CanComplete(tester, version)) return Outcome.Conflict;
 
         State = ReportState.Processed;
         Explanation = string.IsNullOrWhiteSpace(explanation) ? null : explanation.Trim();
         Version++;
-        return ReportActionStatus.Succeeded;
+
+        return Outcome.Done;
     }
 
-    internal ReportActionStatus CanTake(Membership tester, int? version = null) =>
-        CheckProcessingStep(tester, ReportState.NotProcessed, version);
+    public bool CanTake(int? version = null) =>
+        State == ReportState.NotProcessed && (version is null || version == Version);
 
-    internal ReportActionStatus CanComplete(Membership tester, int? version = null) =>
-        CheckProcessingStep(tester, ReportState.InProcessing, version);
+    public bool CanComplete(Membership tester, int? version = null) =>
+        State == ReportState.InProcessing && HandlerId == tester.Id && (version is null || version == Version);
 
-    private ReportActionStatus CheckProcessingStep(Membership tester, ReportState requiredState, int? version)
-    {
-        if (tester.ProjectId != ProjectId || Project.IsArchived || !tester.IsActive) return ReportActionStatus.NotFound;
-        if (!tester.HasRole(ProjectRole.Tester)) return ReportActionStatus.Forbidden;
-        if (State != requiredState || (version.HasValue && version != Version)) return ReportActionStatus.Conflict;
-        if (requiredState == ReportState.InProcessing && HandlerId != tester.Id) return ReportActionStatus.Conflict;
-        return ReportActionStatus.Succeeded;
-    }
-
-    public BugActionStatus EnsureCanCreateBug(Membership author) => CanCreateBug(author, CreatedBug is not null);
-
-    internal BugActionStatus CanCreateBug(Membership author, bool hasBug) => CanComplete(author) switch
-    {
-        ReportActionStatus.NotFound => BugActionStatus.NotFound,
-        ReportActionStatus.Forbidden => BugActionStatus.Forbidden,
-        ReportActionStatus.Succeeded when !hasBug => BugActionStatus.Succeeded,
-        _ => BugActionStatus.Conflict
-    };
+    public bool CanCreateBug(Membership tester, bool? hasBug = null) =>
+        CanComplete(tester) && !(hasBug ?? CreatedBug is not null);
 
     internal void RegisterBug(Bug bug)
     {

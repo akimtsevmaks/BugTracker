@@ -5,7 +5,7 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class BugConfiguration : IEntityTypeConfiguration<Bug>
+internal sealed class BugConfiguration : IEntityTypeConfiguration<Bug>
 {
     public void Configure(EntityTypeBuilder<Bug> entity)
     {
@@ -73,7 +73,7 @@ public sealed class BugConfiguration : IEntityTypeConfiguration<Bug>
             .HasForeignKey<Bug>(d => new { d.ProjectId, d.SourceReportId })
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("bugs_project_id_source_report_id_fkey");
-        
+
         entity.HasIndex(
             e => new { e.ProjectId, e.AssigneeId, e.State, e.Deadline },
             "bugs_project_id_assignee_id_state_deadline_idx");
