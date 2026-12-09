@@ -26,9 +26,8 @@ public sealed class BugConfiguration : IEntityTypeConfiguration<Bug>
 
         entity.HasAlternateKey(e => new { e.ProjectId, e.Id }).HasName("bugs_project_id_id_key");
 
-        entity.HasIndex(e => new { e.ProjectId, e.SourceReportId }, "bugs_project_id_source_report_id_idx");
-
-        entity.HasIndex(e => e.SourceReportId, "bugs_source_report_id_key").IsUnique();
+        entity.HasIndex(e => new { e.ProjectId, e.SourceReportId })
+            .IsUnique().HasDatabaseName("bugs_source_report_id_key");
 
         entity.Property(e => e.Id)
             .HasDefaultValueSql("uuidv7()")
@@ -57,21 +56,21 @@ public sealed class BugConfiguration : IEntityTypeConfiguration<Bug>
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("bugs_project_id_fkey");
 
-        entity.HasOne(d => d.Member).WithMany(p => p.BugMembers)
+        entity.HasOne(d => d.Assignee).WithMany(p => p.AssignedBugs)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })
             .HasForeignKey(d => new { d.ProjectId, d.AssigneeId })
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("bugs_project_id_assignee_id_fkey");
 
-        entity.HasOne(d => d.MemberNavigation).WithMany(p => p.BugMemberNavigations)
+        entity.HasOne(d => d.Author).WithMany(p => p.AuthoredBugs)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })
             .HasForeignKey(d => new { d.ProjectId, d.AuthorId })
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("bugs_project_id_author_id_fkey");
 
-        entity.HasOne(d => d.Report).WithMany(p => p.Bugs)
-            .HasPrincipalKey(p => new { p.ProjectId, p.Id })
-            .HasForeignKey(d => new { d.ProjectId, d.SourceReportId })
+        entity.HasOne(d => d.SourceReport).WithOne(p => p.CreatedBug)
+            .HasPrincipalKey<Report>(p => new { p.ProjectId, p.Id })
+            .HasForeignKey<Bug>(d => new { d.ProjectId, d.SourceReportId })
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("bugs_project_id_source_report_id_fkey");
         

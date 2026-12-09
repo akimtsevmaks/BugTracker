@@ -6,5 +6,7 @@ public sealed record DeveloperWorkloadResponse(
     int InWork,
     int OnReview,
     int Closed,
-    DateOnly? NearestDeadline
+    DateOnly? NearestDeadline,
+    Guid UserId,
+    string? PhotoUrl
     );

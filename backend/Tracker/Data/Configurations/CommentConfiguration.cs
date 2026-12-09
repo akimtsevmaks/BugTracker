@@ -31,7 +31,7 @@ public sealed class CommentConfiguration : IEntityTypeConfiguration<Comment>
         entity.Property(e => e.ProjectId).HasColumnName("project_id");
         entity.Property(e => e.Text).HasColumnName("text").HasColumnType("bugtracker.nonempty");
 
-        entity.HasOne(d => d.Member).WithMany(p => p.Comments)
+        entity.HasOne(d => d.Author).WithMany(p => p.Comments)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })
             .HasForeignKey(d => new { d.ProjectId, d.AuthorId })
             .OnDelete(DeleteBehavior.Restrict)

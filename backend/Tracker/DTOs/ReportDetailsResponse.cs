@@ -5,7 +5,7 @@ namespace Tracker.DTOs;
 public sealed record ReportDetailsResponse(
     Guid Id,
     string Content,
-    string? ReproductionSteps,
+    string ReproductionSteps,
     ReportState State,
     DateTime CreatedAt,
     Guid? HandlerId,

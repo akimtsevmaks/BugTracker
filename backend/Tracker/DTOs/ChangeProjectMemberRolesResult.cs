@@ -1,11 +1,6 @@
-namespace Tracker.DTOs;
+using Tracker.Data.Enums;
 
-public enum ChangeProjectMemberRolesStatus
-{
-    Changed,
-    MemberNotFound,
-    OutstandingTasks
-}
+namespace Tracker.DTOs;
 
 public sealed record ProjectMemberTaskBlocker(
     string Kind,

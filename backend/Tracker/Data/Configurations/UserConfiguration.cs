@@ -19,6 +19,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .HasDefaultValueSql("uuidv7()")
             .HasColumnName("id").Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Ignore);
         entity.Property(e => e.DisplayName).HasColumnName("display_name").HasColumnType("bugtracker.nonempty");
+        entity.Property(e => e.RegisteredAt).HasColumnName("registered_at").HasDefaultValueSql("now()");
+        entity.Property(e => e.IsActive).HasColumnName("is_active").HasDefaultValue(true);
         entity.Property(e => e.Login).HasColumnName("login").HasColumnType("bugtracker.nonempty");
         entity.Property(e => e.NormalizedLogin)
             .HasComputedColumnSql("lower(btrim((login)::text))", true)

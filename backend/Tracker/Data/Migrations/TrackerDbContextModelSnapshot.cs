@@ -17,7 +17,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208201635_KeepOnlyInternalWorkflows";
+    public override string LastMigrationId => "20261208210626_VerifyReviewMapping";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -62,6 +62,12 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("bugtracker.nonempty")
                     .HasColumnName("password_hash");
+
+                b.Property<DateTime>("RegisteredAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("registered_at")
+                    .HasDefaultValueSql("now()");
 
                 b.HasKey("Id")
                     .HasName("admin_accounts_pkey");
@@ -121,78 +127,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                         t.HasCheckConstraint("attachments_bytes_check", "octet_length(bytes) <= 3145728");
 
                         t.HasCheckConstraint("attachments_check", "num_nonnulls(bug_id, report_id, comment_id) = 1");
-                    });
-            });
-
-        modelBuilder.Entity("Tracker.Data.Models.Attempt", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id")
-                    .HasDefaultValueSql("uuidv7()");
-
-                b.Property<Guid>("BugId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("bug_id");
-
-                b.Property<DateTime>("CreatedAt")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_at")
-                    .HasDefaultValueSql("now()");
-
-                b.Property<string[]>("Links")
-                    .IsRequired()
-                    .HasColumnType("bugtracker.nonempty[]")
-                    .HasColumnName("links");
-
-                b.Property<Guid>("ProjectId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("project_id");
-
-                b.Property<string>("Reason")
-                    .HasColumnType("bugtracker.nonempty")
-                    .HasColumnName("reason");
-
-                b.Property<AttemptResult?>("Result")
-                    .HasColumnType("bugtracker.attempt_result")
-                    .HasColumnName("result");
-
-                b.Property<DateTime?>("ReviewedAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("reviewed_at");
-
-                b.Property<Guid?>("ReviewerId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("reviewer_id");
-
-                b.Property<Guid>("SubmittedById")
-                    .HasColumnType("uuid")
-                    .HasColumnName("submitted_by_id");
-
-                b.HasKey("Id")
-                    .HasName("attempts_pkey");
-
-                b.HasIndex(new[] { "BugId", "CreatedAt" }, "attempts_bug_id_created_at_idx");
-
-                b.HasIndex(new[] { "BugId" }, "attempts_bug_id_idx")
-                    .IsUnique()
-                    .HasFilter("(result IS NULL)");
-
-                b.HasIndex(new[] { "ProjectId", "BugId" }, "attempts_project_id_bug_id_idx");
-
-                b.HasIndex(new[] { "ProjectId", "ReviewerId" }, "attempts_project_id_reviewer_id_idx");
-
-                b.HasIndex(new[] { "ProjectId", "SubmittedById" }, "attempts_project_id_submitted_by_id_idx");
-
-                b.ToTable("attempts", "bugtracker", t =>
-                    {
-                        t.HasCheckConstraint("attempts_check", "(result IS NULL AND reviewer_id IS NULL AND reviewed_at IS NULL AND reason IS NULL)\r\nOR\r\n(result IS NOT NULL AND reviewer_id IS NOT NULL AND reviewed_at IS NOT NULL\r\n AND ((result = 'accepted' AND reason IS NULL)\r\n      OR (result = 'returned' AND reason IS NOT NULL)))");
-
-                        t.HasCheckConstraint("attempts_check1", "reviewed_at IS NULL OR reviewed_at >= created_at");
-
-                        t.HasCheckConstraint("attempts_links_check", "cardinality(links) BETWEEN 1 AND 20\r\nAND array_ndims(links) = 1\r\nAND array_position(links, NULL::bugtracker.nonempty) IS NULL");
                     });
             });
 
@@ -270,16 +204,15 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.HasAlternateKey("ProjectId", "Id")
                     .HasName("bugs_project_id_id_key");
 
+                b.HasIndex("ProjectId", "SourceReportId")
+                    .IsUnique()
+                    .HasDatabaseName("bugs_source_report_id_key");
+
                 b.HasIndex(new[] { "ProjectId", "AssigneeId", "State", "Deadline" }, "bugs_project_id_assignee_id_state_deadline_idx");
 
                 b.HasIndex(new[] { "ProjectId", "AuthorId" }, "bugs_project_id_author_id_idx");
 
-                b.HasIndex(new[] { "ProjectId", "SourceReportId" }, "bugs_project_id_source_report_id_idx");
-
                 b.HasIndex(new[] { "ProjectId", "State", "CreatedAt" }, "bugs_project_id_state_created_at_idx");
-
-                b.HasIndex(new[] { "SourceReportId" }, "bugs_source_report_id_key")
-                    .IsUnique();
 
                 b.ToTable("bugs", "bugtracker", t =>
                     {
@@ -336,7 +269,67 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("comments", "bugtracker");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.History", b =>
+        modelBuilder.Entity("Tracker.Data.Models.FixAttempt", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id")
+                    .HasDefaultValueSql("uuidv7()");
+
+                b.Property<Guid>("BugId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("bug_id");
+
+                b.Property<DateTime>("CreatedAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at")
+                    .HasDefaultValueSql("now()");
+
+                b.Property<string[]>("Links")
+                    .IsRequired()
+                    .HasColumnType("bugtracker.nonempty[]")
+                    .HasColumnName("links");
+
+                b.Property<Guid>("ProjectId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("project_id");
+
+                b.Property<Guid?>("ReviewerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("reviewer_id");
+
+                b.Property<Guid>("SubmittedById")
+                    .HasColumnType("uuid")
+                    .HasColumnName("submitted_by_id");
+
+                b.HasKey("Id")
+                    .HasName("attempts_pkey");
+
+                b.HasIndex(new[] { "BugId", "CreatedAt" }, "attempts_bug_id_created_at_idx");
+
+                b.HasIndex(new[] { "BugId" }, "attempts_bug_id_idx")
+                    .IsUnique()
+                    .HasFilter("(result IS NULL)");
+
+                b.HasIndex(new[] { "ProjectId", "BugId" }, "attempts_project_id_bug_id_idx");
+
+                b.HasIndex(new[] { "ProjectId", "ReviewerId" }, "attempts_project_id_reviewer_id_idx");
+
+                b.HasIndex(new[] { "ProjectId", "SubmittedById" }, "attempts_project_id_submitted_by_id_idx");
+
+                b.ToTable("attempts", "bugtracker", t =>
+                    {
+                        t.HasCheckConstraint("attempts_check", "(result IS NULL AND reviewer_id IS NULL AND reviewed_at IS NULL AND reason IS NULL)\r\nOR\r\n(result IS NOT NULL AND reviewer_id IS NOT NULL AND reviewed_at IS NOT NULL\r\n AND ((result = 'accepted' AND reason IS NULL)\r\n      OR (result = 'returned' AND reason IS NOT NULL)))");
+
+                        t.HasCheckConstraint("attempts_check1", "reviewed_at IS NULL OR reviewed_at >= created_at");
+
+                        t.HasCheckConstraint("attempts_links_check", "cardinality(links) BETWEEN 1 AND 20\r\nAND array_ndims(links) = 1\r\nAND array_position(links, NULL::bugtracker.nonempty) IS NULL");
+                    });
+            });
+
+        modelBuilder.Entity("Tracker.Data.Models.HistoryEvent", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -402,7 +395,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.Member", b =>
+        modelBuilder.Entity("Tracker.Data.Models.Membership", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -529,7 +522,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("Content")
                     .IsRequired()
-                    .HasColumnType("text")
+                    .HasColumnType("bugtracker.nonempty")
                     .HasColumnName("content");
 
                 b.Property<DateTime>("CreatedAt")
@@ -551,6 +544,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("project_id");
 
                 b.Property<string>("ReproductionSteps")
+                    .IsRequired()
                     .HasColumnType("bugtracker.nonempty")
                     .HasColumnName("reproduction_steps");
 
@@ -602,6 +596,12 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bugtracker.nonempty")
                     .HasColumnName("display_name");
 
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("is_active");
+
                 b.Property<string>("Login")
                     .IsRequired()
                     .HasColumnType("bugtracker.nonempty")
@@ -620,6 +620,12 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bugtracker.nonempty")
                     .HasColumnName("password_hash");
 
+                b.Property<DateTime>("RegisteredAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("registered_at")
+                    .HasDefaultValueSql("now()");
+
                 b.HasKey("Id")
                     .HasName("users_pkey");
 
@@ -627,6 +633,33 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("users", "bugtracker");
+            });
+
+        modelBuilder.Entity("Tracker.Data.Models.UserPhoto", b =>
+            {
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("user_id");
+
+                b.Property<byte[]>("Bytes")
+                    .IsRequired()
+                    .HasColumnType("bytea")
+                    .HasColumnName("bytes");
+
+                b.Property<string>("ContentType")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("content_type");
+
+                b.HasKey("UserId")
+                    .HasName("user_photos_pkey");
+
+                b.ToTable("user_photos", "bugtracker", t =>
+                    {
+                        t.HasCheckConstraint("user_photos_bytes_check", "octet_length(bytes) BETWEEN 1 AND 3145728");
+
+                        t.HasCheckConstraint("user_photos_content_type_check", "content_type IN ('image/png', 'image/jpeg')");
+                    });
             });
 
         modelBuilder.Entity("Tracker.Data.Models.Attachment", b =>
@@ -656,38 +689,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Report");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.Attempt", b =>
-            {
-                b.HasOne("Tracker.Data.Models.Bug", "Bug")
-                    .WithMany("Attempts")
-                    .HasForeignKey("ProjectId", "BugId")
-                    .HasPrincipalKey("ProjectId", "Id")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("attempts_project_id_bug_id_fkey");
-
-                b.HasOne("Tracker.Data.Models.Member", "Member")
-                    .WithMany("AttemptMembers")
-                    .HasForeignKey("ProjectId", "ReviewerId")
-                    .HasPrincipalKey("ProjectId", "Id")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("attempts_project_id_reviewer_id_fkey");
-
-                b.HasOne("Tracker.Data.Models.Member", "MemberNavigation")
-                    .WithMany("AttemptMemberNavigations")
-                    .HasForeignKey("ProjectId", "SubmittedById")
-                    .HasPrincipalKey("ProjectId", "Id")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("attempts_project_id_submitted_by_id_fkey");
-
-                b.Navigation("Bug");
-
-                b.Navigation("Member");
-
-                b.Navigation("MemberNavigation");
-            });
-
         modelBuilder.Entity("Tracker.Data.Models.Bug", b =>
             {
                 b.HasOne("Tracker.Data.Models.Project", "Project")
@@ -697,40 +698,40 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasConstraintName("bugs_project_id_fkey");
 
-                b.HasOne("Tracker.Data.Models.Member", "Member")
-                    .WithMany("BugMembers")
+                b.HasOne("Tracker.Data.Models.Membership", "Assignee")
+                    .WithMany("AssignedBugs")
                     .HasForeignKey("ProjectId", "AssigneeId")
                     .HasPrincipalKey("ProjectId", "Id")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("bugs_project_id_assignee_id_fkey");
 
-                b.HasOne("Tracker.Data.Models.Member", "MemberNavigation")
-                    .WithMany("BugMemberNavigations")
+                b.HasOne("Tracker.Data.Models.Membership", "Author")
+                    .WithMany("AuthoredBugs")
                     .HasForeignKey("ProjectId", "AuthorId")
                     .HasPrincipalKey("ProjectId", "Id")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("bugs_project_id_author_id_fkey");
 
-                b.HasOne("Tracker.Data.Models.Report", "Report")
-                    .WithMany("Bugs")
-                    .HasForeignKey("ProjectId", "SourceReportId")
-                    .HasPrincipalKey("ProjectId", "Id")
+                b.HasOne("Tracker.Data.Models.Report", "SourceReport")
+                    .WithOne("CreatedBug")
+                    .HasForeignKey("Tracker.Data.Models.Bug", "ProjectId", "SourceReportId")
+                    .HasPrincipalKey("Tracker.Data.Models.Report", "ProjectId", "Id")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("bugs_project_id_source_report_id_fkey");
 
-                b.Navigation("Member");
+                b.Navigation("Assignee");
 
-                b.Navigation("MemberNavigation");
+                b.Navigation("Author");
 
                 b.Navigation("Project");
 
-                b.Navigation("Report");
+                b.Navigation("SourceReport");
             });
 
         modelBuilder.Entity("Tracker.Data.Models.Comment", b =>
             {
-                b.HasOne("Tracker.Data.Models.Member", "Member")
+                b.HasOne("Tracker.Data.Models.Membership", "Author")
                     .WithMany("Comments")
                     .HasForeignKey("ProjectId", "AuthorId")
                     .HasPrincipalKey("ProjectId", "Id")
@@ -746,14 +747,76 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasConstraintName("comments_project_id_bug_id_fkey");
 
-                b.Navigation("Bug");
+                b.Navigation("Author");
 
-                b.Navigation("Member");
+                b.Navigation("Bug");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.History", b =>
+        modelBuilder.Entity("Tracker.Data.Models.FixAttempt", b =>
             {
-                b.HasOne("Tracker.Data.Models.Member", "Member")
+                b.HasOne("Tracker.Data.Models.Bug", "Bug")
+                    .WithMany("Attempts")
+                    .HasForeignKey("ProjectId", "BugId")
+                    .HasPrincipalKey("ProjectId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("attempts_project_id_bug_id_fkey");
+
+                b.HasOne("Tracker.Data.Models.Membership", "Reviewer")
+                    .WithMany()
+                    .HasForeignKey("ProjectId", "ReviewerId")
+                    .HasPrincipalKey("ProjectId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("attempts_project_id_reviewer_id_fkey");
+
+                b.HasOne("Tracker.Data.Models.Membership", "SubmittedBy")
+                    .WithMany("SubmittedAttempts")
+                    .HasForeignKey("ProjectId", "SubmittedById")
+                    .HasPrincipalKey("ProjectId", "Id")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("attempts_project_id_submitted_by_id_fkey");
+
+                b.OwnsOne("Tracker.Data.Models.Review", "Review", b1 =>
+                    {
+                        b1.Property<Guid>("AttemptId")
+                            .ValueGeneratedOnAdd()
+                            .HasColumnType("uuid");
+
+                        b1.Property<string>("Reason")
+                            .HasColumnType("bugtracker.nonempty")
+                            .HasColumnName("reason");
+
+                        b1.Property<AttemptResult>("Result")
+                            .HasColumnType("bugtracker.attempt_result")
+                            .HasColumnName("result");
+
+                        b1.Property<DateTime>("ReviewedAt")
+                            .HasColumnType("timestamp with time zone")
+                            .HasColumnName("reviewed_at");
+
+                        b1.HasKey("AttemptId");
+
+                        b1.ToTable("attempts", "bugtracker");
+
+                        b1.WithOwner("Attempt")
+                            .HasForeignKey("AttemptId");
+
+                        b1.Navigation("Attempt");
+                    });
+
+                b.Navigation("Bug");
+
+                b.Navigation("Review");
+
+                b.Navigation("Reviewer");
+
+                b.Navigation("SubmittedBy");
+            });
+
+        modelBuilder.Entity("Tracker.Data.Models.HistoryEvent", b =>
+            {
+                b.HasOne("Tracker.Data.Models.Membership", "Actor")
                     .WithMany("Histories")
                     .HasForeignKey("ProjectId", "ActorId")
                     .HasPrincipalKey("ProjectId", "Id")
@@ -769,22 +832,22 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasConstraintName("history_project_id_bug_id_fkey");
 
-                b.Navigation("Bug");
+                b.Navigation("Actor");
 
-                b.Navigation("Member");
+                b.Navigation("Bug");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.Member", b =>
+        modelBuilder.Entity("Tracker.Data.Models.Membership", b =>
             {
                 b.HasOne("Tracker.Data.Models.Project", "Project")
-                    .WithMany("Members")
+                    .WithMany("Memberships")
                     .HasForeignKey("ProjectId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("members_project_id_fkey");
 
                 b.HasOne("Tracker.Data.Models.User", "User")
-                    .WithMany("Members")
+                    .WithMany("Memberships")
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
@@ -825,26 +888,36 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasConstraintName("reports_project_id_fkey");
 
-                b.HasOne("Tracker.Data.Models.Member", "Member")
-                    .WithMany("ReportMembers")
+                b.HasOne("Tracker.Data.Models.Membership", "Handler")
+                    .WithMany("HandledReports")
                     .HasForeignKey("ProjectId", "HandlerId")
                     .HasPrincipalKey("ProjectId", "Id")
                     .OnDelete(DeleteBehavior.Restrict)
                     .HasConstraintName("reports_project_id_handler_id_fkey");
 
-                b.HasOne("Tracker.Data.Models.Member", "MemberNavigation")
-                    .WithMany("ReportMemberNavigations")
+                b.HasOne("Tracker.Data.Models.Membership", "Sender")
+                    .WithMany("SubmittedReports")
                     .HasForeignKey("ProjectId", "SenderId")
                     .HasPrincipalKey("ProjectId", "Id")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired()
                     .HasConstraintName("reports_project_id_sender_id_fkey");
 
-                b.Navigation("Member");
-
-                b.Navigation("MemberNavigation");
+                b.Navigation("Handler");
 
                 b.Navigation("Project");
+
+                b.Navigation("Sender");
+            });
+
+        modelBuilder.Entity("Tracker.Data.Models.UserPhoto", b =>
+            {
+                b.HasOne("Tracker.Data.Models.User", null)
+                    .WithOne("Photo")
+                    .HasForeignKey("Tracker.Data.Models.UserPhoto", "UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("user_photos_user_id_fkey");
             });
 
         modelBuilder.Entity("Tracker.Data.Models.Bug", b =>
@@ -865,30 +938,28 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Attachments");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.Member", b =>
+        modelBuilder.Entity("Tracker.Data.Models.Membership", b =>
             {
-                b.Navigation("AttemptMemberNavigations");
+                b.Navigation("AssignedBugs");
 
-                b.Navigation("AttemptMembers");
-
-                b.Navigation("BugMemberNavigations");
-
-                b.Navigation("BugMembers");
+                b.Navigation("AuthoredBugs");
 
                 b.Navigation("Comments");
 
+                b.Navigation("HandledReports");
+
                 b.Navigation("Histories");
 
-                b.Navigation("ReportMemberNavigations");
+                b.Navigation("SubmittedAttempts");
 
-                b.Navigation("ReportMembers");
+                b.Navigation("SubmittedReports");
             });
 
         modelBuilder.Entity("Tracker.Data.Models.Project", b =>
             {
                 b.Navigation("Bugs");
 
-                b.Navigation("Members");
+                b.Navigation("Memberships");
 
                 b.Navigation("Reports");
             });
@@ -897,14 +968,16 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
             {
                 b.Navigation("Attachments");
 
-                b.Navigation("Bugs");
+                b.Navigation("CreatedBug");
             });
 
         modelBuilder.Entity("Tracker.Data.Models.User", b =>
             {
-                b.Navigation("Members");
+                b.Navigation("Memberships");
 
                 b.Navigation("Notifications");
+
+                b.Navigation("Photo");
             });
 #pragma warning restore 612, 618
     }

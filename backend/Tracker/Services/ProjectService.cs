@@ -14,13 +14,7 @@ public sealed class ProjectService(TrackerDbContext db)
         CreateProjectRequest request,
         CancellationToken ct = default)
     {
-        var project = new Project
-        {
-            Name = request.Name!.Trim(),
-            Description = request.Description!.Trim(),
-            RepositoryUrl = request.RepositoryUrl!.Trim(),
-            IsArchived = false,
-        };
+        var project = new Project(request.Name!, request.Description!, request.RepositoryUrl!);
         
         db.Projects.Add(project);
         await db.SaveChangesAsync(ct);
@@ -32,7 +26,7 @@ public sealed class ProjectService(TrackerDbContext db)
         AccountProfile profile,
         CancellationToken ct = default) => 
         await db.Projects.AsNoTracking()
-            .Where(p => !p.IsArchived && (profile.IsAdmin || p.Members.Any(m => m.UserId == profile.Id && m.IsActive)))
+            .Where(p => !p.IsArchived && (profile.IsAdmin || p.Memberships.Any(m => m.UserId == profile.Id && m.IsActive)))
             .OrderBy(p => p.Name).ThenBy(p => p.Id)
             .Select(p => new ProjectSummaryResponse(p.Id, p.Name, p.Description, p.RepositoryUrl)).ToListAsync(ct);
 
@@ -43,14 +37,14 @@ public sealed class ProjectService(TrackerDbContext db)
     {
         var project = await db.Projects.AsNoTracking()
             .Where(p => p.Id == projectId && !p.IsArchived &&
-                        (profile.IsAdmin || p.Members.Any(m => m.UserId == profile.Id && m.IsActive)))
+                        (profile.IsAdmin || p.Memberships.Any(m => m.UserId == profile.Id && m.IsActive)))
             .Select(p => new
             {
                 p.Id,
                 p.Name,
                 p.Description,
                 p.RepositoryUrl,
-                Membership = p.Members.Where(m => m.UserId == profile.Id && m.IsActive)
+                Membership = p.Memberships.Where(m => m.UserId == profile.Id && m.IsActive)
                     .Select(m => new { m.Id, m.Roles }).FirstOrDefault(),
                 Waiting = p.Bugs.Count(b => b.State == BugState.Waiting),
                 InWork = p.Bugs.Count(b => b.State == BugState.InWork),
@@ -89,11 +83,7 @@ public sealed class ProjectService(TrackerDbContext db)
         await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
         
         var project = await db.Projects.SingleOrDefaultAsync(p => p.Id == projectId && !p.IsArchived, ct);
-        if (project is null) return false;
-
-        if (request.Name is not null) project.Name = request.Name.Trim();
-        if (request.Description is not null) project.Description = request.Description.Trim();
-        if (request.RepositoryUrl is not null) project.RepositoryUrl = request.RepositoryUrl.Trim();
+        if (project is null || !project.Update(request.Name, request.Description, request.RepositoryUrl)) return false;
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -109,9 +99,7 @@ public sealed class ProjectService(TrackerDbContext db)
         await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
         
         var project = await db.Projects.SingleOrDefaultAsync(p => p.Id == projectId && !p.IsArchived, ct);
-        if (project is null) return false;
-
-        project.IsArchived = true;
+        if (project is null || !project.Archive()) return false;
         
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -124,10 +112,11 @@ public sealed class ProjectService(TrackerDbContext db)
         AccountProfile profile,
         CancellationToken ct = default)
     {
+        var visiblePhotos = db.Users.Where(UserPhoto.VisibleTo(profile.Id, profile.IsAdmin));
         var members = await db.Projects.AsNoTracking()
             .Where(p => p.Id == projectId && !p.IsArchived &&
-                        (profile.IsAdmin || p.Members.Any(m => m.UserId == profile.Id && m.IsActive)))
-            .Select(p => p.Members.OrderBy(m => m.User.DisplayName).ThenBy(m => m.Id)
+                        (profile.IsAdmin || p.Memberships.Any(m => m.UserId == profile.Id && m.IsActive)))
+            .Select(p => p.Memberships.OrderBy(m => m.User.DisplayName).ThenBy(m => m.Id)
                 .Select(m => new
                 {
                     m.Id,
@@ -135,7 +124,8 @@ public sealed class ProjectService(TrackerDbContext db)
                     m.User.Login,
                     m.User.DisplayName,
                     m.IsActive,
-                    m.Roles
+                    m.Roles,
+                    HasPhoto = visiblePhotos.Any(user => user.Id == m.UserId)
                 }).ToList()).SingleOrDefaultAsync(ct);
 
         return members?.Select(m =>
@@ -150,7 +140,8 @@ public sealed class ProjectService(TrackerDbContext db)
                 m.Login,
                 m.DisplayName,
                 m.IsActive,
-                roles);
+                roles,
+                m.HasPhoto ? AccountProfile.PhotoPath(m.UserId) : null);
         }).ToList();
     }
 
@@ -159,43 +150,27 @@ public sealed class ProjectService(TrackerDbContext db)
         AddProjectMemberRequest request,
         CancellationToken ct = default)
     {
+        var userId = request.UserId!.Value;
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await TransactionAdvisoryLocks.Shared(db, $"account:user:{userId}", ct);
         await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
 
-        var projectExists = await db.Projects.AnyAsync(p => p.Id == projectId && !p.IsArchived, ct);
-        if (!projectExists)
+        var project = await db.Projects.Include(p => p.Memberships.Where(m => m.UserId == userId))
+            .SingleOrDefaultAsync(p => p.Id == projectId && !p.IsArchived, ct);
+        if (project is null)
             return new AddProjectMemberResult(AddProjectMemberStatus.ProjectNotFound);
         
-        var userId = request.UserId!.Value;
-        var userExists = await db.Users.AnyAsync(u => u.Id == userId, ct);
-        if (!userExists)
+        var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId && u.IsActive, ct);
+        if (user is null)
             return new AddProjectMemberResult(AddProjectMemberStatus.UserNotFound);
-        
-        var member = await db.Members.SingleOrDefaultAsync(m => m.ProjectId == projectId && m.UserId == userId, ct);
-        if (member?.IsActive == true)
-            return new AddProjectMemberResult(AddProjectMemberStatus.AlreadyActive);
 
-
-        var roleMask =
-            request.Roles!.Aggregate(0, (current, roleName) => current | (int)Enum.Parse<ProjectRole>(roleName));
-
-        if (member is null)
-        {
-            member = new Member
-            {
-                ProjectId = projectId,
-                UserId = userId
-            };
-            db.Members.Add(member);
-        }
-
-        member.Roles = roleMask;
-        member.IsActive = true;
+        var status = project.AddMember(user, ParseRoles(request.Roles), out var member);
+        if (status != AddProjectMemberStatus.Added) return new AddProjectMemberResult(status);
         
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        return new AddProjectMemberResult(AddProjectMemberStatus.Added, member.Id);
+        return new AddProjectMemberResult(AddProjectMemberStatus.Added, member!.Id);
     }
 
     public async Task<ChangeProjectMemberRolesResult> ChangeProjectMemberRolesAsync(
@@ -207,21 +182,17 @@ public sealed class ProjectService(TrackerDbContext db)
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
 
-        var member = await db.Members.SingleOrDefaultAsync(m =>
+        var member = await db.Memberships.Include(m => m.Project).SingleOrDefaultAsync(m =>
             m.ProjectId == projectId && m.Id == memberId && m.IsActive && !m.Project.IsArchived, ct);
         if (member is null)
             return new ChangeProjectMemberRolesResult(ChangeProjectMemberRolesStatus.MemberNotFound);
 
-        var newRoles = request.Roles!.Aggregate(0, (current, roleName) => current | (int)Enum.Parse<ProjectRole>(roleName));
-        
-        var removedRoles = member.Roles & ~newRoles;
-        
-        var blockers = await GetBlockersAsync(projectId, memberId, removedRoles, request.ShowAllBlockers, ct);
-
-        if (blockers.Count > 0)
-            return new ChangeProjectMemberRolesResult(ChangeProjectMemberRolesStatus.OutstandingTasks, blockers);
-
-        member.Roles = newRoles;
+        var newRoles = ParseRoles(request.Roles);
+        var removedRoles = member.RolesRemovedBy(newRoles);
+        var blockers = await GetBlockersAsync(projectId, memberId, (int)removedRoles, request.ShowAllBlockers, ct);
+        var status = member.Project.ChangeMemberRoles(member, newRoles, blockers.Count > 0);
+        if (status != ChangeProjectMemberRolesStatus.Changed)
+            return new ChangeProjectMemberRolesResult(status, blockers);
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -238,18 +209,16 @@ public sealed class ProjectService(TrackerDbContext db)
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await TransactionAdvisoryLocks.Exclusive(db, $"project:{projectId}", ct);
         
-        var member = await db.Members.SingleOrDefaultAsync(m =>
+        var member = await db.Memberships.Include(m => m.Project).SingleOrDefaultAsync(m =>
             m.ProjectId == projectId && m.Id == memberId && m.IsActive && !m.Project.IsArchived, ct);
         if (member is null)
             return new ChangeProjectMemberRolesResult(ChangeProjectMemberRolesStatus.MemberNotFound);
 
         var blockers = await GetBlockersAsync(projectId, memberId, member.Roles, showAllBlockers, ct);
         
-        if (blockers.Count > 0)
-            return new ChangeProjectMemberRolesResult(ChangeProjectMemberRolesStatus.OutstandingTasks, blockers);
-        
-        
-        member.IsActive = false;
+        var status = member.Project.RemoveMember(member, blockers.Count > 0);
+        if (status != ChangeProjectMemberRolesStatus.Changed)
+            return new ChangeProjectMemberRolesResult(status, blockers);
         
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
@@ -258,7 +227,7 @@ public sealed class ProjectService(TrackerDbContext db)
     }
 
 
-    private async Task<List<ProjectMemberTaskBlocker>> GetBlockersAsync(
+    internal async Task<List<ProjectMemberTaskBlocker>> GetBlockersAsync(
         Guid projectId,
         Guid memberId,
         int roles,
@@ -271,8 +240,7 @@ public sealed class ProjectService(TrackerDbContext db)
         if ((roles & (int)ProjectRole.Developer) != 0)
         {
             var bugs = await db.Bugs.AsNoTracking()
-                .Where(b => b.ProjectId == projectId && b.AssigneeId == memberId &&
-                            (b.State == BugState.InWork || b.State == BugState.OnReview))
+                .Where(Membership.CurrentDeveloperTasks(projectId, memberId))
                 .OrderBy(b => b.Id).TakeIf(!showAllBlockers, 5)
                 .Select(b => new
                 {
@@ -293,8 +261,7 @@ public sealed class ProjectService(TrackerDbContext db)
         if ((roles & (int)ProjectRole.Tester) != 0)
         {
             var reports = await db.Reports.AsNoTracking()
-                .Where(r => r.ProjectId == projectId && r.HandlerId == memberId && 
-                            r.State == ReportState.InProcessing)
+                .Where(Membership.CurrentTesterTasks(projectId, memberId))
                 .OrderBy(r => r.Id).TakeIf(!showAllBlockers, 10)
                 .Select(r => new
                 {
@@ -327,7 +294,7 @@ public sealed class ProjectService(TrackerDbContext db)
 
         var roles = await db.Projects
             .Where(p => p.Id == projectId && !p.IsArchived)
-            .Select(p => profile.IsAdmin ? 0 : p.Members.Where(m => m.UserId == profile.Id && m.IsActive)
+            .Select(p => profile.IsAdmin ? 0 : p.Memberships.Where(m => m.UserId == profile.Id && m.IsActive)
                     .Select(m => (int?)m.Roles).FirstOrDefault()).SingleOrDefaultAsync(ct);
 
         if (roles is null)
@@ -336,21 +303,28 @@ public sealed class ProjectService(TrackerDbContext db)
         if ((roles.Value & (int)ProjectRole.TeamLead) == 0)
             return new DeveloperWorkloadResult(DeveloperWorkloadStatus.Forbidden);
 
-        
-        var developers = await db.Members.AsNoTracking()
-            .Where(m => m.ProjectId == projectId && m.IsActive && (m.Roles & (int)ProjectRole.Developer) != 0)
+        var workload = await db.Memberships.AsNoTracking()
+            .Where(Project.ActiveMembers(projectId, ProjectRole.Developer))
             .OrderBy(m => m.User.DisplayName).ThenBy(m => m.Id)
             .Skip(offset).Take(limit)
-            .Select(m => new DeveloperWorkloadResponse(
-                m.Id,
-                m.User.DisplayName,
-                m.BugMembers.Count(b => b.State == BugState.InWork),
-                m.BugMembers.Count(b => b.State == BugState.OnReview),
-                m.BugMembers.Count(b => b.State == BugState.Closed),
-                m.BugMembers.Where(b => b.State == BugState.InWork || b.State == BugState.OnReview).Min(b => b.Deadline)))
+            .Select(Project.GetDeveloperLoad())
             .ToListAsync(ct);
 
         await transaction.CommitAsync(ct);
+        var developers = workload.Select(load => new DeveloperWorkloadResponse(
+            load.MembershipId, load.DisplayName, load.InWork, load.OnReview, load.Closed,
+            load.NearestDeadline, load.UserId, load.HasPhoto ? AccountProfile.PhotoPath(load.UserId) : null)).ToList();
         return new DeveloperWorkloadResult(DeveloperWorkloadStatus.Success, developers);
+    }
+
+    private static ProjectRole ParseRoles(string[]? names)
+    {
+        ProjectRole roles = 0;
+        foreach (var name in names ?? [])
+        {
+            if (!Enum.TryParse<ProjectRole>(name, out var role) || !Enum.IsDefined(role)) return 0;
+            roles |= role;
+        }
+        return roles;
     }
 }

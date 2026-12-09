@@ -5,9 +5,9 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class HistoryConfiguration : IEntityTypeConfiguration<History>
+public sealed class HistoryEventConfiguration : IEntityTypeConfiguration<HistoryEvent>
 {
-    public void Configure(EntityTypeBuilder<History> entity)
+    public void Configure(EntityTypeBuilder<HistoryEvent> entity)
     {
         entity.HasKey(e => e.Id).HasName("history_pkey");
 
@@ -43,7 +43,7 @@ public sealed class HistoryConfiguration : IEntityTypeConfiguration<History>
         entity.Property(e => e.Reason).HasColumnName("reason");
         entity.Property(e => e.Property).HasColumnName("property");
 
-        entity.HasOne(d => d.Member).WithMany(p => p.Histories)
+        entity.HasOne(d => d.Actor).WithMany(p => p.Histories)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })
             .HasForeignKey(d => new { d.ProjectId, d.ActorId })
             .OnDelete(DeleteBehavior.Restrict)
@@ -54,7 +54,7 @@ public sealed class HistoryConfiguration : IEntityTypeConfiguration<History>
             .HasForeignKey(d => new { d.ProjectId, d.BugId })
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("history_project_id_bug_id_fkey");
-        
+
         entity.HasAlternateKey(e => new { e.BugId, e.OperationId, e.Property })
             .HasName("history_bug_id_operation_id_property_key");
     }

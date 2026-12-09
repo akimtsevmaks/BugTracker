@@ -8,5 +8,6 @@ public sealed record ListBugsRequest(
     BugState[]? States,
     BugPriority[]? Priorities,
     Guid? AssigneeId,
-    bool? Mine
+    bool? Mine,
+    BugState? FirstState = null
 );

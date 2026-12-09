@@ -1,3 +1,4 @@
+using Tracker.Data.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Tracker.DTOs;
 using Tracker.Infrastructure;
@@ -107,6 +108,7 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
         {
             AddProjectMemberStatus.ProjectNotFound => NotFound(),
             AddProjectMemberStatus.UserNotFound => BadRequest(new { status = 400, detail = "Участник не найден" }),
+            AddProjectMemberStatus.InvalidRoles => BadRequest(new { status = 400, detail = "Выберите роли участника" }),
             AddProjectMemberStatus.AlreadyActive => Conflict(new { status = 409, detail = "Участник уже состоит в проекте" }),
             _ => Ok(new AddProjectMemberResponse(result.MemberId!.Value))
         };
@@ -125,6 +127,8 @@ public sealed class ProjectController(ProjectService projectService, SessionServ
         return result.Status switch
         {
             ChangeProjectMemberRolesStatus.MemberNotFound => NotFound(),
+            ChangeProjectMemberRolesStatus.InvalidRoles =>
+                BadRequest(new { status = 400, detail = "Выберите роли участника" }),
             ChangeProjectMemberRolesStatus.OutstandingTasks => Conflict(new
             {
                 status = 409, detail = "У участника есть незавершенные задачи", blockers = result.Blockers

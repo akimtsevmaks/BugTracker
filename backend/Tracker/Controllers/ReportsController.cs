@@ -70,6 +70,9 @@ public sealed class ReportsController(ReportService reportService, SessionServic
             CreateReportStatus.Forbidden =>
                 StatusCode(403, new { status = 403, detail = "Нет прав для операции" }),
 
+            CreateReportStatus.InvalidInput =>
+                BadRequest(new { status = 400, detail = "Введите описание репорта и шаги воспроизведения" }),
+
             _ => Ok(new CreateReportResponse(result.ReportId!.Value))
         };
     }

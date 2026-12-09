@@ -32,12 +32,8 @@ public sealed class AdminInitialization()
             throw new InvalidOperationException("пароль админа 8-128 символов, не может состоять только из пробельных символов");
         }
 
-        var admin = new AdminAccount
-        {
-            Login = "admin",
-            DisplayName = "Администратор",
-            PasswordHash = hasher.HashPassword(null!, initialPassword)
-        };
+        var admin = new AdminAccount("admin", "Администратор");
+        admin.SetPassword(initialPassword, hasher);
 
         db.AdminAccounts.Add(admin);
         await db.SaveChangesAsync(ct);

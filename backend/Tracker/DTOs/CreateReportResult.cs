@@ -1,12 +1,6 @@
-namespace Tracker.DTOs;
+using Tracker.Data.Enums;
 
-public enum CreateReportStatus
-{
-    Created,
-    Unauthorized,
-    ProjectNotFound,
-    Forbidden
-}
+namespace Tracker.DTOs;
 
 public sealed record CreateReportResult(
     CreateReportStatus Status,

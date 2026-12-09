@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
+using Tracker.Data.Models;
 using Tracker.DTOs;
 using Tracker.Infrastructure;
 
@@ -23,14 +24,9 @@ public sealed class SessionService(TrackerDbContext db, PasswordHasher<object> h
 
         if (admin is null) return null;
 
-        var verificationResult = hasher.VerifyHashedPassword(admin, admin.PasswordHash, signInRequest.Password!);
-        
-        if (verificationResult == PasswordVerificationResult.Failed) return null;
+        if (!admin.CheckPassword(signInRequest.Password!, hasher)) return null;
 
-
-        var profile = new AccountProfile(admin.Id, admin.Login, admin.DisplayName, true);
-        
-        return new AuthenticatedSession(profile, GetCredentialVersion(admin.PasswordHash));
+        return CreateSession(admin, false);
     }
 
     public async Task<AuthenticatedSession?> AuthenticateUserAsync(
@@ -39,16 +35,13 @@ public sealed class SessionService(TrackerDbContext db, PasswordHasher<object> h
     {
         var normalizedLogin = signInRequest.Login!.Trim().ToLowerInvariant();
         
-        var user = await db.Users.AsNoTracking()
-            .SingleOrDefaultAsync(u => u.NormalizedLogin == normalizedLogin, ct);
-        
-        if (user is null) return null;
+        var result = await db.Users.AsNoTracking()
+            .Where(u => u.IsActive && u.NormalizedLogin == normalizedLogin)
+            .Select(u => new { User = u, HasPhoto = u.Photo != null })
+            .SingleOrDefaultAsync(ct);
 
-        var verificationResult = hasher.VerifyHashedPassword(null!, user.PasswordHash, signInRequest.Password!);
-        if (verificationResult == PasswordVerificationResult.Failed) return null;
-        
-        var profile = new AccountProfile(user.Id, user.Login, user.DisplayName, false);
-        return new AuthenticatedSession(profile, GetCredentialVersion(user.PasswordHash));
+        if (result is null || !result.User.CheckPassword(signInRequest.Password!, hasher)) return null;
+        return CreateSession(result.User, result.HasPhoto);
     }
     
     internal sealed record SessionIdentity(Guid Id, bool IsAdmin, string CredentialVersion)
@@ -99,13 +92,11 @@ public sealed class SessionService(TrackerDbContext db, PasswordHasher<object> h
         Guid userId,
         CancellationToken ct = default)
     {
-        var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(a => a.Id == userId, ct);
-        if (user is null) return null;
-        
-        // ReSharper disable once ConvertIfStatementToReturnStatement
-        if (!string.Equals(credentialVersion, GetCredentialVersion(user.PasswordHash))) return null;
-        
-        return new AccountProfile(user.Id, user.Login, user.DisplayName, false);
+        var result = await db.Users.AsNoTracking().Where(u => u.Id == userId && u.IsActive)
+            .Select(u => new { User = u, HasPhoto = u.Photo != null }).SingleOrDefaultAsync(ct);
+        if (result is null || credentialVersion != GetCredentialVersion(result.User.PasswordHash)) return null;
+
+        return AccountProfile.FromAccount(result.User, result.HasPhoto);
     }
     
     private async Task<AccountProfile?> GetCurrentAdminAsync(
@@ -119,7 +110,7 @@ public sealed class SessionService(TrackerDbContext db, PasswordHasher<object> h
         // ReSharper disable once ConvertIfStatementToReturnStatement
         if (!string.Equals(credentialVersion, GetCredentialVersion(admin.PasswordHash))) return null;
 
-        return new AccountProfile(admin.Id, admin.Login, admin.DisplayName, true);
+        return AccountProfile.FromAccount(admin, false);
     }
 
     public async Task<AuthenticatedSession?> ChangePasswordAsync(
@@ -133,23 +124,24 @@ public sealed class SessionService(TrackerDbContext db, PasswordHasher<object> h
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await TransactionAdvisoryLocks.Exclusive(db, session.LockKey, ct);
 
-        var user = await db.Users.SingleOrDefaultAsync(u => u.Id == session.Id, ct);
-        if (user is null) return null;
+        var result = await db.Users.Where(u => u.Id == session.Id && u.IsActive)
+            .Select(u => new { User = u, HasPhoto = u.Photo != null }).SingleOrDefaultAsync(ct);
+        if (result is null) return null;
+        var user = result.User;
 
-        if (!string.Equals(session.CredentialVersion, GetCredentialVersion(user.PasswordHash))) return null;
+        if (session.CredentialVersion != GetCredentialVersion(user.PasswordHash)) return null;
+        if (!user.CheckPassword(request.CurrentPassword!, hasher)) return null;
 
-        var passwordCheck = hasher.VerifyHashedPassword(null!, user.PasswordHash, request.CurrentPassword!);
-        if (passwordCheck == PasswordVerificationResult.Failed) return null;
-
-        user.PasswordHash = hasher.HashPassword(null!, request.NewPassword!);
+        user.SetPassword(request.NewPassword!, hasher);
         
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         
-        var profile = new AccountProfile(user.Id, user.Login, user.DisplayName, false);
-        return new AuthenticatedSession(profile, GetCredentialVersion(user.PasswordHash));
+        return CreateSession(user, result.HasPhoto);
     }
-    
+
+    private static AuthenticatedSession CreateSession(Account account, bool hasPhoto) =>
+        new(AccountProfile.FromAccount(account, hasPhoto), GetCredentialVersion(account.PasswordHash));
     
     private static string GetCredentialVersion(string passwordHash) => 
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(passwordHash)));

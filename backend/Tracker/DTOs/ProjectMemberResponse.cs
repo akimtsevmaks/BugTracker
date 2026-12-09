@@ -6,5 +6,6 @@ public sealed record ProjectMemberResponse(
     string Login,
     string DisplayName,
     bool IsActive,
-    string[] Roles
+    string[] Roles,
+    string? PhotoUrl
     );

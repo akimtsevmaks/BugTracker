@@ -30,7 +30,7 @@ public static class AdminPasswordReset
         
         await TransactionAdvisoryLocks.Exclusive(db, $"account:admin:{admin.Id}", ct);
         
-        admin.PasswordHash = hasher.HashPassword(null!, newPassword);
+        admin.SetPassword(newPassword, hasher);
         
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

@@ -31,10 +31,11 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
         entity.Property(e => e.Id)
             .HasDefaultValueSql("uuidv7()")
             .HasColumnName("id").Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Ignore);
-        entity.Property(e => e.Content).HasColumnName("content");
+        entity.Property(e => e.Content).HasColumnName("content").HasColumnType("bugtracker.nonempty").IsRequired();
         entity.Property(e => e.ReproductionSteps)
             .HasColumnName("reproduction_steps")
-            .HasColumnType("bugtracker.nonempty");
+            .HasColumnType("bugtracker.nonempty")
+            .IsRequired();
         entity.Property(e => e.CreatedAt)
             .HasDefaultValueSql("now()")
             .HasColumnName("created_at");
@@ -53,13 +54,13 @@ public sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("reports_project_id_fkey");
 
-        entity.HasOne(d => d.Member).WithMany(p => p.ReportMembers)
+        entity.HasOne(d => d.Handler).WithMany(p => p.HandledReports)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })
             .HasForeignKey(d => new { d.ProjectId, d.HandlerId })
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("reports_project_id_handler_id_fkey");
 
-        entity.HasOne(d => d.MemberNavigation).WithMany(p => p.ReportMemberNavigations)
+        entity.HasOne(d => d.Sender).WithMany(p => p.SubmittedReports)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })
             .HasForeignKey(d => new { d.ProjectId, d.SenderId })
             .OnDelete(DeleteBehavior.Restrict)

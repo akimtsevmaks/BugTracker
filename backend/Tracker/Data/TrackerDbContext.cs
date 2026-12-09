@@ -7,11 +7,11 @@ public sealed class TrackerDbContext(DbContextOptions<TrackerDbContext> options)
 {
     public DbSet<AdminAccount> AdminAccounts => Set<AdminAccount>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
-    public DbSet<Attempt> Attempts => Set<Attempt>();
+    public DbSet<FixAttempt> Attempts => Set<FixAttempt>();
     public DbSet<Bug> Bugs => Set<Bug>();
     public DbSet<Comment> Comments => Set<Comment>();
-    public DbSet<History> Histories => Set<History>();
-    public DbSet<Member> Members => Set<Member>();
+    public DbSet<HistoryEvent> Histories => Set<HistoryEvent>();
+    public DbSet<Membership> Memberships => Set<Membership>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<Report> Reports => Set<Report>();

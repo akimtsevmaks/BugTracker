@@ -23,7 +23,7 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
 
         return await db.Projects.AsNoTracking()
             .Where(p => p.Id == projectId && !p.IsArchived &&
-                        (profile.IsAdmin || p.Members.Any(m => m.UserId == profile.Id && m.IsActive)))
+                        (profile.IsAdmin || p.Memberships.Any(m => m.UserId == profile.Id && m.IsActive)))
             .Select(p => p.Reports
                 .Where(r => states.Length == 0 || Enumerable.Contains(states, r.State))
                 .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
@@ -35,8 +35,8 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
                     r.CreatedAt,
                     r.HandlerId,
                     r.Version,
-                    r.MemberNavigation.User.DisplayName,
-                    r.Member != null ? r.Member.User.DisplayName : null)).ToList())
+                    r.Sender.User.DisplayName,
+                    r.Handler != null ? r.Handler.User.DisplayName : null)).ToList())
             .SingleOrDefaultAsync(ct);
     }
 
@@ -46,47 +46,28 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         AccountProfile profile,
         CancellationToken ct = default)
     {
-        var report = await db.Reports.AsNoTracking()
+        var card = await db.Reports.AsNoTracking().Include(r => r.Project)
             .Where(r => r.ProjectId == projectId && r.Id == reportId && !r.Project.IsArchived &&
-                        (profile.IsAdmin || r.Project.Members.Any(m => m.UserId == profile.Id && m.IsActive)))
+                        (profile.IsAdmin || r.Project.Memberships.Any(m => m.UserId == profile.Id && m.IsActive)))
             .Select(r => new
             {
-                r.Id,
-                r.Content,
-                r.ReproductionSteps,
-                r.State,
-                r.CreatedAt,
-                r.HandlerId,
-                r.Explanation,
-                r.Version,
-                BugId = r.Bugs.Select(b => (Guid?)b.Id).FirstOrDefault(),
-                Source = r.MemberNavigation.User.DisplayName,
-                HandlerName = r.Member != null ? r.Member.User.DisplayName : null,
+                Report = r,
+                BugId = r.CreatedBug != null ? (Guid?)r.CreatedBug.Id : null,
+                Source = r.Sender.User.DisplayName,
+                HandlerName = r.Handler != null ? r.Handler.User.DisplayName : null,
                 Attachments = r.Attachments.Select(a => new ReportAttachmentResponse(a.Id, a.FileName)).ToList(),
-                Viewer = r.Project.Members.Where(m => m.UserId == profile.Id && m.IsActive)
-                    .Select(m => new { m.Id, m.Roles }).FirstOrDefault()
+                Viewer = r.Project.Memberships.FirstOrDefault(m => !profile.IsAdmin && m.UserId == profile.Id && m.IsActive)
             }).SingleOrDefaultAsync(ct);
 
-        if (report is null) return null;
+        if (card is null) return null;
 
+        var report = card.Report;
         List<string> actions = [];
-
-        
-        // ReSharper disable once InvertIf
-        if (!profile.IsAdmin && report.Viewer is not null && (report.Viewer.Roles & (int)ProjectRole.Tester) != 0)
+        if (card.Viewer is { } viewer)
         {
-            // ReSharper disable once ConvertIfStatementToSwitchStatement
-            if (report.State == ReportState.NotProcessed)
-                actions.Add("take");
-
-            // ReSharper disable once InvertIf
-            if (report.State == ReportState.InProcessing && report.HandlerId == report.Viewer.Id)
-            {
-                actions.Add("complete");
-
-                if (report.BugId is null)
-                    actions.Add("createBug");
-            }
+            if (report.CanTake(viewer) == ReportActionStatus.Succeeded) actions.Add("take");
+            if (report.CanComplete(viewer) == ReportActionStatus.Succeeded) actions.Add("complete");
+            if (report.CanCreateBug(viewer, card.BugId.HasValue) == BugActionStatus.Succeeded) actions.Add("createBug");
         }
 
         return new ReportDetailsResponse(
@@ -98,10 +79,10 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
             report.HandlerId,
             report.Explanation,
             report.Version,
-            report.BugId,
-            report.Source,
-            report.HandlerName,
-            report.Attachments,
+            card.BugId,
+            card.Source,
+            card.HandlerName,
+            card.Attachments,
             actions);
     }
 
@@ -126,24 +107,15 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
 
         await TransactionAdvisoryLocks.Shared(db, $"project:{projectId}", ct);
 
-        var member = await db.Members.SingleOrDefaultAsync(
+        var member = await db.Memberships.Include(m => m.Project).SingleOrDefaultAsync(
             m => m.ProjectId == projectId && m.UserId == profile.Id && m.IsActive && !m.Project.IsArchived, ct);
 
         if (member is null)
             return new CreateReportResult(CreateReportStatus.ProjectNotFound);
 
-        if ((member.Roles & (int)ProjectRole.Developer) == 0)
-            return new CreateReportResult(CreateReportStatus.Forbidden);
-
-        var report = new Report
-        {
-            ProjectId = projectId,
-            SenderId = member.Id,
-            Attachments = request.Files.Select(AttachmentService.CreateAttachment).ToList(),
-            Content = request.Content!.Trim(),
-            ReproductionSteps = request.ReproductionSteps!.Trim(),
-            State = ReportState.NotProcessed
-        };
+        var status = Report.Submit(member.Project, member, request.Content, request.ReproductionSteps,
+            request.Files.Select(AttachmentService.CreateAttachment), out var report);
+        if (report is null) return new CreateReportResult(status);
 
         db.Reports.Add(report);
 
@@ -209,43 +181,24 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
         await TransactionAdvisoryLocks.Shared(db, $"project:{projectId}", ct);
         await TransactionAdvisoryLocks.Exclusive(db, $"report:{reportId}", ct);
         
-        var member = await db.Members.SingleOrDefaultAsync(
+        var member = await db.Memberships.SingleOrDefaultAsync(
             m => m.ProjectId == projectId && m.UserId == profile.Id && m.IsActive && !m.Project.IsArchived, ct);
         
         if (member is null)
             return ReportActionStatus.NotFound;
 
-        if ((member.Roles & (int)ProjectRole.Tester) == 0)
+        if (!member.HasRole(ProjectRole.Tester))
             return ReportActionStatus.Forbidden;
 
 
-        var report = await db.Reports.SingleOrDefaultAsync(r => r.ProjectId == projectId && r.Id == reportId, ct);
+        var report = await db.Reports.Include(r => r.Project)
+            .SingleOrDefaultAsync(r => r.ProjectId == projectId && r.Id == reportId, ct);
         
         if (report is null)
             return ReportActionStatus.NotFound;
         
-        if (version.HasValue && version.Value != report.Version)
-            return ReportActionStatus.Conflict;
-
-
-        if (complete)
-        {
-            if (report.State != ReportState.InProcessing || report.HandlerId != member.Id)
-                return ReportActionStatus.Conflict;
-
-            report.State = ReportState.Processed;
-            report.Explanation = string.IsNullOrWhiteSpace(explanation) ? null : explanation.Trim();
-        }
-        else
-        {
-            if (report.State != ReportState.NotProcessed)
-                return ReportActionStatus.Conflict;
-            
-            report.HandlerId = member.Id;
-            report.State = ReportState.InProcessing;
-        }
-
-        report.Version++;
+        var status = complete ? report.Complete(member, explanation, version) : report.Take(member, version);
+        if (status != ReportActionStatus.Succeeded) return status;
 
         try
         {

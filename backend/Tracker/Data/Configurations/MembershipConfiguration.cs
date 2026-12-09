@@ -5,9 +5,9 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
+public sealed class MembershipConfiguration : IEntityTypeConfiguration<Membership>
 {
-    public void Configure(EntityTypeBuilder<Member> entity)
+    public void Configure(EntityTypeBuilder<Membership> entity)
     {
         entity.HasKey(e => e.Id).HasName("members_pkey");
 
@@ -31,12 +31,12 @@ public sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
         entity.Property(e => e.Roles).HasColumnName("roles");
         entity.Property(e => e.UserId).HasColumnName("user_id");
 
-        entity.HasOne(d => d.Project).WithMany(p => p.Members)
+        entity.HasOne(d => d.Project).WithMany(p => p.Memberships)
             .HasForeignKey(d => d.ProjectId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("members_project_id_fkey");
 
-        entity.HasOne(d => d.User).WithMany(p => p.Members)
+        entity.HasOne(d => d.User).WithMany(p => p.Memberships)
             .HasForeignKey(d => d.UserId)
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("members_user_id_fkey");

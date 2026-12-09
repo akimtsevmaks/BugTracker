@@ -22,7 +22,7 @@ public sealed class AttachmentService(TrackerDbContext db, SessionService sessio
         if (profile is null) return BugActionStatus.Unauthorized;
         if (profile.IsAdmin) return BugActionStatus.Forbidden;
 
-        var roles = await db.Members
+        var roles = await db.Memberships
             .Where(m => m.ProjectId == projectId && m.UserId == profile.Id && m.IsActive && !m.Project.IsArchived)
             .Select(m => (int?)m.Roles).SingleOrDefaultAsync(ct);
 
@@ -37,12 +37,7 @@ public sealed class AttachmentService(TrackerDbContext db, SessionService sessio
         return state == BugState.Closed ? BugActionStatus.Conflict : BugActionStatus.Succeeded;
     }
 
-    internal static Attachment CreateAttachment(UploadedFile file) => new()
-    {
-        FileName = file.FileName,
-        ContentType = "application/octet-stream",
-        Bytes = file.Bytes
-    };
+    internal static Attachment CreateAttachment(UploadedFile file) => new(file.FileName, file.Bytes);
     
     
     public Task<DownloadAttachmentResponse?> GetAttachmentAsync(
@@ -51,7 +46,7 @@ public sealed class AttachmentService(TrackerDbContext db, SessionService sessio
         CancellationToken ct = default)
     {
         var projectIds = db.Projects.Where(p =>
-                !p.IsArchived && (profile.IsAdmin || p.Members.Any(m => m.UserId == profile.Id && m.IsActive)))
+                !p.IsArchived && (profile.IsAdmin || p.Memberships.Any(m => m.UserId == profile.Id && m.IsActive)))
             .Select(p => p.Id);
 
         return db.Attachments.AsNoTracking()

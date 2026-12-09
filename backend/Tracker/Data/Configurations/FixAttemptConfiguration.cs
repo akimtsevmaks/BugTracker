@@ -5,9 +5,9 @@ using Tracker.Data.Models;
 
 namespace Tracker.Data.Configurations;
 
-public sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
+public sealed class FixAttemptConfiguration : IEntityTypeConfiguration<FixAttempt>
 {
-    public void Configure(EntityTypeBuilder<Attempt> entity)
+    public void Configure(EntityTypeBuilder<FixAttempt> entity)
     {
         entity.HasKey(e => e.Id).HasName("attempts_pkey");
 
@@ -39,8 +39,6 @@ public sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
 
         entity.HasIndex(e => new { e.ProjectId, e.BugId }, "attempts_project_id_bug_id_idx");
 
-        entity.HasIndex(e => new { e.ProjectId, e.ReviewerId }, "attempts_project_id_reviewer_id_idx");
-
         entity.HasIndex(e => new { e.ProjectId, e.SubmittedById }, "attempts_project_id_submitted_by_id_idx");
 
         entity.Property(e => e.Id)
@@ -51,11 +49,18 @@ public sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
             .HasDefaultValueSql("now()")
             .HasColumnName("created_at");
         entity.Property(e => e.ProjectId).HasColumnName("project_id");
-        entity.Property(e => e.Reason).HasColumnName("reason").HasColumnType("bugtracker.nonempty");
-        entity.Property(e => e.ReviewedAt).HasColumnName("reviewed_at");
         entity.Property(e => e.ReviewerId).HasColumnName("reviewer_id");
+        entity.HasIndex(e => new { e.ProjectId, e.ReviewerId }, "attempts_project_id_reviewer_id_idx");
         entity.Property(e => e.SubmittedById).HasColumnName("submitted_by_id");
-        entity.Property(e => e.Result).HasColumnName("result");
+        entity.OwnsOne(e => e.Review, review =>
+        {
+            review.WithOwner(r => r.Attempt);
+            review.Ignore(r => r.ReviewerId);
+            review.Ignore(r => r.Reviewer);
+            review.Property(r => r.Result).HasColumnName("result");
+            review.Property(r => r.Reason).HasColumnName("reason").HasColumnType("bugtracker.nonempty");
+            review.Property(r => r.ReviewedAt).HasColumnName("reviewed_at");
+        });
         entity.Property(e => e.Links)
             .HasColumnName("links")
             .HasColumnType("bugtracker.nonempty[]");
@@ -66,13 +71,13 @@ public sealed class AttemptConfiguration : IEntityTypeConfiguration<Attempt>
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("attempts_project_id_bug_id_fkey");
 
-        entity.HasOne(d => d.Member).WithMany(p => p.AttemptMembers)
-            .HasPrincipalKey(p => new { p.ProjectId, p.Id })
+        entity.HasOne(d => d.Reviewer).WithMany()
+            .HasPrincipalKey(m => new { m.ProjectId, m.Id })
             .HasForeignKey(d => new { d.ProjectId, d.ReviewerId })
             .OnDelete(DeleteBehavior.Restrict)
             .HasConstraintName("attempts_project_id_reviewer_id_fkey");
 
-        entity.HasOne(d => d.MemberNavigation).WithMany(p => p.AttemptMemberNavigations)
+        entity.HasOne(d => d.SubmittedBy).WithMany(p => p.SubmittedAttempts)
             .HasPrincipalKey(p => new { p.ProjectId, p.Id })
             .HasForeignKey(d => new { d.ProjectId, d.SubmittedById })
             .OnDelete(DeleteBehavior.Restrict)

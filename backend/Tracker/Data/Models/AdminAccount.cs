@@ -1,10 +1,8 @@
 namespace Tracker.Data.Models;
 
-public sealed class AdminAccount
+public sealed class AdminAccount : Account
 {
-    public Guid Id { get; set; }
-    public string Login { get; set; } = null!;
-    public string NormalizedLogin { get; set; } = null!;
-    public string DisplayName { get; set; } = null!;
-    public string PasswordHash { get; set; } = null!;
+    private AdminAccount() { }
+
+    public AdminAccount(string login, string displayName) : base(login, displayName) { }
 }
