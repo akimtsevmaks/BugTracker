@@ -92,24 +92,3 @@ async function loadNotifications()
 }
 
 loadNotifications();
-
-const notificationSettings = document.querySelector('.notification-settings');
-const savedChannels = JSON.parse(localStorage.getItem('notification-channels') || '[]');
-
-notificationSettings.querySelectorAll('[name=channels]').forEach(checkbox =>
-{
-    checkbox.checked = savedChannels.includes(checkbox.value);
-});
-
-notificationSettings.addEventListener('submit', event =>
-{
-    event.preventDefault();
-
-    const channels = Array.from(
-        notificationSettings.querySelectorAll('[name=channels]:checked'),
-        checkbox => checkbox.value
-    );
-
-    localStorage.setItem('notification-channels', JSON.stringify(channels));
-    showPopup('НАСТРОЙКИ СОХРАНЕНЫ!');
-});

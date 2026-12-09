@@ -651,19 +651,6 @@ input::placeholder, textarea::placeholder
     margin-bottom: 25px;
 }
 
-.profile-contacts
-{
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 25px;
-}
-
-.profile-contacts .text-link
-{
-    font-size: 24px;
-}
-
 .profile-photo
 {
     width: 369px;
@@ -899,11 +886,6 @@ dialog h2
     }
 
     .profile-information h1
-    {
-        font-size: 20px;
-    }
-
-    .profile-contacts .text-link
     {
         font-size: 20px;
     }

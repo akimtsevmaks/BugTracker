@@ -2,86 +2,15 @@
 {
     width: 968px;
     max-width: 100%;
-    padding-top: 40px;
-}
-
-.notification-settings
-{
-    margin-bottom: 30px;
-    padding: 8px 12px 10px;
-}
-
-.notification-channels
-{
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 24px;
-    color: #3b3a3a;
-    font-weight: 700;
-}
-
-.notification-channels > span
-{
-    text-transform: uppercase;
-}
-
-.notification-channels label
-{
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.notification-channels input
-{
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    border: 1px solid var(--blue);
-    border-radius: 4px;
-    display: grid;
-    place-items: center;
-    color: white;
-}
-
-.notification-channels input:checked
-{
-    background: var(--blue);
-}
-
-.notification-channels input:checked::after
-{
-    content: "✓";
-    font-size: 14px;
-}
-
-.notification-settings-actions
-{
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 28px;
-}
-
-.notification-settings-actions .button
-{
-    min-height: 34px;
-    padding: 6px 10px;
-    font-size: 14px;
-}
-
-.notification-settings-actions button[type="submit"]
-{
-    min-width: 126px;
+    padding-top: 24px;
 }
 
 .notification-list
 {
     display: flex;
     flex-direction: column;
-    gap: 22px;
-    max-height: calc(100vh - 246px);
+    gap: 10px;
+    max-height: calc(100dvh - 120px);
     padding: 15px 12px;
 }
 
@@ -110,12 +39,4 @@
 .notification-card a
 {
     color: var(--blue);
-}
-
-@media (max-width: 540px)
-{
-    .notification-settings-actions
-    {
-        flex-direction: column;
-    }
 }

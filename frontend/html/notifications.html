@@ -27,29 +27,6 @@
       <h1 class="visually-hidden">
         Уведомления
       </h1>
-      <form class="panel notification-settings" novalidate>
-        <div class="notification-channels">
-          <span>
-            Получать уведомления также в:
-          </span>
-          <label>
-            <input type="checkbox" name="channels" value="telegram">
-            Telegram
-          </label>
-          <label>
-            <input type="checkbox" name="channels" value="gmail">
-            Gmail
-          </label>
-        </div>
-        <div class="notification-settings-actions">
-          <button class="button" type="button">
-            Ссылка в бота / приложить ссылку
-          </button>
-          <button class="button" type="submit">
-            Сохранить
-          </button>
-        </div>
-      </form>
       <section class="panel notification-list scroll-area" id="notification-list"></section>
 
       <template id="notification-template">
@@ -59,6 +36,5 @@
         </article>
       </template>
     </main>
-    <div class="popup-stack" role="status"></div>
   </body>
 </html>
