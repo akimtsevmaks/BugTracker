@@ -10,6 +10,5 @@ public sealed class Project
     
     public ICollection<Bug> Bugs { get; set; } = [];
     public ICollection<Member> Members { get; set; } = [];
-    public ICollection<ReportSource> ReportSources { get; set; } = [];
     public ICollection<Report> Reports { get; set; } = [];
 }

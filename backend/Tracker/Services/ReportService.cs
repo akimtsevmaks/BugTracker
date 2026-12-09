@@ -1,4 +1,3 @@
-using System.Net.Mail;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using Tracker.Data;
@@ -36,7 +35,7 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
                     r.CreatedAt,
                     r.HandlerId,
                     r.Version,
-                    r.ReportSource != null ? r.ReportSource.Name : r.MemberNavigation!.User.DisplayName,
+                    r.MemberNavigation.User.DisplayName,
                     r.Member != null ? r.Member.User.DisplayName : null)).ToList())
             .SingleOrDefaultAsync(ct);
     }
@@ -61,7 +60,7 @@ public sealed class ReportService(TrackerDbContext db, SessionService sessionSer
                 r.Explanation,
                 r.Version,
                 BugId = r.Bugs.Select(b => (Guid?)b.Id).FirstOrDefault(),
-                Source = r.ReportSource != null ? r.ReportSource.Name : r.MemberNavigation!.User.DisplayName,
+                Source = r.MemberNavigation.User.DisplayName,
                 HandlerName = r.Member != null ? r.Member.User.DisplayName : null,
                 Attachments = r.Attachments.Select(a => new ReportAttachmentResponse(a.Id, a.FileName)).ToList(),
                 Viewer = r.Project.Members.Where(m => m.UserId == profile.Id && m.IsActive)

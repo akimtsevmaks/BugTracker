@@ -17,7 +17,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206135915_RemoveAdminNotificationChannels";
+    public override string LastMigrationId => "20261208201635_KeepOnlyInternalWorkflows";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -29,8 +29,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "attempt_result", new[] { "accepted", "returned" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "bug_priority", new[] { "low", "medium", "high" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "bug_state", new[] { "waiting", "in_work", "on_review", "closed" });
-        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "channel_type", new[] { "telegram", "gmail" });
-        NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "delivery_status", new[] { "pending", "sending", "sent", "failed" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "history_property", new[] { "state", "assignee", "priority", "deadline", "release_url" });
         NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "bugtracker", "report_state", new[] { "not_processed", "in_processing", "processed" });
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -291,43 +289,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.Channel", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id")
-                    .HasDefaultValueSql("uuidv7()");
-
-                b.Property<string>("Destination")
-                    .IsRequired()
-                    .HasColumnType("text")
-                    .HasColumnName("destination");
-
-                b.Property<bool>("Enabled")
-                    .HasColumnType("boolean")
-                    .HasColumnName("enabled");
-
-                b.Property<ChannelType>("Type")
-                    .HasColumnType("bugtracker.channel_type")
-                    .HasColumnName("channel");
-
-                b.Property<Guid>("UserId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("user_id");
-
-                b.HasKey("Id")
-                    .HasName("channels_pkey");
-
-                b.HasAlternateKey("UserId", "Type")
-                    .HasName("channels_user_id_channel_key");
-
-                b.ToTable("channels", "bugtracker", t =>
-                    {
-                        t.HasCheckConstraint("channels_check", "NOT enabled OR destination ~ '[^[:space:]]'");
-                    });
-            });
-
         modelBuilder.Entity("Tracker.Data.Models.Comment", b =>
             {
                 b.Property<Guid>("Id")
@@ -373,58 +334,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex(new[] { "ProjectId", "BugId" }, "comments_project_id_bug_id_idx");
 
                 b.ToTable("comments", "bugtracker");
-            });
-
-        modelBuilder.Entity("Tracker.Data.Models.Delivery", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id")
-                    .HasDefaultValueSql("uuidv7()");
-
-                b.Property<int>("Attempts")
-                    .HasColumnType("integer")
-                    .HasColumnName("attempts");
-
-                b.Property<ChannelType>("Channel")
-                    .HasColumnType("bugtracker.channel_type")
-                    .HasColumnName("channel");
-
-                b.Property<string>("Destination")
-                    .IsRequired()
-                    .HasColumnType("bugtracker.nonempty")
-                    .HasColumnName("destination");
-
-                b.Property<string>("LastError")
-                    .HasColumnType("text")
-                    .HasColumnName("last_error");
-
-                b.Property<DateTime>("NextTryAt")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("next_try_at");
-
-                b.Property<Guid>("NotificationId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("notification_id");
-
-                b.Property<DeliveryStatus>("Status")
-                    .HasColumnType("bugtracker.delivery_status")
-                    .HasColumnName("status");
-
-                b.HasKey("Id")
-                    .HasName("deliveries_pkey");
-
-                b.HasAlternateKey("NotificationId", "Channel")
-                    .HasName("deliveries_notification_id_channel_key");
-
-                b.HasIndex(new[] { "NextTryAt", "Id" }, "deliveries_next_try_at_id_idx")
-                    .HasFilter("(status = ANY (ARRAY['pending'::delivery_status, 'sending'::delivery_status]))");
-
-                b.ToTable("deliveries", "bugtracker", t =>
-                    {
-                        t.HasCheckConstraint("deliveries_attempts_check", "attempts >= 0");
-                    });
             });
 
         modelBuilder.Entity("Tracker.Data.Models.History", b =>
@@ -633,14 +542,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bugtracker.nonempty")
                     .HasColumnName("explanation");
 
-                b.Property<string>("ExternalId")
-                    .HasColumnType("bugtracker.nonempty")
-                    .HasColumnName("external_id");
-
-                b.Property<Guid?>("ExternalSourceId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("external_source_id");
-
                 b.Property<Guid?>("HandlerId")
                     .HasColumnType("uuid")
                     .HasColumnName("handler_id");
@@ -653,7 +554,7 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bugtracker.nonempty")
                     .HasColumnName("reproduction_steps");
 
-                b.Property<Guid?>("SenderId")
+                b.Property<Guid>("SenderId")
                     .HasColumnType("uuid")
                     .HasColumnName("sender_id");
 
@@ -674,12 +575,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.HasAlternateKey("ProjectId", "Id")
                     .HasName("reports_project_id_id_key");
 
-                b.HasIndex(new[] { "ExternalSourceId", "ExternalId" }, "reports_external_source_id_external_id_idx")
-                    .IsUnique()
-                    .HasFilter("(external_source_id IS NOT NULL)");
-
-                b.HasIndex(new[] { "ProjectId", "ExternalSourceId" }, "reports_project_id_external_source_id_idx");
-
                 b.HasIndex(new[] { "ProjectId", "HandlerId" }, "reports_project_id_handler_id_idx");
 
                 b.HasIndex(new[] { "ProjectId", "SenderId" }, "reports_project_id_sender_id_idx");
@@ -688,54 +583,10 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("reports", "bugtracker", t =>
                     {
-                        t.HasCheckConstraint("reports_check", "(sender_id IS NOT NULL AND external_source_id IS NULL AND external_id IS NULL)\r\nOR (sender_id IS NULL AND external_source_id IS NOT NULL AND external_id IS NOT NULL)");
-
                         t.HasCheckConstraint("reports_check1", "(state = 'not_processed' AND handler_id IS NULL AND explanation IS NULL)\r\nOR (state = 'in_processing' AND handler_id IS NOT NULL AND explanation IS NULL)\r\nOR (state = 'processed' AND handler_id IS NOT NULL)");
 
                         t.HasCheckConstraint("reports_version_check", "version > 0");
                     });
-            });
-
-        modelBuilder.Entity("Tracker.Data.Models.ReportSource", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id")
-                    .HasDefaultValueSql("uuidv7()");
-
-                b.Property<string>("KeyHash")
-                    .HasColumnType("text")
-                    .HasColumnName("key_hash");
-
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("bugtracker.nonempty")
-                    .HasColumnName("name");
-
-                b.Property<string>("NormalizedName")
-                    .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("text")
-                    .HasColumnName("normalized_name")
-                    .HasComputedColumnSql("lower(btrim((name)::text))", true);
-
-                b.Property<Guid>("ProjectId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("project_id");
-
-                b.HasKey("Id")
-                    .HasName("report_sources_pkey");
-
-                b.HasAlternateKey("ProjectId", "Id")
-                    .HasName("report_sources_project_id_id_key");
-
-                b.HasIndex(new[] { "KeyHash" }, "report_sources_key_hash_key")
-                    .IsUnique();
-
-                b.HasIndex(new[] { "ProjectId", "NormalizedName" }, "report_sources_project_id_normalized_name_key")
-                    .IsUnique();
-
-                b.ToTable("report_sources", "bugtracker");
             });
 
         modelBuilder.Entity("Tracker.Data.Models.User", b =>
@@ -877,18 +728,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Report");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.Channel", b =>
-            {
-                b.HasOne("Tracker.Data.Models.User", "User")
-                    .WithMany("Channels")
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("channels_user_id_fkey");
-
-                b.Navigation("User");
-            });
-
         modelBuilder.Entity("Tracker.Data.Models.Comment", b =>
             {
                 b.HasOne("Tracker.Data.Models.Member", "Member")
@@ -910,18 +749,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Bug");
 
                 b.Navigation("Member");
-            });
-
-        modelBuilder.Entity("Tracker.Data.Models.Delivery", b =>
-            {
-                b.HasOne("Tracker.Data.Models.Notification", "Notification")
-                    .WithMany("Deliveries")
-                    .HasForeignKey("NotificationId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("deliveries_notification_id_fkey");
-
-                b.Navigation("Notification");
             });
 
         modelBuilder.Entity("Tracker.Data.Models.History", b =>
@@ -998,13 +825,6 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasConstraintName("reports_project_id_fkey");
 
-                b.HasOne("Tracker.Data.Models.ReportSource", "ReportSource")
-                    .WithMany("Reports")
-                    .HasForeignKey("ProjectId", "ExternalSourceId")
-                    .HasPrincipalKey("ProjectId", "Id")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .HasConstraintName("reports_project_id_external_source_id_fkey");
-
                 b.HasOne("Tracker.Data.Models.Member", "Member")
                     .WithMany("ReportMembers")
                     .HasForeignKey("ProjectId", "HandlerId")
@@ -1017,25 +837,12 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ProjectId", "SenderId")
                     .HasPrincipalKey("ProjectId", "Id")
                     .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
                     .HasConstraintName("reports_project_id_sender_id_fkey");
 
                 b.Navigation("Member");
 
                 b.Navigation("MemberNavigation");
-
-                b.Navigation("Project");
-
-                b.Navigation("ReportSource");
-            });
-
-        modelBuilder.Entity("Tracker.Data.Models.ReportSource", b =>
-            {
-                b.HasOne("Tracker.Data.Models.Project", "Project")
-                    .WithMany("ReportSources")
-                    .HasForeignKey("ProjectId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired()
-                    .HasConstraintName("report_sources_project_id_fkey");
 
                 b.Navigation("Project");
             });
@@ -1077,18 +884,11 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ReportMembers");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.Notification", b =>
-            {
-                b.Navigation("Deliveries");
-            });
-
         modelBuilder.Entity("Tracker.Data.Models.Project", b =>
             {
                 b.Navigation("Bugs");
 
                 b.Navigation("Members");
-
-                b.Navigation("ReportSources");
 
                 b.Navigation("Reports");
             });
@@ -1100,15 +900,8 @@ partial class TrackerDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Bugs");
             });
 
-        modelBuilder.Entity("Tracker.Data.Models.ReportSource", b =>
-            {
-                b.Navigation("Reports");
-            });
-
         modelBuilder.Entity("Tracker.Data.Models.User", b =>
             {
-                b.Navigation("Channels");
-
                 b.Navigation("Members");
 
                 b.Navigation("Notifications");

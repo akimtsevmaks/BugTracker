@@ -27,7 +27,7 @@ public sealed class NotificationsController(
     }
 
     [HttpPost("{id:guid}/read")]
-    public async Task<IActionResult> MarkReadAsync(Guid id, CancellationToken ct = default)
+    public async Task<ActionResult> MarkReadAsync(Guid id, CancellationToken ct = default)
     {
         var status = await notificationService.MarkReadAsync(id, User, ct);
 

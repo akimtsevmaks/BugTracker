@@ -8,7 +8,6 @@ public sealed class User
     public string DisplayName { get; set; } = null!;
     public string PasswordHash { get; set; } = null!;
     
-    public ICollection<Channel> Channels { get; set; } = [];
     public ICollection<Member> Members { get; set; } = [];
     public ICollection<Notification> Notifications { get; set; } = [];
 }
