@@ -5,7 +5,7 @@ async function loadProjects()
 
     try
     {
-        const response =await fetch('http://127.0.0.1:5134/api/projects',
+        const response =await fetch('/api/projects',
         {
             credentials: 'include'
         });
@@ -73,7 +73,7 @@ createProjectForm?.addEventListener('submit', async event =>
 
     try
     {
-        const response = await fetch('http://127.0.0.1:5134/api/projects',
+        const response = await fetch('/api/projects',
         {
             method: 'POST',
             headers:
@@ -177,7 +177,7 @@ function connectArchiveButton(project)
 
         try
         {
-            const response = await fetch(`http://127.0.0.1:5134/api/projects/${project.id}`,
+            const response = await fetch(`/api/projects/${project.id}`,
             {
                 method: 'DELETE',
                 headers:
@@ -219,7 +219,7 @@ async function loadProjectDetails(projectId)
 {
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/projects/${projectId}`,
+        const response = await fetch(`/api/projects/${projectId}`,
         {
             credentials: 'include'
         });
@@ -348,7 +348,7 @@ function connectProjectEditor(project)
 
         try
         {
-            const response = await fetch(`http://127.0.0.1:5134/api/projects/${project.id}`,
+            const response = await fetch(`/api/projects/${project.id}`,
             {
                 method: 'PATCH',
                 headers:

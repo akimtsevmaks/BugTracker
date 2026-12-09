@@ -33,7 +33,7 @@ async function loadReports()
         return;
     }
 
-    const url = `http://127.0.0.1:5134/api/projects/${encodeURIComponent(projectId)}/reports`;
+    const url = `/api/projects/${encodeURIComponent(projectId)}/reports`;
 
     try
     {
@@ -68,7 +68,7 @@ async function loadReports()
             {
                 const link = document.createElement('a');
                 link.className = 'attachment-button';
-                link.href = `http://127.0.0.1:5134/api/attachments/${encodeURIComponent(attachment.id)}`;
+                link.href = `/api/attachments/${encodeURIComponent(attachment.id)}`;
 
                 const icon = document.createElement('img');
                 icon.src = '../assets/file.svg';

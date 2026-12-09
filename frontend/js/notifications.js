@@ -22,7 +22,7 @@ async function loadNotifications()
 
             readObserver.unobserve(entry.target);
 
-            fetch(`http://127.0.0.1:5134/api/notifications/${entry.target.dataset.notificationId}/read`,
+            fetch(`/api/notifications/${entry.target.dataset.notificationId}/read`,
             {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'BugTracker' },
@@ -36,7 +36,7 @@ async function loadNotifications()
     {
         for (let offset = 0; ; offset += limit)
         {
-            const response = await fetch(`http://127.0.0.1:5134/api/notifications?offset=${offset}&limit=${limit}`,
+            const response = await fetch(`/api/notifications?offset=${offset}&limit=${limit}`,
             {
                 credentials: 'include'
             });

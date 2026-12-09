@@ -175,7 +175,7 @@ createUserForm.addEventListener('submit', async event =>
             body = JSON.stringify({ login, displayName, password });
         }
 
-        const response = await fetch('http://127.0.0.1:5134/api/users',
+        const response = await fetch('/api/users',
         {
             method: 'POST',
             headers,

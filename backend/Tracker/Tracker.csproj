@@ -8,6 +8,11 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Content Include="../../frontend/**/*" Link="frontend/%(RecursiveDir)%(Filename)%(Extension)"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
       <PackageReference Include="FluentValidation" Version="12.2.0" />
       <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
       <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />

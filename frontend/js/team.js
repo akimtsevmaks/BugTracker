@@ -36,7 +36,7 @@ async function loadProjectTeam()
 
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/projects/${projectId}/members`,
+        const response = await fetch(`/api/projects/${projectId}/members`,
         {
             credentials: 'include'
         });
@@ -118,7 +118,7 @@ async function deleteProjectMember(projectId, member, card, deleteButton)
 
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/projects/${projectId}/members/${member.id}`,
+        const response = await fetch(`/api/projects/${projectId}/members/${member.id}`,
         {
             method: 'DELETE',
             headers:
@@ -187,7 +187,7 @@ async function changeProjectMemberRoles(projectId, form, error, saveButton)
 
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/projects/${projectId}/members/${memberId}`,
+        const response = await fetch(`/api/projects/${projectId}/members/${memberId}`,
         {
             method: 'PATCH',
             headers:

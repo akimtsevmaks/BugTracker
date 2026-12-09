@@ -10,7 +10,7 @@ function connectBugComments(projectId, bugId, bug)
     const selectedFiles = document.getElementById('bug-selected-files');
     const canComment = bug.actions.includes('comment');
     const canPin = bug.actions.includes('pin');
-    const url = `http://127.0.0.1:5134/api/projects/${projectId}/bugs/${bugId}/comments`;
+    const url = `/api/projects/${projectId}/bugs/${bugId}/comments`;
     const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
     let saving = false;
 
@@ -47,7 +47,7 @@ function connectBugComments(projectId, bugId, bug)
             const icon = document.createElement('img');
 
             link.className = 'attachment-button';
-            link.href = `http://127.0.0.1:5134/api/attachments/${encodeURIComponent(file.id)}`;
+            link.href = `/api/attachments/${encodeURIComponent(file.id)}`;
             icon.src = '../assets/file.svg';
             icon.alt = '';
             link.append(icon, file.fileName);

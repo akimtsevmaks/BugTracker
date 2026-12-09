@@ -33,7 +33,7 @@
     try 
     {
       const response = await fetch(
-        'http://127.0.0.1:5134/api/health/ready',
+        '/api/health/ready',
         {
           credentials: 'omit',
           cache: 'no-store',
@@ -115,7 +115,7 @@ function showUserPhoto(image, photoUrl)
     image.src = defaultPhoto;
   }, { once: true });
 
-  image.src = 'http://127.0.0.1:5134' + photoUrl;
+  image.src = photoUrl;
 }
 
 function showPopup(message) {

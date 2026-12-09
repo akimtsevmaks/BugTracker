@@ -11,7 +11,7 @@ async function loadDeveloperWorkload()
         return;
     }
 
-    const projectUrl = `http://127.0.0.1:5134/api/projects/${projectId}`;
+    const projectUrl = `/api/projects/${projectId}`;
     const developers = [];
     const limit = 100;
 

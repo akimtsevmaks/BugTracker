@@ -10,7 +10,7 @@ const cancelBugLink = document.getElementById('cancel-bug-link');
 const parameters = new URLSearchParams(window.location.search);
 const projectId = parameters.get('id');
 const sourceReportId = parameters.get('reportId') || null;
-const projectUrl = `http://127.0.0.1:5134/api/projects/${projectId}`;
+const projectUrl = `/api/projects/${projectId}`;
 
 
 const bugFiles = createBugForm.elements.files;

@@ -5,7 +5,7 @@ async function loadUsers()
 
     try
     {
-        const response = await fetch('http://127.0.0.1:5134/api/users',
+        const response = await fetch('/api/users',
         {
             credentials: 'include'
         });
@@ -76,7 +76,7 @@ async function deleteUser(user, card, deleteButton)
 
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/users/${user.id}`,
+        const response = await fetch(`/api/users/${user.id}`,
         {
             method: 'DELETE',
             headers: { 'X-Requested-With': 'BugTracker' },
@@ -129,7 +129,7 @@ async function loadSelectedUser(userId)
 {
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/users/${userId}`,
+        const response = await fetch(`/api/users/${userId}`,
         {
             credentials: 'include'
         });

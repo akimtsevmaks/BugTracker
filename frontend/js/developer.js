@@ -22,7 +22,7 @@ async function loadDeveloperProfile()
         for (let offset = 0; ; offset += limit)
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${encodeURIComponent(projectId)}/load?offset=${offset}&limit=${limit}`,
+                `/api/projects/${encodeURIComponent(projectId)}/load?offset=${offset}&limit=${limit}`,
                 { credentials: 'include' }
             );
 

@@ -38,7 +38,7 @@ createReportForm.addEventListener('submit', async event =>
 
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/projects/${reportProjectId}/reports`,
+        const response = await fetch(`/api/projects/${reportProjectId}/reports`,
         {
             method: 'POST',
             headers:

@@ -26,7 +26,7 @@ async function loadProjectBugs(
         for (let offset = 0; ; offset += limit)
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${projectId}/bugs?offset=${offset}&limit=${limit}${filterQuery}`,
+                `/api/projects/${projectId}/bugs?offset=${offset}&limit=${limit}${filterQuery}`,
                 { credentials: 'include' }
             );
 
@@ -91,7 +91,7 @@ async function loadBugDetails()
     try
     {
         const response = await fetch(
-            `http://127.0.0.1:5134/api/projects/${projectId}/bugs/${bugId}`,
+            `/api/projects/${projectId}/bugs/${bugId}`,
             { credentials: 'include' }
         );
 
@@ -151,7 +151,7 @@ async function loadBugDetails()
         {
             const link = document.createElement('a');
             link.className = 'attachment-button';
-            link.href = `http://127.0.0.1:5134/api/attachments/${encodeURIComponent(attachment.id)}`;
+            link.href = `/api/attachments/${encodeURIComponent(attachment.id)}`;
 
             const icon = document.createElement('img');
             icon.src = '../assets/file.svg';
@@ -332,7 +332,7 @@ function connectBugAssignee(projectId, bugId, bug)
     const status = document.getElementById('bug-assignee-status');
     const select = form.elements.memberId;
     const saveButton = form.querySelector('button[type="submit"]');
-    const projectUrl = `http://127.0.0.1:5134/api/projects/${projectId}`;
+    const projectUrl = `/api/projects/${projectId}`;
 
     button.textContent = title;
     document.getElementById('bug-assignee-dialog-title').textContent = title;
@@ -492,7 +492,7 @@ function connectBugPriority(projectId, bugId, bug)
         try
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${projectId}/bugs/${bugId}/actions/priority`,
+                `/api/projects/${projectId}/bugs/${bugId}/actions/priority`,
                 {
                     method: 'POST',
                     headers:
@@ -580,7 +580,7 @@ function connectBugDeadline(projectId, bugId, bug)
         try
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${projectId}/bugs/${bugId}/actions/deadline`,
+                `/api/projects/${projectId}/bugs/${bugId}/actions/deadline`,
                 {
                     method: 'POST',
                     headers:
@@ -634,7 +634,7 @@ function connectBugTake(projectId, bugId, version)
         try
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${projectId}/bugs/${bugId}/actions/take`,
+                `/api/projects/${projectId}/bugs/${bugId}/actions/take`,
                 {
                     method: 'POST',
                     headers:
@@ -709,7 +709,7 @@ function connectBugSubmit(projectId, bugId, version)
         try
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${projectId}/bugs/${bugId}/actions/submit`,
+                `/api/projects/${projectId}/bugs/${bugId}/actions/submit`,
                 {
                     method: 'POST',
                     headers:
@@ -781,7 +781,7 @@ function connectBugAccept(projectId, bugId, version)
         try
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${projectId}/bugs/${bugId}/actions/accept`,
+                `/api/projects/${projectId}/bugs/${bugId}/actions/accept`,
                 {
                     method: 'POST',
                     headers:
@@ -851,7 +851,7 @@ function connectBugReject(projectId, bugId, version)
         try
         {
             const response = await fetch(
-                `http://127.0.0.1:5134/api/projects/${projectId}/bugs/${bugId}/actions/reject`,
+                `/api/projects/${projectId}/bugs/${bugId}/actions/reject`,
                 {
                     method: 'POST',
                     headers:

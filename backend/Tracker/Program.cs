@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Tracker.Data;
 using Tracker.Data.Enums;
 using Tracker.DTOs;
@@ -81,14 +82,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database_check");
 
-builder.Services.AddCors(options =>
-    options.AddDefaultPolicy(policy =>
-        policy.WithOrigins("http://127.0.0.1:5500")
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .WithExposedHeaders("Content-Disposition")
-            .AllowCredentials()));
-
 var app = builder.Build();
 
 if (migrate)
@@ -122,8 +115,12 @@ if (resetAdminPassword)
     return;
 }
 
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(Path.Combine(AppContext.BaseDirectory, "frontend"))
+});
+
 app.UseRouting();
-app.UseCors();
 
 app.Use(async (context, next) =>
 {
@@ -146,6 +143,7 @@ app.Use(async (context, next) =>
 });
 
 app.UseAuthentication();
+app.MapGet("/", () => Results.Redirect("/html/index.html"));
 app.MapControllers();
 
 app.Run();

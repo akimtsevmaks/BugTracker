@@ -20,7 +20,6 @@ loginForm?.addEventListener('submit', async event =>
         return;
     }
 
-    
     let loginPath = '/api/session/login';
 
     if (isAdmin)
@@ -28,12 +27,10 @@ loginForm?.addEventListener('submit', async event =>
         loginPath = '/api/session/admin/login';
     }
 
-    const loginUrl = 'http://127.0.0.1:5134' + loginPath;
-
 
     try
     {
-        const response = await fetch(loginUrl,
+        const response = await fetch(loginPath,
         {
             method: 'POST',
             headers:
@@ -81,7 +78,7 @@ logoutButton?.addEventListener('click', async () =>
 
     try
     {
-        const response = await fetch('http://127.0.0.1:5134/api/session/logout',
+        const response = await fetch('/api/session/logout',
         {
             method: 'POST',
             headers:
@@ -158,7 +155,7 @@ async function loadProfile()
 
     try
     {
-        const response = await fetch('http://127.0.0.1:5134/api/session',
+        const response = await fetch('/api/session',
         {
             credentials: 'include'
         });
@@ -224,7 +221,7 @@ changePasswordForm?.addEventListener('submit', async event =>
 
     try
     {
-        const response = await fetch('http://127.0.0.1:5134/api/session/password',
+        const response = await fetch('/api/session/password',
         {
             method: 'POST',
             headers:
@@ -284,7 +281,7 @@ resetPasswordForm?.addEventListener('submit', async event =>
 
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/users/${userId}/reset`,
+        const response = await fetch(`/api/users/${userId}/reset`,
         {
             method: 'POST',
             headers:

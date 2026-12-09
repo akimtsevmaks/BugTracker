@@ -25,8 +25,8 @@ async function loadAvailableUsers()
     try
     {
         const [usersResponse, membersResponse] = await Promise.all([
-            fetch('http://127.0.0.1:5134/api/users', { credentials: 'include'}),
-            fetch(`http://127.0.0.1:5134/api/projects/${projectId}/members`,
+            fetch('/api/users', { credentials: 'include'}),
+            fetch(`/api/projects/${projectId}/members`,
             {
                 credentials: 'include'
             })
@@ -110,7 +110,7 @@ async function addProjectMember(projectId, form, error, saveButton)
 
     try
     {
-        const response = await fetch(`http://127.0.0.1:5134/api/projects/${projectId}/members`,
+        const response = await fetch(`/api/projects/${projectId}/members`,
         {
             method: 'POST',
             headers:
