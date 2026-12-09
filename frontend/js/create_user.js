@@ -1,5 +1,19 @@
 const createUserForm = document.getElementById('create-user-form');
 const createUserStatus = document.getElementById('create-user-status');
+const photoInput = createUserForm.elements.photo;
+const selectedPhoto = document.getElementById('selected-user-photo');
+
+document.getElementById('attach-user-photo').addEventListener('click', () =>
+{
+    photoInput.click();
+});
+
+photoInput.addEventListener('change', () =>
+{
+    const photo = photoInput.files[0];
+    selectedPhoto.textContent = photo?.name ?? '';
+    createUserStatus.textContent = getPhotoError(photo);
+});
 
 const generatePasswordButton = document.getElementById('generate-password-button');
 
@@ -69,6 +83,17 @@ function getPasswordError(password)
     return '';
 }
 
+function getPhotoError(photo)
+{
+    if (photo && (photo.size === 0 || photo.size > 3 * 1024 * 1024 ||
+        (photo.type && photo.type !== 'image/png' && photo.type !== 'image/jpeg')))
+    {
+        return 'Выберите один файл PNG или JPEG размером до 3 МиБ';
+    }
+
+    return '';
+}
+
 createUserForm.addEventListener('input', event =>
 {
     const field = event.target;
@@ -96,6 +121,7 @@ createUserForm.addEventListener('submit', async event =>
     const middleName = createUserForm.elements.middleName.value.trim();
     const login = createUserForm.elements.login.value.trim();
     const password = createUserForm.elements.password.value;
+    const photo = photoInput.files[0];
 
     if (!firstName || !lastName)
     {
@@ -111,7 +137,7 @@ createUserForm.addEventListener('submit', async event =>
         return;
     }
 
-    const fieldError = getLoginError(login) || getPasswordError(password);
+    const fieldError = getLoginError(login) || getPasswordError(password) || getPhotoError(photo);
 
     if (fieldError)
     {
@@ -120,26 +146,52 @@ createUserForm.addEventListener('submit', async event =>
     }
 
     const saveButton = createUserForm.querySelector('button[type="submit"]');
+
+    if (saveButton.disabled)
+    {
+        return;
+    }
+
     createUserStatus.textContent = '';
     saveButton.disabled = true;
 
     try
     {
+        const headers = { 'X-Requested-With': 'BugTracker' };
+        let body;
+
+        if (photo)
+        {
+            const formData = new FormData();
+            formData.append('login', login);
+            formData.append('displayName', displayName);
+            formData.append('password', password);
+            formData.append('photo', photo);
+            body = formData;
+        }
+        else
+        {
+            headers['Content-Type'] = 'application/json';
+            body = JSON.stringify({ login, displayName, password });
+        }
+
         const response = await fetch('http://127.0.0.1:5134/api/users',
         {
             method: 'POST',
-            headers:
-            {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'BugTracker'
-            },
+            headers,
             credentials: 'include',
-            body: JSON.stringify({ login, displayName, password })
+            body
         });
 
         if (response.status === 401)
         {
             window.location.replace('index.html');
+            return;
+        }
+
+        if (response.status === 413)
+        {
+            createUserStatus.textContent = 'Фото должно быть размером до 3 МиБ';
             return;
         }
 

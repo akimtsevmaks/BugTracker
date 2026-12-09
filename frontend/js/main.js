@@ -33,7 +33,7 @@
     try 
     {
       const response = await fetch(
-        'http://127.0.0.1:5134/api/health/live',
+        'http://127.0.0.1:5134/api/health/ready',
         {
           credentials: 'omit',
           cache: 'no-store',
@@ -48,7 +48,7 @@
 
       const body = await response.json();
 
-      if (body?.status !== 'live') 
+      if (body?.status !== 'ready')
       {
         throw new Error('Unexpected response');
       }
@@ -100,6 +100,23 @@
 })();
 
 const popupStack = document.querySelector('.popup-stack');
+
+function showUserPhoto(image, photoUrl)
+{
+  if (!photoUrl)
+  {
+    return;
+  }
+
+  const defaultPhoto = image.src;
+
+  image.addEventListener('error', () =>
+  {
+    image.src = defaultPhoto;
+  }, { once: true });
+
+  image.src = 'http://127.0.0.1:5134' + photoUrl;
+}
 
 function showPopup(message) {
   if (!popupStack) return;

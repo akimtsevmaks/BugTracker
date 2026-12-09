@@ -51,11 +51,12 @@
           <span>
             Фото участника:
           </span>
-          <label class="button file-button">
-            Прикрепить файлы
-            <input type="file" name="files" multiple accept="image/*">
-          </label>
+          <button class="button" id="attach-user-photo" type="button">
+            Прикрепить фото
+          </button>
+          <input type="file" name="photo" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
         </div>
+        <p class="selected-files" id="selected-user-photo"></p>
         <label class="form-row">
           <span>
             *Логин:

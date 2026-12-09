@@ -67,6 +67,7 @@ async function loadProjectTeam()
             const card = template.content.firstElementChild.cloneNode(true);
 
             card.querySelector('h2').textContent = member.displayName;
+            showUserPhoto(card.querySelector('.avatar'), member.photoUrl);
             card.querySelector('.person-roles').textContent = member.roles.map(role => roleNames[role] ?? role).join(', ');
             
             const deleteButton = card.querySelector('[data-delete-project-member]');

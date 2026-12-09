@@ -115,10 +115,25 @@ logoutButton?.addEventListener('click', async () =>
 
 
 
+function renderAccountProfile(profile)
+{
+    document.getElementById('profile-name').textContent = profile.displayName;
+    document.getElementById('profile-login').textContent = profile.login;
+    showUserPhoto(document.getElementById('profile-photo'), profile.photoUrl);
+
+    if (profile.registeredAt)
+    {
+        const registeredAt = document.getElementById('profile-registered-at');
+        const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' });
+
+        registeredAt.dateTime = profile.registeredAt;
+        registeredAt.textContent = dateFormat.format(new Date(profile.registeredAt));
+    }
+}
+
 async function loadProfile()
 {
     const profileName = document.getElementById('profile-name');
-    const profileLogin = document.getElementById('profile-login');
 
     const usersLink = document.getElementById('users-link');
 
@@ -162,7 +177,7 @@ async function loadProfile()
 
         const profile = await response.json();
 
-        if (profileName && profileLogin)
+        if (profileName)
         {
             const passwordButton = document.getElementById('profile-password-button');
 
@@ -171,8 +186,7 @@ async function loadProfile()
                 passwordButton.hidden = profile.isAdmin;
             }
 
-            profileName.textContent = profile.displayName;
-            profileLogin.textContent = profile.login;
+            renderAccountProfile(profile);
             
             if (logoutButton)
             {

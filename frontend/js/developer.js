@@ -60,6 +60,7 @@ async function loadDeveloperProfile()
         }
 
         document.getElementById('developer-name').textContent = developer.displayName;
+        showUserPhoto(overview.querySelector('.profile-photo'), developer.photoUrl);
         document.getElementById('developer-in-work').textContent = developer.inWork;
         document.getElementById('developer-on-review').textContent = developer.onReview;
         document.getElementById('developer-closed').textContent = developer.closed;

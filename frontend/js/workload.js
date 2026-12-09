@@ -75,6 +75,7 @@ async function loadDeveloperWorkload()
         {
             const card = template.content.firstElementChild.cloneNode(true);
             card.querySelector('h2').textContent = developer.displayName;
+            showUserPhoto(card.querySelector('.avatar'), developer.photoUrl);
             card.querySelector('.workload-in-work').textContent = developer.inWork;
             card.querySelector('.workload-on-review').textContent = developer.onReview;
             card.querySelector('.workload-deadline').textContent =

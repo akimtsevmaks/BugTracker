@@ -49,7 +49,8 @@ async function loadAvailableUsers()
 
         const availableUsers = users.filter(user =>
         {
-            return !members.some(member => member.isActive && member.userId === user.id);
+            return user.isActive !== false &&
+                !members.some(member => member.isActive && member.userId === user.id);
         });
 
         if (availableUsers.length === 0)
@@ -62,6 +63,7 @@ async function loadAvailableUsers()
         {
             const card = template.content.firstElementChild.cloneNode(true);
             card.querySelector('h2').textContent = user.displayName;
+            showUserPhoto(card.querySelector('.avatar'), user.photoUrl);
 
             card.querySelector('button').addEventListener('click', () =>
             {
