@@ -1,0 +1,8 @@
+**
+!Tracker.csproj
+!appsettings.json
+!**/*.cs
+bin/
+obj/
+.idea/
+.vs/
