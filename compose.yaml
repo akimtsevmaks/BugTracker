@@ -1,0 +1,53 @@
+name: bugtracker-server
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bugtracker_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      BUGTRACKER_MIGRATOR_PASSWORD: ${BUGTRACKER_MIGRATOR_PASSWORD:?}
+      BUGTRACKER_API_PASSWORD: ${BUGTRACKER_API_PASSWORD:?}
+    volumes:
+      - database:/var/lib/postgresql
+      - ./bugtracker-roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+      - ./bugtracker-settings.sql:/docker-entrypoint-initdb.d/02-settings.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "bugtracker_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  init:
+    image: bugtracker-api:server
+    pull_policy: never
+    entrypoint: ["/bin/sh", "-c", "dotnet Tracker.dll migrate && exec dotnet Tracker.dll initial-admin"]
+    environment:
+      ConnectionStrings__MigratorConnection: Host=db;Database=bugtracker_dev;Username=bugtracker_migrator;Options=-c role=bugtracker_owner
+      PGPASSWORD: ${BUGTRACKER_MIGRATOR_PASSWORD:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: bugtracker-api:server
+    build: ./backend/Tracker
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__ApiConnection: Host=db;Database=bugtracker_dev;Username=bugtracker_api
+      PGPASSWORD: ${BUGTRACKER_API_PASSWORD:?}
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./frontend:/app/frontend:ro
+      - session-keys:/home/app/.aspnet/DataProtection-Keys
+
+volumes:
+  database:
+  session-keys:
