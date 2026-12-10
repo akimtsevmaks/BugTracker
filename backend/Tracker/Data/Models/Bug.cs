@@ -172,10 +172,10 @@ public sealed class Bug
         return Outcome.Done;
     }
 
-    public Outcome AcceptFix(Membership tester, string? releaseUrl)
+    public Outcome AcceptFix(Membership tester, string releaseUrl)
     {
         if (!CanDo(BugAction.Accept)) return Outcome.Conflict;
-        if (!WebAddress.IsValid(releaseUrl?.Trim())) return Outcome.InvalidData;
+        if (!WebAddress.IsValid(releaseUrl.Trim())) return Outcome.InvalidData;
 
         var attempt = _attempts.Single(a => a.IsPending());
         var now = DateTime.UtcNow;
@@ -196,7 +196,7 @@ public sealed class Bug
 
     public Outcome AddComment(
         Membership author,
-        string? text,
+        string text,
         IEnumerable<Attachment> attachments,
         out Comment? comment)
     {

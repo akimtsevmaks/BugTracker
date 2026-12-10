@@ -380,7 +380,7 @@ public sealed class BugService(
         var (outcome, member, bug) = await LoadBugAsync(projectId, bugId, principal, null, BugAction.Comment, ct);
         if (outcome != Outcome.Done) return new CommandResult(outcome);
 
-        outcome = bug!.AddComment(member!, request.Text, AttachmentService.CreateAttachments(request.Files), out var comment);
+        outcome = bug!.AddComment(member!, request.Text!, AttachmentService.CreateAttachments(request.Files), out var comment);
         if (outcome != Outcome.Done) return new CommandResult(outcome);
 
         outcome = await SaveAsync(transaction, ct);
