@@ -84,7 +84,11 @@ public sealed class BugService(
                         h.NewValue,
                         h.Reason,
                         h.CreatedAt,
-                        h.Actor.User.DisplayName)).ToList(),
+                        h.Actor.User.DisplayName,
+                        h.Property == HistoryProperty.Assignee
+                            ? b.Project.Memberships.Where(m => m.Id.ToString() == h.NewValue)
+                                .Select(m => m.User.DisplayName).FirstOrDefault()
+                            : null)).ToList(),
                 Attempts = b.Attempts
                     .OrderBy(a => a.CreatedAt).ThenBy(a => a.Id)
                     .Select(a => new BugAttemptResponse(
@@ -289,6 +293,8 @@ public sealed class BugService(
         outcome = bug!.ChangePriority(member!, Enum.Parse<BugPriority>(request.Priority!), request.Reason);
         if (outcome != Outcome.Done) return outcome;
 
+        await notificationService.AddForRoleAsync(bug, ProjectRole.Developer, "Изменен приоритет бага",
+            DateTime.UtcNow, ct, memberId: bug.AssigneeId);
         return await SaveAsync(transaction, ct);
     }
 
@@ -307,6 +313,8 @@ public sealed class BugService(
         outcome = bug!.ChangeDeadline(member!, request.Deadline, request.Reason);
         if (outcome != Outcome.Done) return outcome;
 
+        await notificationService.AddForRoleAsync(bug, ProjectRole.Developer, "Изменен дедлайн бага",
+            DateTime.UtcNow, ct, memberId: bug.AssigneeId);
         return await SaveAsync(transaction, ct);
     }
 

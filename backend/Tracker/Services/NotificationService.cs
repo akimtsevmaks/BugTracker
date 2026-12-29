@@ -55,10 +55,12 @@ public sealed class NotificationService(TrackerDbContext db, SessionService sess
         ProjectRole role,
         string text,
         DateTime createdAt,
-        CancellationToken ct)
+        CancellationToken ct,
+        Guid? memberId = null)
     {
         var recipients = await db.Memberships
             .Where(m => m.ProjectId == bug.ProjectId && m.IsActive && m.User.IsActive && (m.Roles & role) == role)
+            .Where(m => memberId == null || m.Id == memberId)
             .Select(m => m.User).ToListAsync(ct);
 
         foreach (var recipient in recipients)

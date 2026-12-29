@@ -41,7 +41,8 @@ public sealed record BugHistoryResponse(
     string? NewValue,
     string? Reason,
     DateTime CreatedAt,
-    string ActorName
+    string ActorName,
+    string? AssigneeName
 );
 
 
