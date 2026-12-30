@@ -2,6 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8">
+    <title>Репорты · BugTracker TSU</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4772b3">
     <link rel="icon" href="../assets/logo.png">
@@ -28,6 +29,12 @@
         Список репортов
       </h1>
       
+      <select id="report-filter" aria-label="Статус репорта" disabled>
+        <option value="">Все статусы</option>
+        <option value="0">Не обработан</option>
+        <option value="1">В обработке</option>
+        <option value="2">Обработан</option>
+      </select>
       <section class="panel report-list scroll-area" id="report-list"></section>
 
       <template id="report-card-template">

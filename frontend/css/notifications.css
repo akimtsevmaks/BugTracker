@@ -23,6 +23,7 @@
     border-radius: 15px;
     background: var(--card);
     text-transform: uppercase;
+    text-decoration: none;
 }
 
 .notification-card.is-unread

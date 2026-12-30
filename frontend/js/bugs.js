@@ -282,7 +282,9 @@ function renderBugHistory(history)
                     : 'создал баг';
                 break;
             case 1:
-                action = 'изменил ответственного';
+                action = change.assigneeName
+                    ? `изменил ответственного. Новый исполнитель — ${change.assigneeName}`
+                    : 'изменил ответственного';
                 break;
             case 2:
                 action = `установил приоритет «${priorityNames[change.newValue]}»`;
@@ -301,7 +303,7 @@ function renderBugHistory(history)
 
         const date = dateFormat.format(new Date(change.createdAt));
         const item = document.createElement('li');
-        item.textContent = change.property === 0 && change.oldValue
+        item.textContent = !change.actorName || (change.property === 0 && change.oldValue)
             ? `${date} — ${action}`
             : `${date} — ${change.actorName} ${action}`;
 
@@ -541,7 +543,18 @@ function connectBugDeadline(projectId, bugId, bug)
     const saveButton = form.querySelector('button[type="submit"]');
     const currentDeadline = bug.deadline ?? '';
 
+    const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tomsk' }).format(new Date());
     form.elements.deadline.value = currentDeadline;
+    form.elements.deadline.min = today();
+    button.addEventListener('click', () =>
+    {
+        form.elements.deadline.min = today();
+        status.textContent = '';
+    });
+    form.elements.deadline.addEventListener('invalid', () =>
+    {
+        status.textContent = 'Дедлайн не может быть в прошлом';
+    });
     button.hidden = false;
 
     form.addEventListener('submit', async event =>
@@ -559,6 +572,12 @@ function connectBugDeadline(projectId, bugId, bug)
         if (!deadline)
         {
             status.textContent = 'Выберите дату дедлайна';
+            return;
+        }
+
+        if (deadline < today())
+        {
+            status.textContent = 'Дедлайн не может быть в прошлом';
             return;
         }
 
@@ -899,6 +918,7 @@ if (projectBugList)
 {
     const filterButtons = document.querySelectorAll('[data-bug-filter]');
     const sortButtons = document.querySelectorAll('[data-bug-sort]');
+    const search = document.getElementById('bug-search');
     const hideClosed = document.getElementById('hide-closed-bugs');
 
     let cards = [];
@@ -911,7 +931,10 @@ if (projectBugList)
             return;
         }
 
-        const visibleCards = cards.filter(card => !hideClosed.checked || card.dataset.state !== '3');
+        const query = search.value.trim().toLowerCase();
+        const visibleCards = cards.filter(card =>
+            (!hideClosed.checked || card.dataset.state !== '3') &&
+            card.querySelector('h2').textContent.toLowerCase().includes(query));
         const first = visibleCards.filter(card => card.dataset.state === firstState);
         const rest = visibleCards.filter(card => card.dataset.state !== firstState);
 
@@ -919,7 +942,7 @@ if (projectBugList)
 
         if (visibleCards.length === 0)
         {
-            projectBugList.textContent = 'После скрытия завершённых багов ничего не осталось';
+            projectBugList.textContent = query ? 'По запросу ничего не найдено' : 'После скрытия завершённых багов ничего не осталось';
         }
     }
 
@@ -972,6 +995,7 @@ if (projectBugList)
         });
     });
 
+    search.addEventListener('input', renderBugOrder);
     hideClosed.addEventListener('change', renderBugOrder);
     applyBugFilter(null);
 }

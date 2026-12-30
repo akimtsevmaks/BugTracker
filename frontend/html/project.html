@@ -2,6 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8">
+    <title>Проект · BugTracker TSU</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4772b3">
     <link rel="icon" href="../assets/logo.png">
@@ -36,6 +37,10 @@
             <span id="project-bugs-in-work"></span>
           </p>
           <p>
+            На проверке:
+            <span id="project-bugs-on-review"></span>
+          </p>
+          <p>
             Закрытых багов:
             <span id="project-bugs-closed"></span>
           </p>
@@ -66,6 +71,7 @@
                 Новое значение
               </span>
               <input type="text" id="project-edit-value" name="value">
+              <textarea rows="4" id="project-edit-description" hidden></textarea>
             </label>
 
             <p id="project-edit-error"></p>
@@ -123,6 +129,7 @@
       </template>
       <aside class="project-sidebar">
         <div class="button-stack">
+          <input type="search" id="bug-search" aria-label="Поиск по названию бага" placeholder="Поиск по названию бага">
           <button class="button" type="button" data-project-role="Developer" data-bug-filter="mine=true" aria-pressed="false" hidden>
             Мои баги
           </button>

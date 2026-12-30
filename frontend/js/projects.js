@@ -24,6 +24,12 @@ async function loadProjects()
 
         const projects = await response.json();
 
+        if (projects.length === 0)
+        {
+            projectList.textContent = 'Проектов пока нет';
+            return;
+        }
+
         for (const project of projects)
         {
             const card = template.content.firstElementChild.cloneNode(true);
@@ -266,6 +272,7 @@ function renderProjectDetails(project)
 
 
     document.getElementById('project-bugs-in-work').textContent = project.counts.inWork;
+    document.getElementById('project-bugs-on-review').textContent = project.counts.onReview;
     document.getElementById('project-bugs-closed').textContent = project.counts.closed;
     document.getElementById('project-bugs-waiting').textContent = project.counts.waiting;
 
@@ -298,7 +305,9 @@ function connectProjectEditor(project)
     }
 
     const label = document.getElementById('project-edit-label');
-    const input = document.getElementById('project-edit-value');
+    const singleLine = document.getElementById('project-edit-value');
+    const description = document.getElementById('project-edit-description');
+    let input;
     const error = document.getElementById('project-edit-error');
     const cancelButton = document.getElementById('cancel-project-edit');
     const saveButton = form.querySelector('button[type="submit"]');
@@ -315,6 +324,10 @@ function connectProjectEditor(project)
             const field = button.dataset.projectEdit;
 
             form.dataset.field = field;
+            singleLine.hidden = field === 'description';
+            description.hidden = field !== 'description';
+            input = field === 'description' ? description : singleLine;
+            form.querySelector('label').htmlFor = input.id;
             label.textContent = button.textContent.trim();
             input.value = project[field] ?? '';
             error.textContent = '';

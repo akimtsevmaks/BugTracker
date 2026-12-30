@@ -2,6 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8">
+    <title>Создание бага · BugTracker TSU</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4772b3">
     <link rel="icon" href="../assets/logo.png">
@@ -24,7 +25,8 @@
       </nav>
     </header>
     <main id="content" class="page form-page create-bug-page">
-      <form class="panel editor-form" id="create-bug-form" method="post" novalidate>
+      <p id="bug-access-status" role="status">Проверяем права…</p>
+      <form hidden class="panel editor-form" id="create-bug-form" method="post" novalidate>
         <h1>Создать баг</h1>
 
         <label class="form-row title-row">

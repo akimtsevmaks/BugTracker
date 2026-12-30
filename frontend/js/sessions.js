@@ -4,19 +4,21 @@ loginForm?.addEventListener('submit', async event =>
 {
     event.preventDefault();
 
+    const showLoginError = message => showPopup(message, 6000);
+
     const login = loginForm.elements.login.value.trim();
     const password = loginForm.elements.password.value;
     const isAdmin = loginForm.elements.admin.checked;
 
     if (!login || !password.trim()) 
     {
-        showPopup('Введите логин и пароль');
+        showLoginError('Введите логин и пароль');
         return;
     } 
 
     if (password.length > 256) 
     {
-        showPopup('Пароль должен быть не длиннее 256 символов');
+        showLoginError('Пароль должен быть не длиннее 256 символов');
         return;
     }
 
@@ -44,19 +46,19 @@ loginForm?.addEventListener('submit', async event =>
 
         if (response.status === 400)
         {
-            showPopup('Проверьте заполнение полей');
+            showLoginError('Проверьте заполнение полей');
             return;
         }
 
         if (response.status === 401)
         {
-            showPopup('Неверный логин или пароль');
+            showLoginError('Неверный логин или пароль');
             return;
         }
 
         if (!response.ok)
         {
-            showPopup('Не удалось войти');
+            showLoginError('Не удалось войти');
             return;
         }
 
@@ -64,7 +66,7 @@ loginForm?.addEventListener('submit', async event =>
     }
     catch
     {
-        showPopup('Не удалось связаться с сервером');
+        showLoginError('Не удалось связаться с сервером');
     }
 
 });

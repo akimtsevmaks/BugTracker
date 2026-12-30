@@ -53,7 +53,7 @@ async function loadReports()
             document.getElementById('report-content').textContent = report.content;
             document.getElementById('report-handler').textContent = report.handlerName ?? '—';
             document.getElementById('report-steps').textContent = report.reproductionSteps ?? '—';
-            document.getElementById('report-explanation').textContent =report.explanation || 'Комментарий репорта';
+            document.getElementById('report-explanation').textContent = report.explanation || 'Комментарий отсутствует';
 
             if (report.bugId)
             {
@@ -104,6 +104,7 @@ async function loadReports()
             createBugLink.hidden = !report.actions.includes('createBug');
 
             completeButton.hidden = !report.actions.includes('complete');
+            completeButton.addEventListener('click', () => { completeError.textContent = ''; });
             completeForm.addEventListener('submit', event =>
             {
                 event.preventDefault();
@@ -111,6 +112,13 @@ async function loadReports()
                 const explanation = event.submitter?.value === 'without-comment'
                     ? null
                     : completeForm.elements.comment.value.trim() || null;
+
+                if (!explanation && event.submitter?.value !== 'without-comment')
+                {
+                    completeError.textContent = 'Введите комментарий. Чтобы завершить без комментария, нажмите крестик.';
+                    completeForm.elements.comment.focus();
+                    return;
+                }
 
                 sendReportAction(
                     reportUrl,
@@ -140,6 +148,7 @@ async function loadReports()
             for (const report of reports)
             {
                 const card = template.content.firstElementChild.cloneNode(true);
+                card.dataset.state = String(report.state);
                 const description = report.content;
                 const state = card.querySelector('.report-status');
 
@@ -162,7 +171,18 @@ async function loadReports()
         if (list.childElementCount === 0)
         {
             list.textContent = 'В проекте пока нет репортов';
+            return;
         }
+
+        const filter = document.getElementById('report-filter');
+        const cards = Array.from(list.children);
+        filter.disabled = false;
+        filter.addEventListener('change', () =>
+        {
+            const visible = cards.filter(card => !filter.value || card.dataset.state === filter.value);
+            list.replaceChildren(...visible);
+            if (!visible.length) list.textContent = 'Репортов с таким статусом нет';
+        });
     }
     catch (error)
     {

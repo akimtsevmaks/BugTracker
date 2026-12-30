@@ -46,12 +46,45 @@ priorityForm.addEventListener('submit', event =>
 
 async function prepareBugForm()
 {
+    const access = document.getElementById('bug-access-status');
     if (!projectId)
     {
-        createBugStatus.textContent = 'Сначала откройте проект';
+        access.textContent = 'Сначала откройте проект';
         return;
     }
 
+    try
+    {
+        const response = await fetch(projectUrl);
+
+        if (response.status === 401)
+        {
+            window.location.replace('index.html');
+            return;
+        }
+
+        if (!response.ok)
+        {
+            access.textContent = 'Не удалось проверить доступ к проекту';
+            return;
+        }
+
+        const project = await response.json();
+
+        if (!project.roles.includes('Tester'))
+        {
+            access.textContent = 'Создавать баги может только тестировщик проекта';
+            return;
+        }
+    }
+    catch
+    {
+        access.textContent = 'Не удалось проверить доступ к проекту';
+        return;
+    }
+
+    access.hidden = true;
+    createBugForm.hidden = false;
     cancelBugLink.href = sourceReportId
         ? `report.html?projectId=${projectId}&id=${sourceReportId}`
         : `project.html?id=${projectId}`;

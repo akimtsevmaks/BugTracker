@@ -60,6 +60,7 @@ async function loadNotifications()
                 const card = template.content.firstElementChild.cloneNode(true);
                 const date = card.querySelector('time');
 
+                card.href = 'bug.html?' + new URLSearchParams({ projectId: notification.projectId, id: notification.bugId });
                 card.querySelector('h2').textContent = notification.text;
                 date.dateTime = notification.createdAt;
                 date.textContent = dateFormat.format(new Date(notification.createdAt));

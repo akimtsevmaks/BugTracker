@@ -17,7 +17,7 @@
     display: grid;
     flex: 1;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     gap: 18px;
     width: 100%;
     min-height: 0;
@@ -30,6 +30,13 @@
     text-transform: uppercase;
     font-weight: 600;
     color: var(--blue);
+}
+
+#report-filter
+{
+    justify-self: center;
+    width: auto;
+    border-radius: 8px;
 }
 
 .report-list

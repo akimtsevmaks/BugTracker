@@ -118,7 +118,8 @@ function showUserPhoto(image, photoUrl)
   image.src = photoUrl;
 }
 
-function showPopup(message) {
+function showPopup(message, duration = 2000) 
+{
   if (!popupStack) return;
 
   const popup = document.createElement('div');
@@ -128,7 +129,7 @@ function showPopup(message) {
   popupStack.append(popup);
   popupStack.scrollTop = popupStack.scrollHeight;
 
-  setTimeout(() => popup.remove(), 2000);
+  setTimeout(() => popup.remove(), duration);
 }
 
 document.querySelectorAll('[data-open-dialog]').forEach(button => {
